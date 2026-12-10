@@ -10,7 +10,7 @@ export interface Struct {
   reload: number; // seconds until its next shot
 }
 export interface Unit {
-  id: number; kind: string; x: number; y: number; hp: number; maxHp: number; dps: number; targetId: number | null; cooldown: number; stuck: number; // seconds a spinner has been blocked on its way to its spot
+  id: number; kind: string; x: number; y: number; level: number; hp: number; maxHp: number; dps: number; targetId: number | null; cooldown: number; stuck: number; // seconds a spinner has been blocked on its way to its spot
   wp: { x: number; y: number } | null; // wandering units: the spot they fly to next
   owner: number | null; // the summoner, for summoned troops
   summonCd: number; // seconds until a summoner raises its next troop
@@ -76,12 +76,12 @@ export class Battle {
     if ((u.summonCd -= dt) > 0) return;
     u.summonCd = sm.every;
     const room = sm.max - this.units.filter(a => a.owner === u.id && a.hp > 0).length;
-    for (let i = 0; i < Math.min(sm.count, room); i++) this.deploy(sm.kind, u.x + 1, u.y + (i - (sm.count - 1) / 2) * 0.35, 1, u.id); // a row in front of it
+    for (let i = 0; i < Math.min(sm.count, room); i++) this.deploy(sm.kind, u.x + 1, u.y + (i - (sm.count - 1) / 2) * 0.35, u.level, u.id); // a row in front of it; skeletons are as strong as their summoner
   }
 
   deploy(kind: string, x: number, y: number, level = 1, owner: number | null = null): Unit {
     const st = TROOPS[kind].levels[level - 1];
-    const u: Unit = { id: this.nextId++, kind, x, y, hp: st.hp, maxHp: st.hp, dps: st.dps, targetId: null, cooldown: 0, stuck: 0, wp: null, owner, summonCd: TROOPS[kind].summons?.every ?? 0 };
+    const u: Unit = { id: this.nextId++, kind, x, y, level, hp: st.hp, maxHp: st.hp, dps: st.dps, targetId: null, cooldown: 0, stuck: 0, wp: null, owner, summonCd: TROOPS[kind].summons?.every ?? 0 };
     this.units.push(u);
     return u;
   }

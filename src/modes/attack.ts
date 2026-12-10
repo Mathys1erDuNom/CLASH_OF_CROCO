@@ -236,7 +236,7 @@ export function attackMode(base: Target, exit: () => void, visit = false): Mode 
       }
 
       for (const u of battle.units) {
-        if (!units.has(u.id) && u.hp > 0) spawnUnit(u, 1); // summoned troops appear as they are raised
+        if (!units.has(u.id) && u.hp > 0) spawnUnit(u, u.level); // summoned troops appear as they are raised
         const v = units.get(u.id);
         if (!v) continue;
         if (u.hp <= 0) {

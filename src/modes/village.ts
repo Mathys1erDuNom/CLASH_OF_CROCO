@@ -3,7 +3,7 @@ import { BUILDINGS, GOBLIN_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost
 import {
   addTroopsToQueue, armyCap, armySize, campHousing, canAfford, canPlace, collect, countOf, hasBarracks, moveBuilding, pending, placeBuilding,
   stats, tick, trainMs, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
-  currentType, storeCap, troopUnlocked, unlockTroop, rebuild, workersFree, workersTotal, maxCount, trainerOf, unlockSlot, dismissTroop,
+  currentType, storeCap, troopUnlocked, unlockTroop, rebuild, workersFree, workersTotal, maxCount, trainerOf, unlockSlot, dismissTroop, cancelTroop,
 } from '../economy.ts';
 import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile } from '../three/engine.ts';
 import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
@@ -245,6 +245,8 @@ export function villageMode(): Mode {
     } else if (act === 'unlock') {
       if (unlockTroop(save, arg, now)) { persist(); hint = `${TROOPS[arg].name} : déblocage lancé.`; }
       else hint = 'Déblocage impossible (poulets ou déblocage déjà en cours).';
+    } else if (act === 'cancelTroop') {
+      if (cancelTroop(save, Number(arg), now)) { persist(); hint = 'Formation annulée : ressources rendues.'; }
     } else if (act === 'dismiss') {
       if (dismissTroop(save, arg, now)) { persist(); hint = `${TROOPS[arg].name} retiré : places et ressources récupérées.`; }
     } else if (act === 'train') {
@@ -278,7 +280,14 @@ export function villageMode(): Mode {
     }
   }
 
-  const queueHtml = (now: number) => (save.queue.length ? `<p>En formation : ${save.queue.length} (prochain dans ${secs(save.queue[0].doneAt - now)})</p>` : '');
+  /** The troops in training, grouped by kind with their count, the time left for the next one, and a button to cancel one (the last of its kind). */
+  const queueHtml = (now: number) => {
+    if (!save.queue.length) return '';
+    const groups = new Map<string, { first: number; last: number; n: number }>();
+    save.queue.forEach((q, i) => { const g = groups.get(q.kind); if (g) { g.last = i; g.n++; } else groups.set(q.kind, { first: i, last: i, n: 1 }); });
+    const rows = [...groups].map(([k, g]) => `<div class="train-row"><span><img src="${spriteUrl('t_' + k)}" alt=""> ${TROOPS[k].name} × ${g.n} · prochain dans ${secs(save.queue[g.first].doneAt - now)}</span><button data-act="cancelTroop" data-arg="${g.last}">Annuler 1</button></div>`).join('');
+    return `<h2>En formation</h2>${rows}`;
+  };
 
   /** Training buttons, shown only in the panel of a working barracks. */
   const hit = (k: string, level: number) => Math.round(TROOPS[k].levels[level - 1].dps * TROOPS[k].hitEvery);
@@ -332,7 +341,7 @@ export function villageMode(): Mode {
 
   /** Troop upgrade buttons, shown only in the panel of a working laboratory. */
   function labHtml(now: number, working: number): string {
-    return '<h2>Améliorer les troupes</h2>' + researchHtml(now) + '<div class="scroll-wrap"><div class="scroll" data-scroll="lab">' + Object.entries(TROOPS).map(([k, d]) => {
+    return '<h2>Améliorer les troupes</h2>' + researchHtml(now) + '<div class="scroll-wrap"><div class="scroll" data-scroll="lab">' + Object.entries(TROOPS).filter(([, d]) => !d.summonOnly).map(([k, d]) => {
       const lvl = troopLevel(save, k), up = TROOPS[k].levels[lvl - 1].up;
       if (!up || lvl >= troopMaxLevel(k)) return `<button disabled><img src="${spriteUrl('t_' + k)}" alt="">${d.name} niv ${lvl}<small>niveau maximum</small></button>`;
       const need = labNeeded(k, lvl + 1), ok = !save.research && working >= need && canAfford(save, up.cost);

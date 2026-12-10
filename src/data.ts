@@ -548,7 +548,9 @@ export const TROOPS: Record<string, TroopDef> = {
   necromancer: {
     name: 'Croco Nécromancien',
     levels: [
-      { hp: 260, dps: 14 },
+      { hp: 260, dps: 14, up: { cost: { emerald: 60 }, sec: 120 } },
+      { hp: 340, dps: 18, up: { cost: { emerald: 150 }, sec: 300 } },
+      { hp: 430, dps: 23 },
     ],
     range: 4,
     hitEvery: 1.5,
@@ -557,9 +559,9 @@ export const TROOPS: Record<string, TroopDef> = {
     cost: { emerald: 1 },
     trainSec: 4,
     unlock: { cost: { emerald: 1 }, sec: 12 },
-    labRequired: {},
+    labRequired: { 2: 2, 3: 3 },
     barracksRequired: 1,
-    maxLevel: 1,
+    maxLevel: 3,
     barracks: 'necro',
     summons: { kind: 'skeleton', every: 2.5, count: 4, max: 24 },
     unlockAfter: 'whirlCroco',
@@ -570,6 +572,8 @@ export const TROOPS: Record<string, TroopDef> = {
     name: 'Squelette',
     levels: [
       { hp: 60, dps: 12 },
+      { hp: 90, dps: 18 },
+      { hp: 130, dps: 26 },
     ],
     range: 0.6,
     hitEvery: 1,

@@ -220,6 +220,19 @@ export function dismissTroop(s: Save, kind: string, now: number): boolean {
   return true;
 }
 
+/** Cancels one queued troop (by its place in the queue), gives its cost back, and moves the troops behind it up. */
+export function cancelTroop(s: Save, index: number, now: number): boolean {
+  const item = s.queue[index];
+  if (!item) return false;
+  s.queue.splice(index, 1);
+  for (const r of RESOURCES) gain(s, r, TROOPS[item.kind].cost[r] ?? 0, now);
+  for (let i = index; i < s.queue.length; i++) { // each one starts when the one before it is done
+    const start = Math.max(now, i ? s.queue[i - 1].doneAt : now);
+    s.queue[i].doneAt = start + trainMs(s, s.queue[i].kind, now);
+  }
+  return true;
+}
+
 export function addTroopsToQueue(s: Save, kind: string, now: number): boolean {
   const d = TROOPS[kind];
   if (!troopUnlocked(s, kind) || barracksLevel(s, now, trainerOf(kind)) < (d.barracksRequired ?? 1) || armySize(s) + d.space > armyCap(s, now) || !canAfford(s, d.cost)) return false;

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { TROOPS } from './data.ts';
 import assert from 'node:assert/strict';
-import { addTroopsToQueue, applyRaid, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, unlockTroop, workersFree, workersTotal, type Save } from './economy.ts';
+import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, unlockTroop, workersFree, workersTotal, type Save } from './economy.ts';
 
 test('other troops are paid for and wait in the barracks before training', () => {
   const s = newSave(0);
@@ -126,4 +126,20 @@ test('removing a troop frees its places and gives back its cost', () => {
   assert.equal(s.troops.croco, 1);
   assert.equal(s.chicken, TROOPS.croco.cost.chicken); // the cost of one croco comes back
   assert.equal(dismissTroop(s, 'flyingCroco', 0), false); // none of them in the army
+});
+
+test('cancelling a queued troop gives its cost back and moves the ones behind it up', () => {
+  const s = newSave(0);
+  s.gold = 10_000;
+  s.chicken = 100; // a refund still fits under the chicken store's cap of 1000
+  s.buildings.find(b => b.type === 'camp')!.level = 3;
+  s.unlockedTroops.push('crocoSarbacane');
+  addTroopsToQueue(s, 'crocoSarbacane', 0);
+  addTroopsToQueue(s, 'crocoSarbacane', 0);
+  const before = s.chicken, behind = s.queue[1].doneAt;
+  assert.equal(cancelTroop(s, 0, 0), true);
+  assert.equal(s.queue.length, 1);
+  assert.equal(s.chicken, before + TROOPS.crocoSarbacane.cost.chicken!);
+  assert.ok(s.queue[0].doneAt < behind); // it now starts straight away
+  assert.equal(cancelTroop(s, 5, 0), false);
 });
