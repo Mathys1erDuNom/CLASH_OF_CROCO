@@ -28,10 +28,13 @@ document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
 start(); // tries at once: browsers allow it only if the user already interacted with the site
 
-/** The 🔊 button, next to the account chip when there is one (top left otherwise), with a panel for mute and volume. */
-export function mountSound(parent: HTMLElement | null) {
+/** The 🔊 button, just to the right of the account chip (top left when there is none), with a panel for mute and volume. */
+export function mountSound(anchor: HTMLElement | null) {
   const box = document.createElement('div');
-  box.style.cssText = (parent ? 'position:relative;' : 'position:fixed;top:8px;left:8px;') + 'z-index:30;touch-action:manipulation'; // on top of the game canvas, and taps are not turned into scrolls';
+  box.style.cssText = 'position:fixed;z-index:30;touch-action:manipulation;top:8px;left:8px;'; // its own layer, outside the account chip, so the two never overlap
+  const place = () => { if (anchor) { const r = anchor.getBoundingClientRect(); box.style.left = `${r.right + 6}px`; box.style.top = `${r.top}px`; } };
+  addEventListener('resize', place);
+  place();
   box.innerHTML = `<button type="button" aria-label="Son" style="background:none;border:0;font-size:18px;cursor:pointer;padding:2px 4px">🔊</button>
     <div class="sound-panel" style="display:none;position:absolute;top:110%;left:0;min-width:160px;background:rgba(28,20,12,.95);border:2px solid #6d4a26;border-radius:12px;padding:8px;flex-direction:column;gap:6px;">
       <button type="button" class="mute" style="font:inherit;color:inherit;background:#3a2a1a;border:0;border-radius:8px;padding:4px;cursor:pointer">Couper le son</button>
@@ -45,5 +48,5 @@ export function mountSound(parent: HTMLElement | null) {
   mute.addEventListener('pointerdown', () => { music.muted = !music.muted; if (!music.muted) start(); show(); persist(); });
   slider.addEventListener('input', () => { music.volume = Number(slider.value); if (music.volume > 0 && music.muted) music.muted = false; if (!music.muted) start(); show(); persist(); });
   show();
-  (parent ?? document.body).appendChild(box);
+  document.body.appendChild(box);
 }
