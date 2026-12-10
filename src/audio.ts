@@ -28,11 +28,11 @@ document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
 start(); // tries at once: browsers allow it only if the user already interacted with the site
 
-/** The 🔊 button, below the account chip (top left when there is none), with a panel for mute and volume. */
+/** The 🔊 button, to the right of the account chip (top left when there is none), with a panel for mute and volume. */
 export function mountSound(anchor: HTMLElement | null) {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;z-index:30;touch-action:manipulation;pointer-events:none;top:8px;left:8px;'; // only the button takes taps, so the area around it never blocks the profile icon // its own layer, outside the account chip, so the two never overlap
-  const place = () => { if (anchor) { const r = anchor.getBoundingClientRect(); box.style.left = `${r.left}px`; box.style.top = `${r.bottom + 14}px`; } }; // well below the chip, so the profile icon is never close to the sound button
+  const place = () => { if (anchor) { const r = anchor.getBoundingClientRect(); box.style.left = `${r.right + 16}px`; box.style.top = `${r.top}px`; } }; // same row as the profile icon but well apart; below it sits the logout menu, which must stay free
   addEventListener('resize', place);
   place();
   box.innerHTML = `<button type="button" aria-label="Son" style="background:none;border:0;font-size:18px;cursor:pointer;padding:2px 4px">🔊</button>
