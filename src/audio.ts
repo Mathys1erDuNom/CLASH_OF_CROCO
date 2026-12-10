@@ -31,7 +31,7 @@ start(); // tries at once: browsers allow it only if the user already interacted
 /** The 🔊 button, just to the right of the account chip (top left when there is none), with a panel for mute and volume. */
 export function mountSound(anchor: HTMLElement | null) {
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;z-index:30;touch-action:manipulation;top:8px;left:8px;'; // its own layer, outside the account chip, so the two never overlap
+  box.style.cssText = 'position:fixed;z-index:30;touch-action:manipulation;pointer-events:none;top:8px;left:8px;'; // only the button takes taps, so the area around it never blocks the profile icon // its own layer, outside the account chip, so the two never overlap
   const place = () => { if (anchor) { const r = anchor.getBoundingClientRect(); box.style.left = `${r.right + 6}px`; box.style.top = `${r.top}px`; } };
   addEventListener('resize', place);
   place();
@@ -41,6 +41,8 @@ export function mountSound(anchor: HTMLElement | null) {
       <input type="range" min="0" max="1" step="0.05" aria-label="Volume" style="width:100%">
     </div>`;
   const toggle = box.querySelector<HTMLButtonElement>(':scope > button')!;
+  toggle.style.pointerEvents = 'auto';
+  box.querySelector<HTMLDivElement>('.sound-panel')!.style.pointerEvents = 'auto'; // the panel takes taps too
   const panel = box.querySelector<HTMLDivElement>('.sound-panel')!;
   const mute = box.querySelector<HTMLButtonElement>('.mute')!, slider = box.querySelector<HTMLInputElement>('input')!;
   const show = () => { toggle.textContent = music.muted ? '🔇' : '🔊'; mute.textContent = music.muted ? 'Activer le son' : 'Couper le son'; slider.value = String(music.volume); };
