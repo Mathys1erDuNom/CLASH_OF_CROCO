@@ -24,8 +24,10 @@ const CATEGORIES: [string, string, (d: typeof BUILDINGS[string]) => boolean][] =
 
 interface View { model: THREE.Group; shown: number; scaffold: THREE.Group; bar: Bar }
 
-const resName = (r?: string) => (r === 'gold' ? 'or' : 'poulets');
-const resColor = (r?: string) => (r === 'gold' ? '#ffd84a' : '#e0b080');
+const RES_LABEL: Record<string, string> = { gold: 'or', chicken: 'poulets', emerald: 'émeraudes' };
+const RES_COLOR: Record<string, string> = { gold: '#ffd84a', chicken: '#e0b080', emerald: '#3ddc84' };
+const resName = (r?: string) => RES_LABEL[r ?? ''] ?? '';
+const resColor = (r?: string) => RES_COLOR[r ?? ''] ?? '#e0b080';
 
 function scaffolding(n: number) {
   const g = new THREE.Group(), h = n * 0.7, e = n * 0.5;
@@ -414,7 +416,7 @@ export function villageMode(): Mode {
         else if (v.model.scale.y < base * 0.999) v.model.scale.setScalar(base);
         v.bar.group.visible = busy || !!d.res;
         if (busy) v.bar.set(k, 0x4aa3ff);
-        else if (d.res) v.bar.set(pending(b, now) / stats(b.type, b.level).cap!, d.res === 'gold' ? 0xf2c230 : 0xa0703a);
+        else if (d.res) v.bar.set(pending(b, now) / stats(b.type, b.level).cap!, d.res === 'gold' ? 0xf2c230 : d.res === 'emerald' ? 0x3ddc84 : 0xa0703a);
         const flame = v.model.getObjectByName('flame');
         if (flame) flame.scale.set(1, 0.85 + Math.sin(t * 9 + b.id) * 0.15, 1);
         const lever = v.model.getObjectByName('lever');

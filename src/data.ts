@@ -77,7 +77,7 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     max: 4,
     maxByHut: [1, 2, 3, 4, 4],
     maxLevelByHut: [1, 2, 3, 4, 5],
-    res: 'gold',
+    res: 'chicken',
     loot: true,
     levels: [
       { cost: { gold: 60 }, sec: 30, hp: 400, perMin: 3, cap: 200 },
