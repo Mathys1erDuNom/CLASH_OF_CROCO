@@ -212,6 +212,14 @@ export function unlockTroop(s: Save, kind: string, now: number): boolean {
   return true;
 }
 
+/** Removes one trained troop from the army: its places are freed and its cost comes back (up to the storage caps). */
+export function dismissTroop(s: Save, kind: string, now: number): boolean {
+  if (!(s.troops[kind] > 0)) return false;
+  if (--s.troops[kind] === 0) delete s.troops[kind];
+  for (const r of RESOURCES) gain(s, r, TROOPS[kind].cost[r] ?? 0, now);
+  return true;
+}
+
 export function addTroopsToQueue(s: Save, kind: string, now: number): boolean {
   const d = TROOPS[kind];
   if (!troopUnlocked(s, kind) || barracksLevel(s, now, trainerOf(kind)) < (d.barracksRequired ?? 1) || armySize(s) + d.space > armyCap(s, now) || !canAfford(s, d.cost)) return false;

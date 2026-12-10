@@ -1,6 +1,7 @@
 import { test } from 'node:test';
+import { TROOPS } from './data.ts';
 import assert from 'node:assert/strict';
-import { addTroopsToQueue, applyRaid, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, unlockTroop, workersFree, workersTotal, type Save } from './economy.ts';
+import { addTroopsToQueue, applyRaid, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, unlockTroop, workersFree, workersTotal, type Save } from './economy.ts';
 
 test('other troops are paid for and wait in the barracks before training', () => {
   const s = newSave(0);
@@ -114,4 +115,15 @@ test('the shadow barracks trains necromancers with emeralds', () => {
   assert.equal(s.emerald, 40); // 60 emeralds paid
   s.unlockedTroops.push('crocoSarbacane');
   assert.equal(addTroopsToQueue(s, 'crocoSarbacane', 0), true); // the classic barracks still trains the ground troops
+});
+
+test('removing a troop frees its places and gives back its cost', () => {
+  const s = newSave(0);
+  s.troops.croco = 2;
+  s.gold = 0;
+  s.chicken = 0;
+  assert.equal(dismissTroop(s, 'croco', 0), true);
+  assert.equal(s.troops.croco, 1);
+  assert.equal(s.chicken, TROOPS.croco.cost.chicken); // the cost of one croco comes back
+  assert.equal(dismissTroop(s, 'flyingCroco', 0), false); // none of them in the army
 });

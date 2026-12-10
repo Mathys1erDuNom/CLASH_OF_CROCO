@@ -3,7 +3,7 @@ import { BUILDINGS, GOBLIN_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost
 import {
   addTroopsToQueue, armyCap, armySize, campHousing, canAfford, canPlace, collect, countOf, hasBarracks, moveBuilding, pending, placeBuilding,
   stats, tick, trainMs, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
-  currentType, storeCap, troopUnlocked, unlockTroop, rebuild, workersFree, workersTotal, maxCount, trainerOf, unlockSlot,
+  currentType, storeCap, troopUnlocked, unlockTroop, rebuild, workersFree, workersTotal, maxCount, trainerOf, unlockSlot, dismissTroop,
 } from '../economy.ts';
 import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile } from '../three/engine.ts';
 import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
@@ -245,6 +245,8 @@ export function villageMode(): Mode {
     } else if (act === 'unlock') {
       if (unlockTroop(save, arg, now)) { persist(); hint = `${TROOPS[arg].name} : déblocage lancé.`; }
       else hint = 'Déblocage impossible (poulets ou déblocage déjà en cours).';
+    } else if (act === 'dismiss') {
+      if (dismissTroop(save, arg, now)) { persist(); hint = `${TROOPS[arg].name} retiré : places et ressources récupérées.`; }
     } else if (act === 'train') {
       if (!addTroopsToQueue(save, arg, now)) hint = 'Formation impossible (caserne, poulets ou place).';
       else persist();
@@ -292,6 +294,12 @@ export function villageMode(): Mode {
       d.range >= 2 && 'attaque à distance',
     ].filter(Boolean);
     return `PV ${st.hp} · dégâts ${hit(k, level)} par attaque · 1 attaque toutes les ${d.hitEvery} s (${st.dps}/s)<br>portée ${d.flying ? 'au-dessus de la cible' : d.range} · vitesse ${d.speed} · ${d.space} place${d.space > 1 ? 's' : ''}<br>${traits.join(' · ')}`;
+  }
+
+  /** The camp's panel: every troop in the army, the places used out of the total, and a button to remove one of each. */
+  function campHtml(now: number): string {
+    const rows = Object.entries(save.troops).filter(([, n]) => n > 0).map(([k, n]) => `<div class="train-row"><span><img src="${spriteUrl('t_' + k)}" alt=""> ${TROOPS[k].name} × ${n} · ${TROOPS[k].space * n} place${TROOPS[k].space * n > 1 ? 's' : ''}</span><button data-act="dismiss" data-arg="${k}">Retirer 1</button></div>`).join('');
+    return `<h2>Armée : ${armySize(save)}/${armyCap(save, now)} places</h2>${rows || '<p class="hint">Aucune troupe.</p>'}`;
   }
 
   function trainHtml(now: number, trainer: Trainer): string {
@@ -348,6 +356,7 @@ export function villageMode(): Mode {
         : `<button data-act="upgrade" ${block ? 'disabled' : ''}>Améliorer au niveau ${b.level + 1}<small>${fmtCost(next.cost)} · ${secs(next.sec * 1000)}<br>→ ${levelInfo(b.type, b.level + 1)}${block ? `<br>⚠ ${block}` : ''}</small></button>`;
     } else if (!busy) body += '<p class="hint">Niveau maximum atteint.</p>';
     if (d.trains && working > 0) body += trainHtml(now, d.trains);
+    if (b.type === 'camp') body += campHtml(now);
     if (d.lab && working > 0) body += labHtml(now, working);
     return `<div class="sel-box"><h2>${d.name} <span class="lvl">${stars}</span></h2>${body}<div class="row"><button data-act="move">Déplacer</button><button data-act="deselect">Fermer</button></div></div>`;
   }
