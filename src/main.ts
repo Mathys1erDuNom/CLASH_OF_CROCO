@@ -1,4 +1,4 @@
-import { mountSound } from './audio.ts';
+import { soundControls } from './audio.ts';
 import { claimGuestSave, fetchMe, loadSave, startNewSave, type User } from './store.ts';
 import { esc } from './ui.ts';
 
@@ -13,18 +13,21 @@ function screen(html: string) {
   return el;
 }
 
-function accountBar(u: User) {
+/** Top-left "Paramètre" menu: the account (avatar + logout) and the sound controls. Works logged out too, for the sound only. */
+function settingsMenu(u: User | null) {
   const el = document.createElement('div');
-  el.id = 'account';
-  el.innerHTML = `<img class="av" src="${esc(u.avatar)}" alt=""><span>${esc(u.name)}</span><div class="menu"><button type="button" class="out">Se déconnecter</button><button type="button" class="cancel">Annuler</button></div>`;
+  el.id = 'settings';
+  el.innerHTML = `<button type="button" class="gear" aria-expanded="false">⚙️ Paramètre</button><div class="sp">${u ? `<div class="who"><img src="${esc(u.avatar)}" alt=""><button type="button" class="out">Se déconnecter</button></div>` : ''}</div>`;
+  el.querySelector('.sp')!.appendChild(soundControls());
+  const gear = el.querySelector<HTMLButtonElement>('.gear')!;
+  const toggle = () => { el.classList.toggle('open'); gear.setAttribute('aria-expanded', String(el.classList.contains('open'))); };
   el.addEventListener('pointerdown', async e => { // pointerdown: taps on phones react at once, and a click can be lost to the game canvas
-    const c = (e.target as HTMLElement).classList;
-    if (c.contains('av')) el.classList.toggle('open');
-    else if (c.contains('cancel')) el.classList.remove('open');
-    else if (c.contains('out')) { await fetch('/auth/logout', { method: 'POST' }); location.href = '/'; }
+    const t = e.target as HTMLElement;
+    if (t.classList.contains('gear')) { e.stopPropagation(); toggle(); }
+    else if (t.classList.contains('out')) { await fetch('/auth/logout', { method: 'POST' }); location.href = '/'; }
   });
-  document.getElementById('game')!.appendChild(el);
-  mountSound(el); // the 🔊 button sits next to the Discord avatar
+  addEventListener('pointerdown', e => { if (el.classList.contains('open') && !el.contains(e.target as Node)) toggle(); }); // tap outside closes it
+  document.body.appendChild(el);
 }
 
 async function start() {
@@ -41,10 +44,12 @@ async function start() {
     screen(`<p>Connecte-toi pour retrouver ta base du marais.</p>
       <a class="discord" href="/auth/discord">Se connecter avec Discord</a>
       ${login && why[login] ? `<p class="err">${why[login]}</p>` : ''}`);
+    settingsMenu(null); // the sound stays reachable on the login card
     panel.textContent = '';
     return;
   }
-  if (me.user) { history.replaceState(null, '', '/'); accountBar(me.user); } else mountSound(null);
+  if (me.user) history.replaceState(null, '', '/');
+  settingsMenu(me.user ?? null);
   panel.textContent = 'Chargement des modèles 3D…';
   const [{ setMode }, { villageMode }, { loadModels }, status] = await Promise.all([
     import('./three/engine.ts'), import('./modes/village.ts'), import('./three/assets.ts'), loadSave(me)]);
