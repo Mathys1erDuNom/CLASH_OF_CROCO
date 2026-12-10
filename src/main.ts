@@ -17,7 +17,7 @@ function screen(html: string) {
 function settingsMenu(u: User | null) {
   const el = document.createElement('div');
   el.id = 'settings';
-  el.innerHTML = `<button type="button" class="gear" aria-expanded="false">⚙️ Paramètre</button><div class="sp">${u ? `<div class="who"><img src="${esc(u.avatar)}" alt=""><button type="button" class="out">Se déconnecter</button></div>` : ''}</div>`;
+  el.innerHTML = `<button type="button" class="gear" aria-label="Paramètre" aria-expanded="false">⚙️<span class="lbl"> Paramètre</span></button><div class="sp">${u ? `<div class="who"><img src="${esc(u.avatar)}" alt=""><button type="button" class="out">Se déconnecter</button></div>` : ''}</div>`;
   el.querySelector('.sp')!.appendChild(soundControls());
   const gear = el.querySelector<HTMLButtonElement>('.gear')!;
   const toggle = () => { el.classList.toggle('open'); gear.setAttribute('aria-expanded', String(el.classList.contains('open'))); };
