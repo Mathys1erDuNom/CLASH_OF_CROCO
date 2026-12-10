@@ -6,9 +6,9 @@ import { GRID } from '../data.ts';
 const host = document.getElementById('game')!;
 export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
-const touch = matchMedia('(pointer: coarse)').matches; // phones and tablets: lighter settings to keep the frame rate up
-export const renderer = new THREE.WebGLRenderer({ antialias: !touch });
-renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
+// the same light settings everywhere (the phone speed): no antialiasing, at most 1.5 pixels per point
+export const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap; // the soft variant is slow on many browsers and GPUs
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
