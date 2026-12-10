@@ -17,7 +17,7 @@ function accountBar(u: User) {
   const el = document.createElement('div');
   el.id = 'account';
   el.innerHTML = `<img class="av" src="${esc(u.avatar)}" alt=""><span>${esc(u.name)}</span><div class="menu"><button type="button" class="out">Se déconnecter</button><button type="button" class="cancel">Annuler</button></div>`;
-  el.addEventListener('click', async e => {
+  el.addEventListener('pointerdown', async e => { // pointerdown: taps on phones react at once, and a click can be lost to the game canvas
     const c = (e.target as HTMLElement).classList;
     if (c.contains('av')) el.classList.toggle('open');
     else if (c.contains('cancel')) el.classList.remove('open');
