@@ -104,8 +104,5 @@ export function swamp(world: THREE.Group, seed: number, goblin: boolean) {
   if (goblin) for (let i = 0; i < 6; i++) { // goblin torches
     const [x, z] = outside(0.3, 1.2);
     world.add(cyl(0.04, 0.05, 1, 0x4a3424, x, 0.5, z, 4), box(0.12, 0.16, 0.12, 0xff8a20, x, 1.05, z));
-    const light = new THREE.PointLight(0xff8a30, 3, 4);
-    light.position.set(x, 1.3, z);
-    world.add(light);
   }
 }

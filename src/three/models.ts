@@ -553,9 +553,6 @@ function camp(level: number) {
   flame.add(mesh(new THREE.ConeGeometry(0.11, 0.35, 6), mat(0xffe060, { emissive: 0xffc020, emissiveIntensity: 1 }), 0, 0.28, 0));
   flame.name = 'flame';
   g.add(flame);
-  const light = new THREE.PointLight(0xff9a40, 4, 4);
-  light.position.y = 0.6;
-  g.add(light);
   for (let i = 0; i < 6; i++) { // log seats around the edge
     const a = (i / 6) * Math.PI * 2 + 0.3;
     g.add(rot(cyl(0.1, 0.1, 0.55, WOOD, Math.cos(a) * 1.3, 0.1, Math.sin(a) * 1.3, 6), Math.PI / 2, -a, 0));

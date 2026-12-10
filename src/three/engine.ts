@@ -6,10 +6,11 @@ import { GRID } from '../data.ts';
 const host = document.getElementById('game')!;
 export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
-export const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const touch = matchMedia('(pointer: coarse)').matches; // phones and tablets: lighter settings to keep the frame rate up
+export const renderer = new THREE.WebGLRenderer({ antialias: !touch });
+renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap; // the soft variant is slow on many browsers and GPUs
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 host.appendChild(renderer.domElement);
 
@@ -24,7 +25,7 @@ const hemi = new THREE.HemisphereLight(0xdff2ff, 0x3a4a20, 1.4);
 const sun = new THREE.DirectionalLight(0xfff0d0, 2.6);
 sun.position.set(12, 22, 8);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 60 });
 sun.shadow.bias = -0.0005;
 scene.add(hemi, sun);
