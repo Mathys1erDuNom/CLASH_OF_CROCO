@@ -182,7 +182,9 @@ export function villageMode(): Mode {
     const { name, gold, chicken, emerald, buildings }: { name: string; gold: number; chicken: number; emerald: number; buildings: Building[] } = await r.json();
     const now = Date.now();
     // buildings still under construction are not targets; a mine or farm holds what it has produced and not collected yet
-    const layout = buildings.filter(b => workingLevel(b, now) > 0).map(b => ({ type: currentType(b.type), x: b.x, y: b.y, level: workingLevel(b, now), ref: b.id, held: BUILDINGS[b.type].res ? pending(b, now) : 0 }));
+    // rename old building types first: their saves still hold names like reedTower, which the definitions no longer have
+    const current = buildings.map(b => ({ ...b, type: currentType(b.type) }));
+    const layout = current.filter(b => workingLevel(b, now) > 0).map(b => ({ type: b.type, x: b.x, y: b.y, level: workingLevel(b, now), ref: b.id, held: BUILDINGS[b.type].res ? pending(b, now) : 0 }));
     setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid }, () => setMode(villageMode), visit));
   }
 
