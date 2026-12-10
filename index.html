@@ -55,7 +55,7 @@
     #account { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px; border-radius: 24px; background: rgba(28, 20, 12, .8); }
     #account img { width: 32px; height: 32px; border-radius: 50%; }
     #account button { display: inline-block; width: auto; margin: 0; padding: 4px 8px; font-size: 12px; }
-    #account .menu { display: contents; } #account .cancel { display: none; }
+    #account .menu { display: none; } #account.open .menu { display: contents; } #account .cancel { display: none; } #account.open .cancel { display: inline-block; }
     .menus { display: flex; gap: 8px; margin: 8px 0; }
     .menus button.menu-btn { background-color: #d6e6a0; } /* solid fallback under the gradient: the gradient sometimes fails to paint after a reload */
     .menus button.menu-btn { display: block; flex: 1; text-align: center; font-size: 16px; padding: 10px 6px; margin: 0; }
