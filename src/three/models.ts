@@ -184,18 +184,20 @@ function hen(x: number, z: number) {
 function goldStore(level: number) {
   const g = new THREE.Group();
   g.add(cyl(0.98, 1.0, 0.1, 0x7a9a3c, 0, 0.05, 0, 14));
-  if (level === 1) {
+  if (level <= 2) { // the wooden store; level 2 is the same hut, reinforced: stone plinth, shutters, a red roof, a gold chest and a second lantern
     g.add(box(1.5, 0.8, 1.2, WOOD, 0, 0.4, 0), box(0.8, 0.5, 0.05, DOOR, 0, 0.3, 0.63));
-    g.add(cone(1.1, 0.5, 0x8a5a2e, 0, 1.05, 0, 4).rotateY(Math.PI / 4));
+    if (level === 1) g.add(cone(1.1, 0.5, 0x8a5a2e, 0, 1.05, 0, 4).rotateY(Math.PI / 4));
     for (const [x, y] of [[-0.25, 0.15], [0.05, 0.15], [0.3, 0.15], [-0.1, 0.27]]) g.add(ball(0.12, GOLD, x, y, 0.5, 0));
     g.add(lantern(0.8, 0, 0.6));
-  } else {
-    g.add(box(1.8, 1.0, 1.4, STONE, 0, 0.5, 0), box(0.9, 0.6, 0.05, DOOR, 0, 0.3, 0.71));
-    if (level === 2) g.add(cyl(0.9, 0.9, 1.4, WOOD, 0, 1.5, 0, 10).rotateX(Math.PI / 2)); // barrel roof (level 2)
     if (level === 2) {
-      for (let i = 0; i < 7; i++) g.add(ball(0.13, GOLD, -0.5 + i * 0.17, 0.15, 0.55, 0));
-      g.add(box(0.35, 0.6, 0.03, RED, 0.8, 0.75, 0.72), ball(0.08, GOLD, 0.8, 0.8, 0.74, 0));
+      g.add(box(1.7, 0.25, 1.4, STONE, 0, 0.12, 0)); // stone plinth
+      g.add(cone(1.25, 0.6, RED, 0, 1.1, 0, 4).rotateY(Math.PI / 4)); // red roof
+      for (const x of [-0.55, 0.55]) g.add(box(0.3, 0.3, 0.04, DOOR, x, 0.55, 0.63)); // shutters
+      g.add(box(0.35, 0.22, 0.3, WOOD, 0.95, 0.11, 0.45), box(0.37, 0.05, 0.32, GOLD, 0.95, 0.24, 0.45)); // gold chest
+      g.add(lantern(-0.8, 0, 0.6));
     }
+  } else { // level 3 and up: the stone vault base
+    g.add(box(1.8, 1.0, 1.4, STONE, 0, 0.5, 0), box(0.9, 0.6, 0.05, DOOR, 0, 0.3, 0.71));
     g.add(box(0.9, 0.1, 0.3, STONE, 0, 0.05, 1.0), box(0.9, 0.1, 0.3, STONE, 0, 0.15, 0.85)); // stairs
   }
   if (level >= 4) { // the same vault, richer: red gems on the pillars, a gold door frame and a bigger coin heap
@@ -204,11 +206,14 @@ function goldStore(level: number) {
     g.add(box(1.0, 0.06, 0.06, GOLD, 0, 0.68, 0.74), box(0.06, 0.6, 0.06, GOLD, -0.5, 0.3, 0.74), box(0.06, 0.6, 0.06, GOLD, 0.5, 0.3, 0.74)); // gold door frame
     for (const x of [-1.1, 1.1]) g.add(ball(0.1, GOLD, x, 0.46, 0.2, 0), ball(0.1, RED, x + 0.1, 0.46, 0.25, 0)); // coins and a gem on the chests
   }
-  if (level >= 5) { // a second, taller dome stacked on the first, with a gold finial and a red gem
-    g.add(mesh(new THREE.SphereGeometry(0.9, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), goldMat(), 0, 2.05, 0)); // upper dome
-    g.add(cyl(0.9, 0.9, 0.1, DARK_WOOD, 0, 2.05, 0, 12)); // upper dome base
-    g.add(cone(0.14, 0.7, GOLD, 0, 3.05, 0, 6)); // finial
-    g.add(ball(0.1, RED, 0, 3.45, 0, 1)); // red gem on top
+  if (level >= 5) { // a treasure tower rising behind the vault, banded in gold and topped with a red gem, plus the gold ring, arch and spiked pillars
+    g.add(gold(new THREE.CylinderGeometry(0.45, 0.55, 2.6, 8), 0, 2.3, -0.6)); // tower
+    for (const y of [1.6, 2.4, 3.2]) g.add(gold(new THREE.TorusGeometry(0.52, 0.05, 6, 12), 0, y, -0.6).rotateX(Math.PI / 2)); // bands
+    g.add(gold(new THREE.ConeGeometry(0.6, 0.7, 8), 0, 3.95, -0.6)); // tower roof
+    g.add(ball(0.12, RED, 0, 4.4, -0.6, 1)); // red gem on top
+    g.add(gold(new THREE.TorusGeometry(1.15, 0.05, 6, 24), 0, 1.05, 0).rotateX(Math.PI / 2)); // gold ring round the dome
+    g.add(gold(new THREE.TorusGeometry(0.45, 0.06, 5, 12, Math.PI), 0, 0.62, 0.74)); // gold arch over the door
+    for (const [x, z] of [[-0.8, -0.55], [0.8, -0.55], [-0.8, 0.55], [0.8, 0.55]]) g.add(gold(new THREE.ConeGeometry(0.1, 0.3, 4), x, 1.4, z));
   }
   if (level >= 3) { // a gold vault: a golden dome on stone pillars, a heap of coins and two chests
     for (const [x, z] of [[-0.8, -0.55], [0.8, -0.55], [-0.8, 0.55], [0.8, 0.55]]) g.add(cyl(0.12, 0.14, 1.0, STONE, x, 0.5, z, 8), box(0.34, 0.12, 0.34, GOLD, x, 1.06, z));
@@ -773,7 +778,7 @@ function workshop() {
 }
 
 /** Height where to float the bar above a building. */
-export const BUILDING_TOP: Record<string, number> = { hq: 4.6, sarbacaneTower: 4.3, goldMine: 1.6, chickenFarm: 2.4, goldStore: 3.8, chickenStore: 2.2, barracks: 2.0, cannon: 1.5, mortar: 1.5, camp: 1.9, airDefense: 2.2, lab: 2.2, workshop: 2.0, bombTower: 3.0, aerialBarracks: 3.4, emeraldMine: 1.8, emeraldStore: 2.6, necroBarracks: 2.9 };
+export const BUILDING_TOP: Record<string, number> = { hq: 4.6, sarbacaneTower: 4.3, goldMine: 1.6, chickenFarm: 2.4, goldStore: 4.6, chickenStore: 2.2, barracks: 2.0, cannon: 1.5, mortar: 1.5, camp: 1.9, airDefense: 2.2, lab: 2.2, workshop: 2.0, bombTower: 3.0, aerialBarracks: 3.4, emeraldMine: 1.8, emeraldStore: 2.6, necroBarracks: 2.9 };
 
 // Troop looks per level: skin colours shift and each level adds gear and size.
 const CROCO_SKIN = [[0x4c9a3f, 0x3f8f3a, BELLY], [0x3f8a5e, 0x2f7050, 0xd8e0b0], [0x2e6a52, 0x214d3c, 0xe8d890]];
