@@ -1,3 +1,4 @@
+import './audio.ts';
 import { claimGuestSave, fetchMe, loadSave, startNewSave, type User } from './store.ts';
 import { esc } from './ui.ts';
 
