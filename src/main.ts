@@ -1,4 +1,4 @@
-import './audio.ts';
+import { mountSound } from './audio.ts';
 import { claimGuestSave, fetchMe, loadSave, startNewSave, type User } from './store.ts';
 import { esc } from './ui.ts';
 
@@ -24,6 +24,7 @@ function accountBar(u: User) {
     else if (c.contains('out')) { await fetch('/auth/logout', { method: 'POST' }); location.href = '/'; }
   });
   document.getElementById('game')!.appendChild(el);
+  mountSound(el); // the 🔊 button sits next to the Discord avatar
 }
 
 async function start() {
@@ -43,7 +44,7 @@ async function start() {
     panel.textContent = '';
     return;
   }
-  if (me.user) { history.replaceState(null, '', '/'); accountBar(me.user); }
+  if (me.user) { history.replaceState(null, '', '/'); accountBar(me.user); } else mountSound(null);
   panel.textContent = 'Chargement des modèles 3D…';
   const [{ setMode }, { villageMode }, { loadModels }, status] = await Promise.all([
     import('./three/engine.ts'), import('./modes/village.ts'), import('./three/assets.ts'), loadSave(me)]);

@@ -1,4 +1,4 @@
-// Background music: the village tracks play one after the other, with a mute button and a volume slider.
+// Background music: the village tracks play one after the other. A small 🔊 button opens a panel with mute and volume.
 const TRACKS = ['models/audio/village-1.mp3', 'models/audio/village-2.mp3'];
 const KEY = 'croco-sound';
 
@@ -16,32 +16,34 @@ music.addEventListener('ended', () => { // next track, then back to the first
   music.play().catch(() => {});
 });
 
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: music.muted, volume: music.volume })); } catch { /* not saved: fine */ } };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: music.muted, volume: music.volume })); } catch { /* not saved: fine */ } };
 
-// browsers only let sound start after a click or tap
+// browsers only let sound start after a click or tap on the page
 function start() {
   if (started || music.muted) return;
   started = true;
   music.play().catch(() => { started = false; });
 }
 document.addEventListener('pointerdown', start);
+document.addEventListener('keydown', start);
+start(); // tries at once: browsers allow it only if the user already interacted with the site
 
-const bar = document.createElement('div');
-bar.id = 'sound';
-bar.style.cssText = 'position:fixed;top:8px;left:8px;z-index:20;display:flex;align-items:center;gap:6px;background:rgba(28,20,12,.85);border:2px solid #6d4a26;border-radius:20px;padding:3px 10px;';
-bar.innerHTML = '<button type="button" aria-label="Son" style="background:none;border:0;font-size:18px;cursor:pointer;padding:0"></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume" style="width:80px">';
-document.body.appendChild(bar);
-const button = bar.querySelector('button')!, slider = bar.querySelector('input')!;
-const show = () => { button.textContent = music.muted ? '🔇' : '🔊'; slider.value = String(music.volume); };
-button.addEventListener('click', () => {
-  music.muted = !music.muted;
-  if (!music.muted) start();
-  show(); save();
-});
-slider.addEventListener('input', () => {
-  music.volume = Number(slider.value);
-  if (music.volume > 0 && music.muted) music.muted = false; // moving the slider up turns the sound back on
-  if (!music.muted) start();
-  show(); save();
-});
-show();
+/** The 🔊 button, next to the account chip when there is one (top left otherwise), with a panel for mute and volume. */
+export function mountSound(parent: HTMLElement | null) {
+  const box = document.createElement('div');
+  box.style.cssText = parent ? 'position:relative' : 'position:fixed;top:8px;left:8px;z-index:20';
+  box.innerHTML = `<button type="button" aria-label="Son" style="background:none;border:0;font-size:18px;cursor:pointer;padding:2px 4px">🔊</button>
+    <div class="sound-panel" style="display:none;position:absolute;top:110%;left:0;min-width:160px;background:rgba(28,20,12,.95);border:2px solid #6d4a26;border-radius:12px;padding:8px;flex-direction:column;gap:6px;">
+      <button type="button" class="mute" style="font:inherit;color:inherit;background:#3a2a1a;border:0;border-radius:8px;padding:4px;cursor:pointer">Couper le son</button>
+      <input type="range" min="0" max="1" step="0.05" aria-label="Volume" style="width:100%">
+    </div>`;
+  const toggle = box.querySelector<HTMLButtonElement>(':scope > button')!;
+  const panel = box.querySelector<HTMLDivElement>('.sound-panel')!;
+  const mute = box.querySelector<HTMLButtonElement>('.mute')!, slider = box.querySelector<HTMLInputElement>('input')!;
+  const show = () => { toggle.textContent = music.muted ? '🔇' : '🔊'; mute.textContent = music.muted ? 'Activer le son' : 'Couper le son'; slider.value = String(music.volume); };
+  toggle.addEventListener('click', e => { e.stopPropagation(); panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex'; });
+  mute.addEventListener('click', () => { music.muted = !music.muted; if (!music.muted) start(); show(); persist(); });
+  slider.addEventListener('input', () => { music.volume = Number(slider.value); if (music.volume > 0 && music.muted) music.muted = false; if (!music.muted) start(); show(); persist(); });
+  show();
+  (parent ?? document.body).appendChild(box);
+}
