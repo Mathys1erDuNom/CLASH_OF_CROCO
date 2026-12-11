@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { TROOPS } from './data.ts';
 import assert from 'node:assert/strict';
-import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, unlockTroop, workersFree, workersTotal, type Save } from './economy.ts';
+import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, unlockTroop, upgradeBlock, workersFree, workersTotal, type Save } from './economy.ts';
 
 test('other troops are paid for and wait in the barracks before training', () => {
   const s = newSave(0);
@@ -142,4 +142,12 @@ test('cancelling a queued troop gives its cost back and moves the ones behind it
   assert.equal(s.chicken, before + TROOPS.crocoSarbacane.cost.chicken!);
   assert.ok(s.queue[0].doneAt < behind); // it now starts straight away
   assert.equal(cancelTroop(s, 5, 0), false);
+});
+
+test('an upgrade block names the hut level that allows the next level, not the next level itself', () => {
+  const s = newSave(0);
+  s.buildings.find(b => b.type === 'hq')!.level = 3;
+  const store = { id: s.nextId++, type: 'emeraldStore', x: 30, y: 30, level: 1, readyAt: 0, collectedAt: 0 };
+  s.buildings.push(store);
+  assert.equal(upgradeBlock(s, store, 0), 'Hutte du Chef niveau 5 requise'); // the emerald reserve reaches level 2 only at hut 5
 });
