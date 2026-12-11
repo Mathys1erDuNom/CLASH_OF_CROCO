@@ -307,21 +307,20 @@ function mortar(goblin: boolean, level: number) {
   const L2 = level >= 2, L3 = level >= 3;
   const g = new THREE.Group();
   const grow = 1 + (level - 1) * 0.15; // each level is a little wider and taller
-  g.add(cyl(0.7 * grow, 0.8 * grow, 0.4 * grow, goblin ? 0x8a7f73 : 0xb0a894, 0, 0.2 * grow, 0, 8));
+  const pit = level >= 4 ? 0x6e6a62 : goblin ? 0x8a7f73 : 0xb0a894; // darker, older stone from level 4
+  g.add(cyl(0.7 * grow, 0.8 * grow, 0.4 * grow, pit, 0, 0.2 * grow, 0, 8));
   if (L2) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.add(box(0.22, 0.2, 0.18, goblin ? 0x6a6056 : 0x908870, Math.cos(a) * 0.78, 0.4, Math.sin(a) * 0.78)); } // stone blocks around the pit
   const turret = new THREE.Group();
   turret.add(box(0.5, 0.25, 0.5, WOOD, 0, 0.1, 0));
   const tube = new THREE.Group();
-  tube.add(cyl(0.22, 0.28, 1.0, [0x34343c, 0x9a6a30, 0x23232e][level - 1], 0, 0.5, 0, 10));
+  tube.add(cyl(0.22, 0.28, 1.0, [0x34343c, 0x9a6a30, 0x23232e, 0xb8733a, 0x7a1f2a][level - 1], 0, 0.5, 0, 10)); // level 4 copper, level 5 deep red
   if (L2) for (const y of [0.25, 0.7]) tube.add(cyl(0.3, 0.3, 0.07, IRON, 0, y, 0, 10)); // iron bands
   tube.position.y = 0.3;
   tube.rotation.x = 0.6; // tilted up and forward: the turret turns it toward the target (forward is +z)
   turret.add(tube);
-  if (L3) { // a second tube and a banner on a pole
-    const twin = tube.clone();
-    twin.position.x = 0.4;
-    turret.add(twin, cyl(0.03, 0.03, 0.9, DARK_WOOD, -0.35, 0.8, 0, 6), box(0.02, 0.3, 0.3, 0xc23b2b, -0.35, 1.2, 0.15));
-  }
+  if (L3) turret.add(cyl(0.03, 0.03, 0.9, DARK_WOOD, -0.35, 0.8, 0, 6), box(0.02, 0.3, 0.3, 0xc23b2b, -0.35, 1.2, 0.15)); // a banner on a pole, beside the single tube
+  if (level >= 5) for (const t of turret.children) if (t instanceof THREE.Group) t.add(gold(new THREE.CylinderGeometry(0.31, 0.31, 0.08, 10), 0, 1.0, 0)); // gold rim on each tube mouth
+  if (level >= 4) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; g.add(box(0.2, 0.2, 0.16, goblin ? 0x5a5048 : 0x7a7468, Math.cos(a) * 0.6 * grow, 0.4 * grow + 0.1, Math.sin(a) * 0.6 * grow)); } // a second ring of stone blocks, standing on the top of the pit wall (top radius 0.7 * grow)
   turret.position.y = 0.4 * grow;
   turret.name = 'turret';
   g.add(turret);
@@ -402,7 +401,7 @@ function sarbacaneTower(goblin: boolean, level: number) {
   const turret = new THREE.Group(); // the whole croco turns to aim
   turret.name = 'turret';
   turret.position.set(0, 2.27, 0); // on the top platform
-  const croco = crocoSarbacane(level);
+  const croco = crocoSarbacane(Math.min(level, 3)); // the croco has 3 looks: levels 4 and 5 keep the level 3 one
   croco.scale.multiplyScalar(0.5); // small enough to stand on the platform
   turret.add(croco);
   g.add(turret);
@@ -511,25 +510,16 @@ function levelParts(g: THREE.Group, type: string, level: number, goblin: boolean
         for (const z of [0.1, 0.5]) barrel.add(rot(cyl(0.2, 0.2, 0.06, IRON, 0, 0, z, 10), Math.PI / 2, 0, 0));
         for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.4; g.add(box(0.22, 0.25, 0.22, goblin ? 0x6a6056 : 0x908870, Math.cos(a) * 0.8, 0.72, Math.sin(a) * 0.8)); }
       }
-      if (L3) { // double barrel with gold rims
-        const twin = turret.children.at(-1)!.clone();
-        turret.children.at(-1)!.position.x = -0.15;
-        twin.position.x = 0.15;
-        twin.add(rot(gold(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 10), 0, 0, 0.88), Math.PI / 2, 0, 0));
+      if (L3) { // gold rim on the barrel (one barrel only)
         turret.children.at(-1)!.add(rot(gold(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 10), 0, 0, 0.88), Math.PI / 2, 0, 0));
-        turret.add(twin);
       }
-      break;
-    }
-    case 'airDefense': {
-      const turret = g.getObjectByName('turret')!;
-      if (L2) { // second harpoon and iron armour plates
-        turret.add(rot(cyl(0.035, 0.035, 1.1, IRON, 0.18, 0.55, 0.1, 5), Math.PI / 2 - 0.5, 0, 0), rot(cone(0.07, 0.18, 0xdddddd, 0.18, 0.86, 0.6, 4), Math.PI / 2 - 0.5, 0, 0));
-        for (const x of [-0.45, 0.45]) g.add(box(0.06, 0.4, 0.7, IRON, x, 0.55, 0));
+      if (level >= 4) { // iron shield plate on the turret, stone pillars at the base
+        turret.add(box(0.9, 0.5, 0.08, IRON, 0, 0.3, 0.42));
+        for (const [x, z] of [[-0.7, -0.7], [0.7, -0.7]]) g.add(cyl(0.1, 0.12, 0.6, STONE, x, 0.3, z, 6));
       }
-      if (L3) { // gold rims and a spinning-dish lookout
-        for (const x of [-0.5, 0.5]) turret.add(mesh(new THREE.BoxGeometry(0.06, 0.06, 0.9), goldMat(), x, 0.62, 0));
-        g.add(cyl(0.04, 0.04, 0.9, DARK_WOOD, -0.75, 0.9, -0.75, 4), rot(mesh(new THREE.CylinderGeometry(0.28, 0.05, 0.12, 10), goldMat(), -0.75, 1.4, -0.75), 0.6, 0, 0));
+      if (level >= 5) { // gold ring round the base, a green gem on top of the turret
+        g.add(rot(gold(new THREE.TorusGeometry(0.9, 0.05, 5, 16), 0, 0.46, 0), Math.PI / 2, 0, 0));
+        turret.add(ball(0.1, 0x40ff80, 0, 0.5, -0.1, 1));
       }
       break;
     }
@@ -541,6 +531,14 @@ function levelParts(g: THREE.Group, type: string, level: number, goblin: boolean
       if (L3) { // stone base and a pennant
         g.add(cyl(0.9, 1.0, 0.5, STONE, 0, 0.25, 0, 8));
         g.add(flag(goblin, 0, 3.4, 0, 0.8));
+      }
+      if (level >= 4) { // wooden railing round the platform, lanterns on two corner posts
+        for (const s of [-0.6, 0.6]) { g.add(box(1.35, 0.05, 0.05, DARK_WOOD, 0, 2.7, s), box(0.05, 0.05, 1.35, DARK_WOOD, s, 2.7, 0)); }
+        g.add(lantern(-0.6, 2.85, -0.6), lantern(0.6, 2.85, 0.6));
+      }
+      if (level >= 5) { // gold ring round the leafy roof and a gold orb on its tip
+        g.add(rot(gold(new THREE.TorusGeometry(1.05, 0.05, 5, 16), 0, 2.8, 0), Math.PI / 2, 0, 0));
+        g.add(gold(new THREE.SphereGeometry(0.12, 8, 6), 0, 3.55, 0));
       }
       break;
   }
@@ -585,7 +583,7 @@ function camp(level: number) {
 export function building(type: string, goblin: boolean, level = 1): THREE.Group {
   if (type === 'camp') { const g = camp(level); g.scale.setScalar([1, 1.03, 1.06, 1.09, 1.12][level - 1]); return g; }
   const g = type === 'hq' ? hq(goblin) : type === 'goldMine' ? goldMine(level) : type === 'chickenFarm' ? chickenFarm(level) : type === 'goldStore' ? goldStore(level) : type === 'chickenStore' ? chickenStore(level)
-    : type === 'barracks' ? barracks(goblin) : type === 'lab' ? lab(level) : type === 'airDefense' ? airDefense(goblin) : type === 'cannon' ? cannon(goblin, level) : type === 'mortar' ? mortar(goblin, level) : type === 'workshop' ? workshop() : type === 'necroBarracks' ? necroBarracks() : type === 'emeraldMine' ? emeraldMine(level) : type === 'emeraldStore' ? emeraldStore(level) : type === 'aerialBarracks' ? aerialBarracks(level) : type === 'bombTower' ? bombTower(goblin, level) : sarbacaneTower(goblin, level);
+    : type === 'barracks' ? barracks(goblin) : type === 'lab' ? lab(level) : type === 'airDefense' ? airDefense(goblin, level) : type === 'cannon' ? cannon(goblin, level) : type === 'mortar' ? mortar(goblin, level) : type === 'workshop' ? workshop() : type === 'necroBarracks' ? necroBarracks(level) : type === 'emeraldMine' ? emeraldMine(level) : type === 'emeraldStore' ? emeraldStore(level) : type === 'aerialBarracks' ? aerialBarracks(level) : type === 'bombTower' ? bombTower(goblin, level) : sarbacaneTower(goblin, level);
   levelParts(g, type, level, goblin);
   return g;
 }
@@ -723,7 +721,9 @@ function skeleton() {
 }
 
 /** The shadow barracks: a crypt under a cluster of emerald crystals, framed by a bone arch and two skull totems, with purple wisps drifting out of the door. */
-function necroBarracks() {
+/** The shadow barracks: a bone-arched crypt with emerald spikes and skull totems. Level 2 adds two more totems and a ring of purple wisps; level 3 gold trim, a gold crown under the big emerald and a ring of gold-capped spikes. */
+function necroBarracks(level = 1) {
+  const L2 = level >= 2, L3 = level >= 3, gold = 0xf2c230;
   const bone = 0xe8dcc0, dark = 0x2a2236, emerald = 0x3ddc84, purple = 0xb060ff;
   const g = new THREE.Group();
   g.add(cyl(1.25, 1.35, 0.2, 0x1e1a28, 0, 0.1, 0, 8)); // dark plinth
@@ -738,6 +738,15 @@ function necroBarracks() {
   g.add(mesh(new THREE.OctahedronGeometry(0.5, 0), mat(emerald, { emissive: 0x20c070, emissiveIntensity: 0.9 }), 0, 1.9, 0)); // big emerald on top
   for (const [x, y, z] of [[-0.35, 2.3, 0.2], [0.35, 2.2, -0.2], [0, 2.55, -0.3]] as const) g.add(mesh(new THREE.OctahedronGeometry(0.2, 0), mat(emerald, { emissive: 0x20c070, emissiveIntensity: 0.8 }), x, y, z));
   for (const [x, y, z] of [[-0.6, 1.1, 1.1], [0.6, 1.5, 1.0]] as const) g.add(mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(purple, { emissive: purple, emissiveIntensity: 1, transparent: true, opacity: 0.6 }), x, y, z)); // purple wisps
+  if (L2) {
+    for (const x of [-1.5, 1.5]) g.add(cyl(0.06, 0.08, 1.2, dark, x, 0.8, 0.5, 5), ball(0.16, bone, x, 1.5, 0.5, 1)); // two more skull totems
+    for (const [x, y, z] of [[-0.9, 1.6, -0.7], [0.9, 1.3, -0.8], [0, 2.0, 0.9]] as const) g.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(purple, { emissive: purple, emissiveIntensity: 1, transparent: true, opacity: 0.6 }), x, y, z)); // a ring of purple wisps
+  }
+  if (L3) {
+    g.add(box(1.7, 0.12, 1.5, gold, 0, 1.15, 0), box(0.1, 0.9, 1.5, gold, 0.85, 0.65, 0), box(0.1, 0.9, 1.5, gold, -0.85, 0.65, 0)); // gold trim on the crypt
+    g.add(cyl(0.3, 0.36, 0.15, gold, 0, 2.2, 0, 8)); // gold crown under the big emerald
+    for (const [x, z] of [[-0.85, 0.85], [0.85, 0.85], [-0.85, -0.85], [0.85, -0.85]] as const) g.add(ball(0.1, gold, x * 1.05, 0.55, z * 1.05, 1)); // gold-capped corners
+  }
   return g;
 }
 
@@ -846,8 +855,7 @@ function crocoSarbacane(level: number) {
   for (let i = 0; i < 3; i++) { const x = -0.25 + (i - 1) * 0.05; g.add(cyl(0.012, 0.012, 0.5, 0xd8c090, x, qTop, -0.12, 4), cone(0.035, 0.1, 0xd84a3a, x, qTop + 0.3, -0.12, 4)); } // arrows sticking out of the quiver
   if (L2) g.add(rot(box(0.07, 0.5, 0.42, leather, 0.05, 0.4, 0), 0, 0, 0.5), ball(0.05, 0xf2c230, 0.12, 0.42, 0.16)); // leather strap and buckle
   if (L3) g.add(box(0.3, 0.12, 0.36, GOLD, 0.02, 0.6, 0), box(0.08, 0.2, 0.36, GOLD, 0.25, 0.3, 0), ball(0.05, 0x40ff80, 0.25, 0.5, 0), box(0.03, 0.35, 0.22, 0x2f8a3a, -0.25, 0.25, 0)); // gold armour, green gem and cape
-  g.scale.setScalar([1, 1.06, 1.12][level - 1]);
-  return g;
+  return g; // same size at every level, like level 1
 }
 
 const BABY_SKIN = [[0x67b85a, 0x3f8f3a], [0x5fb08a, 0x3a8060], [0x5aa0b0, 0x2f6a7a]];
@@ -869,18 +877,45 @@ function babyCroco(level: number) {
 }
 
 /** Anti-air harpoon launcher: big crossbow on a swivel (named turret, aims along +Z and upwards). */
-function airDefense(goblin: boolean) {
+/** One crossbow, aimed at the sky. Level 2 adds iron on the bow; copper from level 4. */
+function crossbow(goblin: boolean, level: number) {
+  const wood = goblin ? 0x4a3424 : 0x7a5430, tilt = Math.PI / 2 - 0.5;
+  const g = new THREE.Group();
+  g.add(box(0.5, 0.18, 0.5, goblin ? 0x5a4026 : WOOD, 0, 0.1, 0)); // base
+  g.add(rot(box(0.12, 1.2, 0.12, wood, 0, 0.5, 0.15), tilt, 0, 0)); // stock
+  g.add(rot(box(1.2, 0.08, 0.1, wood, 0, 0.75, 0.55), 0.5, 0, 0)); // bow arms
+  g.add(rot(cyl(0.01, 0.01, 1.15, 0xf1ead2, 0, 0.68, 0.42, 3), 0, 0, Math.PI / 2)); // string
+  g.add(rot(cyl(0.035, 0.035, 1.1, 0x8b5a2b, 0, 0.55, 0.1, 5), tilt, 0, 0), rot(cone(0.07, 0.18, 0xdddddd, 0, 0.86, 0.6, 4), tilt, 0, 0)); // harpoon
+  if (level >= 2) g.add(rot(box(1.22, 0.12, 0.12, level >= 4 ? 0xb8733a : IRON, 0, 0.75, 0.55), 0.5, 0, 0)); // iron (copper) bow plate
+  return g;
+}
+
+/** One harpoon crossbow on a stone base, always at the same height. Level 2: a wooden palisade. Level 3: a wooden deck with corner posts.
+ Level 4: a copper shield wall behind it. Level 5: a round stone wall with gold battlements and four emerald beacons. */
+function airDefense(goblin: boolean, level = 1) {
+  const L2 = level >= 2, L3 = level >= 3, L4 = level >= 4, L5 = level >= 5;
   const g = new THREE.Group();
   g.add(cyl(0.8, 0.88, 0.35, goblin ? 0x7a6a5a : STONE, 0, 0.17, 0, 8));
+  if (L2) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.add(box(0.12, 0.5, 0.12, DARK_WOOD, Math.cos(a) * 0.74, 0.6, Math.sin(a) * 0.74)); } // palisade posts on the wall
   g.add(cyl(0.25, 0.3, 0.3, DARK_WOOD, 0, 0.5, 0, 8));
+  if (L3) { // a wooden deck round the pillar, with four corner posts
+    g.add(box(1.5, 0.1, 1.5, goblin ? 0x5a4026 : WOOD, 0, 0.42, 0));
+    for (const [x, z] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) g.add(cyl(0.06, 0.06, 0.3, DARK_WOOD, x, 0.62, z, 5));
+    g.add(lantern(-0.7, 0.77, -0.7), lantern(0.7, 0.77, 0.7)); // lanterns on two corner posts
+  }
+  if (L4) g.add(box(1.4, 0.45, 0.08, 0xb8733a, 0, 0.7, -0.6)); // copper shield wall behind the crossbow
+  if (L5) { // a fortress ring: a stone wall with gold battlements, four emerald beacons on it, and a gold plate under the crossbow
+    g.add(gold(new THREE.CylinderGeometry(0.9, 0.9, 0.05, 12), 0, 0.02, 0));
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2, x = Math.cos(a) * 1.05, z = Math.sin(a) * 1.05, turn = -a - Math.PI / 2; // each piece faces along the wall
+      g.add(rot(box(0.42, 0.6, 0.22, STONE, x, 0.3, z), 0, turn, 0));
+      g.add(rot(gold(new THREE.BoxGeometry(0.2, 0.14, 0.22), x, 0.67, z), 0, turn, 0));
+    }
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; g.add(mesh(new THREE.OctahedronGeometry(0.2, 0), mat(0x40ff80, { emissive: 0x20c070, emissiveIntensity: 0.9 }), Math.cos(a) * 1.05, 0.9, Math.sin(a) * 1.05)); }
+  }
   const turret = new THREE.Group();
-  turret.add(box(0.5, 0.18, 0.5, goblin ? 0x5a4026 : WOOD, 0, 0.1, 0));
-  const tilt = Math.PI / 2 - 0.5; // aimed at the sky
-  turret.add(rot(box(0.12, 1.2, 0.12, goblin ? 0x4a3424 : 0x7a5430, 0, 0.5, 0.15), tilt, 0, 0)); // stock
-  turret.add(rot(box(1.2, 0.08, 0.1, goblin ? 0x4a3424 : 0x7a5430, 0, 0.75, 0.55), 0.5, 0, 0)); // bow arms
-  turret.add(rot(cyl(0.01, 0.01, 1.15, 0xf1ead2, 0, 0.68, 0.42, 3), 0, 0, Math.PI / 2)); // string
-  turret.add(rot(cyl(0.035, 0.035, 1.1, 0x8b5a2b, 0, 0.55, 0.1, 5), tilt, 0, 0), rot(cone(0.07, 0.18, 0xdddddd, 0, 0.86, 0.6, 4), tilt, 0, 0)); // harpoon
-  turret.position.y = 0.65;
+  turret.add(crossbow(goblin, level)); // one arrow only, at every level
+  turret.position.y = 0.65; // the crossbow stays at its height: levels change the base instead
   turret.name = 'turret';
   g.add(turret);
   g.add(flag(goblin, 0.65, 0.35, -0.65, 0.9));
