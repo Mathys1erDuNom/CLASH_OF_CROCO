@@ -8,19 +8,9 @@ try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } 
 const music = new Audio();
 const GAIN = 0.3; // the tracks are loud: the slider's 100% plays at 30% of the element's volume
 let volume = saved.volume; // the slider, from 0 to 1
-// iOS and many phones ignore music.volume: the level goes through a Web Audio gain when it is available
-let ctx: AudioContext | null = null, gain: GainNode | null = null;
-try {
-  const c = new (window.AudioContext || (window as any).webkitAudioContext)();
-  const node = c.createGain();
-  c.createMediaElementSource(music).connect(node).connect(c.destination); // the element must be connected before the gain is used
-  ctx = c; gain = node;
-} catch { /* no Web Audio: applyVolume falls back to music.volume */ }
 music.muted = saved.muted;
-function applyVolume() {
-  if (gain) gain.gain.value = music.muted ? 0 : volume * GAIN;
-  else music.volume = volume * GAIN;
-}
+// iOS ignores music.volume, so the slider does nothing there; the phone's own volume buttons still work
+const applyVolume = () => { music.volume = volume * GAIN; };
 applyVolume();
 let index = 0, started = false;
 music.src = TRACKS[index];
@@ -36,7 +26,6 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: 
 function start() {
   if (started || music.muted) return;
   started = true;
-  ctx?.resume(); // a Web Audio context starts suspended until a tap
   music.play().catch(() => { started = false; });
 }
 document.addEventListener('pointerdown', start);
