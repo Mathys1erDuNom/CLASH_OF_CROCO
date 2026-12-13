@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { TROOPS } from './data.ts';
 import assert from 'node:assert/strict';
-import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, unlockTroop, upgradeBlock, workersFree, workersTotal, type Save } from './economy.ts';
+import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, trainMs, unlockTroop, upgradeBlock, workersFree, workersTotal, type Save } from './economy.ts';
 
 test('other troops are paid for and wait in the barracks before training', () => {
   const s = newSave(0);
@@ -150,4 +150,15 @@ test('an upgrade block names the hut level that allows the next level, not the n
   const store = { id: s.nextId++, type: 'emeraldStore', x: 30, y: 30, level: 1, readyAt: 0, collectedAt: 0 };
   s.buildings.push(store);
   assert.equal(upgradeBlock(s, store, 0), 'Hutte du Chef niveau 5 requise'); // the emerald reserve reaches level 2 only at hut 5
+});
+
+test('each barracks has its own training line: a shadow troop does not wait for a ground one', () => {
+  const s = newSave(0);
+  s.gold = 10_000; s.chicken = 10_000; s.emerald = 100;
+  s.unlockedTroops.push('crocoSarbacane', 'necromancer');
+  s.buildings.find(b => b.type === 'camp')!.level = 3;
+  s.buildings.push({ id: s.nextId++, type: 'necroBarracks', x: 30, y: 30, level: 2, readyAt: 0, collectedAt: 0 }); // the necromancer needs barracks level 2
+  assert.equal(addTroopsToQueue(s, 'crocoSarbacane', 0), true);
+  assert.equal(addTroopsToQueue(s, 'necromancer', 0), true);
+  assert.equal(s.queue[1].doneAt, trainMs(s, 'necromancer', 0)); // starts at once, not after the ground troop
 });

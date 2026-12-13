@@ -281,10 +281,11 @@ export function villageMode(): Mode {
   }
 
   /** The troops in training, grouped by kind with their count, the time left for the next one, and a button to cancel one (the last of its kind). */
-  const queueHtml = (now: number) => {
-    if (!save.queue.length) return '';
+  /** The troops in training; a barracks panel shows only its own trainer's line. */
+  const queueHtml = (now: number, trainer?: Trainer) => {
     const groups = new Map<string, { first: number; last: number; n: number }>();
-    save.queue.forEach((q, i) => { const g = groups.get(q.kind); if (g) { g.last = i; g.n++; } else groups.set(q.kind, { first: i, last: i, n: 1 }); });
+    save.queue.forEach((q, i) => { if (trainer && trainerOf(q.kind) !== trainer) return; const g = groups.get(q.kind); if (g) { g.last = i; g.n++; } else groups.set(q.kind, { first: i, last: i, n: 1 }); });
+    if (!groups.size) return '';
     const rows = [...groups].map(([k, g]) => `<div class="train-row"><span><img src="${spriteUrl('t_' + k)}" alt=""> ${TROOPS[k].name} × ${g.n} · prochain dans ${secs(save.queue[g.first].doneAt - now)}</span><button data-act="cancelTroop" data-arg="${g.last}">Annuler 1</button></div>`).join('');
     return `<h2>En formation</h2><div class="scroll-wrap"><div class="scroll queue" data-scroll="queue">${rows}</div><i class="sbar"><b></b></i></div>`;
   };
@@ -323,7 +324,7 @@ export function villageMode(): Mode {
       const details = infoKind === k ? `<div class="stats"><b>${d.name}</b> · niveau ${troopLevel(save, k)}<br>Formation : ${secs(trainMs(save, k, now))}<br>${troopStats(k, troopLevel(save, k))}</div>` : '';
       return `<div class="train-row">${troopUnlocked(save, k) ? train : unlockBtn}${info}</div>${details}`;
     }).join('') + '</div><i class="sbar"><b></b></i></div>'
-      + queueHtml(now) + (armySize(save) >= armyCap(save, now) ? '<p class="hint">Camps pleins : construis ou améliore un camp.</p>' : '');
+      + queueHtml(now, trainer) + (armySize(save) >= armyCap(save, now) ? '<p class="hint">Camps pleins : construis ou améliore un camp.</p>' : '');
   }
 
   const unlockingHtml = (now: number) => ['unlocking', 'unlockingAir', 'unlockingNecro'].map(slot => { const u = save[slot as 'unlocking']; return u ? `<p>Déblocage : ${TROOPS[u.kind].name}, encore ${secs(u.doneAt - now)}</p>` : ''; }).join('');

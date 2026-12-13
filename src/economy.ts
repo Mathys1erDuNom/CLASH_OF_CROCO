@@ -230,18 +230,25 @@ export function cancelTroop(s: Save, index: number, now: number): boolean {
   if (!item) return false;
   s.queue.splice(index, 1);
   for (const r of RESOURCES) gain(s, r, TROOPS[item.kind].cost[r] ?? 0, now);
-  for (let i = index; i < s.queue.length; i++) { // each one starts when the one before it is done
-    const start = Math.max(now, i ? s.queue[i - 1].doneAt : now);
-    s.queue[i].doneAt = start + trainMs(s, s.queue[i].kind, now);
-  }
+  // each barracks has its own line: the troops after the cancelled one, in the same barracks, move up
+  const prev: Partial<Record<Trainer, number>> = {};
+  s.queue.forEach((q, i) => {
+    const t = trainerOf(q.kind);
+    if (i < index) { prev[t] = q.doneAt; return; }
+    q.doneAt = Math.max(now, prev[t] ?? now) + trainMs(s, q.kind, now);
+    prev[t] = q.doneAt;
+  });
   return true;
 }
+
+/** When the last troop of this barracks finishes (0 if none): each barracks trains its own line, independent of the others. */
+const lastDoneOf = (s: Save, trainer: Trainer) => s.queue.filter(q => trainerOf(q.kind) === trainer).at(-1)?.doneAt ?? 0;
 
 export function addTroopsToQueue(s: Save, kind: string, now: number): boolean {
   const d = TROOPS[kind];
   if (!troopUnlocked(s, kind) || barracksLevel(s, now, trainerOf(kind)) < (d.barracksRequired ?? 1) || armySize(s) + d.space > armyCap(s, now) || !canAfford(s, d.cost)) return false;
   pay(s, d.cost);
-  const start = Math.max(now, s.queue.at(-1)?.doneAt ?? 0);
+  const start = Math.max(now, lastDoneOf(s, trainerOf(kind)));
   s.queue.push({ kind, doneAt: start + trainMs(s, kind, now) });
   return true;
 }
@@ -253,11 +260,12 @@ export function tick(s: Save, now: number): boolean {
     const u = s[slot];
     if (u && u.doneAt <= now) { s.unlockedTroops.push(u.kind); s[slot] = null; changed = true; }
   }
-  while (s.queue.length && s.queue[0].doneAt <= now) {
-    const { kind } = s.queue.shift()!;
-    s.troops[kind] = (s.troops[kind] ?? 0) + 1;
+  s.queue = s.queue.filter(q => {
+    if (q.doneAt > now) return true;
+    s.troops[q.kind] = (s.troops[q.kind] ?? 0) + 1;
     changed = true;
-  }
+    return false;
+  });
   if (s.research && s.research.doneAt <= now) {
     s.troopLevel[s.research.kind] = troopLevel(s, s.research.kind) + 1;
     s.research = null;
