@@ -11,9 +11,10 @@ let volume = saved.volume; // the slider, from 0 to 1
 // iOS and many phones ignore music.volume: the level goes through a Web Audio gain when it is available
 let ctx: AudioContext | null = null, gain: GainNode | null = null;
 try {
-  ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-  gain = ctx.createGain();
-  ctx.createMediaElementSource(music).connect(gain).connect(ctx.destination);
+  const c = new (window.AudioContext || (window as any).webkitAudioContext)();
+  const node = c.createGain();
+  c.createMediaElementSource(music).connect(node).connect(c.destination); // the element must be connected before the gain is used
+  ctx = c; gain = node;
 } catch { /* no Web Audio: applyVolume falls back to music.volume */ }
 music.muted = saved.muted;
 function applyVolume() {
