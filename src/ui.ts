@@ -9,7 +9,9 @@ export function setPanel(r: () => string, a: (act: string, arg: string) => void)
 }
 
 /** Re-renders only when the HTML changed, so buttons are not rebuilt every frame. */
+let touching = false; // a finger on the panel: rebuilding it now would cancel the scroll
 export function refresh() {
+  if (touching) return; // the next refresh after the finger lifts catches up
   const html = render();
   if (html === last) return;
   // keep the scroll position of scrollable lists (data-scroll="name") across re-renders
@@ -35,6 +37,10 @@ panel.addEventListener('pointerup', e => {
   press = null;
 });
 panel.addEventListener('pointercancel', () => { press = null; }); // the browser took over to scroll
+const release = () => { touching = false; refresh(); };
+panel.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+panel.addEventListener('touchend', release);
+panel.addEventListener('touchcancel', release);
 panel.addEventListener('scroll', () => { press = null; updateBars(); }, true);
 addEventListener('resize', updateBars);
 
