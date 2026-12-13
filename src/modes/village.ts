@@ -286,7 +286,7 @@ export function villageMode(): Mode {
     const groups = new Map<string, { first: number; last: number; n: number }>();
     save.queue.forEach((q, i) => { const g = groups.get(q.kind); if (g) { g.last = i; g.n++; } else groups.set(q.kind, { first: i, last: i, n: 1 }); });
     const rows = [...groups].map(([k, g]) => `<div class="train-row"><span><img src="${spriteUrl('t_' + k)}" alt=""> ${TROOPS[k].name} × ${g.n} · prochain dans ${secs(save.queue[g.first].doneAt - now)}</span><button data-act="cancelTroop" data-arg="${g.last}">Annuler 1</button></div>`).join('');
-    return `<h2>En formation</h2><div class="scroll-wrap"><div class="scroll" data-scroll="queue">${rows}</div><i class="sbar"><b></b></i></div>`;
+    return `<h2>En formation</h2><div class="scroll-wrap"><div class="scroll queue" data-scroll="queue">${rows}</div><i class="sbar"><b></b></i></div>`;
   };
 
   /** Training buttons, shown only in the panel of a working barracks. */
