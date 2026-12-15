@@ -159,7 +159,7 @@ export class Battle {
       }
       if (!t) continue;
       u.cooldown -= dt;
-      const stand = d.spins ? bestSpot(u, t, structs, d.splash ?? 0, d.range) : undefined; // where its blow reaches the most buildings
+      const stand = d.spins ? bestSpot(u, t, structs, d.splash ?? 0, d.range, units.filter(v => v !== u && v.kind === u.kind)) : undefined; // where its blow reaches the most buildings
       const onSpot = !stand || Math.hypot(stand.x - u.x, stand.y - u.y) < 0.3 || u.stuck > 0.5; // stuck behind a building: it fights from where it is
       if (edgeDist(u, t) <= d.range && onSpot) {
         if (u.cooldown > 1e-6) continue; // still reloading (tolerance for float steps)
@@ -233,15 +233,17 @@ export function edgeDist(u: { x: number; y: number }, s: Struct): number {
   return Math.hypot(dx, dy);
 }
 
-/** Where a spinning troop stands: a free spot in reach of its target from which its blow reaches the most buildings; ties go to the spot nearest the troop. */
-function bestSpot(u: { x: number; y: number }, t: Struct, structs: Struct[], splash: number, range: number): { x: number; y: number } {
-  let best = { x: t.cx, y: t.cy }, bestN = -1, bestD = Infinity;
+/** Where a spinning troop stands: a free spot in reach of its target from which its blow reaches the most buildings; ties go to the spot nearest the troop. Spots already taken by another spinner come last, so a group spreads out instead of piling on one spot and circling. */
+function bestSpot(u: { x: number; y: number }, t: Struct, structs: Struct[], splash: number, range: number, others: { x: number; y: number }[]): { x: number; y: number } {
+  let best = { x: t.cx, y: t.cy }, bestN = -1, bestD = Infinity, bestTaken = true;
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2, r = t.size / 2 + range * 0.8;
     const p = { x: t.cx + Math.cos(a) * r, y: t.cy + Math.sin(a) * r };
     if (structs.some(s => s.hp > 0 && edgeDist(p, s) < 0.2)) continue; // not inside another building
+    const taken = others.some(o => Math.hypot(o.x - p.x, o.y - p.y) < TROOP_SPACING);
     const n = structs.filter(s => s.hp > 0 && edgeDist(p, s) <= splash).length, d = Math.hypot(p.x - u.x, p.y - u.y);
-    if (n > bestN || (n === bestN && d < bestD)) { best = p; bestN = n; bestD = d; }
+    const better = taken !== bestTaken ? !taken : n > bestN || (n === bestN && d < bestD);
+    if (better) { best = p; bestN = n; bestD = d; bestTaken = taken; }
   }
   return best;
 }

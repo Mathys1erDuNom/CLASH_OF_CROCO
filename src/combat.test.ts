@@ -387,6 +387,17 @@ test('a whirling croco stands between two neighbouring buildings and hits both',
   assert.ok(b.structs.every(s => s.hp < s.maxHp), 'both buildings hit');
 });
 
+test('a group of whirling crocos spreads around a building: each one still hits, none circles without attacking', () => {
+  const b = new Battle([{ type: 'goldMine', x: 12, y: 12 }]);
+  const mine = b.structs[0]; mine.hp = mine.maxHp = 1e9; // indestructible, so the damage shows the rate
+  for (let i = 0; i < 10; i++) b.deploy('whirlCroco', 2 + (i % 3) * 0.5, 12.5 + Math.floor(i / 3) * 0.5);
+  for (let i = 0; i < 50; i++) b.step(0.1); // let them reach their spots
+  const before = mine.hp;
+  for (let i = 0; i < 100; i++) b.step(0.1); // 10 s
+  const perUnitPerSec = (before - mine.hp) / 10 / 10;
+  assert.ok(perUnitPerSec >= 0.8 * TROOPS.whirlCroco.levels[0].dps, `each croco at ~full rate, got ${perUnitPerSec.toFixed(1)}`);
+});
+
 test('a necromancer raises skeletons a few at a time, and they stay until their hp is gone', () => {
   const b = new Battle([{ type: 'goldMine', x: 30, y: 30 }]);
   const n = b.deploy('necromancer', 5, 5);
