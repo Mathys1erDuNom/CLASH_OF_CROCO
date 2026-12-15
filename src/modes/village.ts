@@ -324,7 +324,7 @@ export function villageMode(): Mode {
   /** The camp's panel: every troop in the army, the places used out of the total, and a button to remove one of each. */
   function campHtml(now: number): string {
     const rows = Object.entries(save.troops).filter(([, n]) => n > 0).map(([k, n]) => `<div class="train-row"><span><img src="${spriteUrl('t_' + k)}" alt=""> ${TROOPS[k].name} × ${n} · ${TROOPS[k].space * n} place${TROOPS[k].space * n > 1 ? 's' : ''}</span><button data-act="dismiss" data-arg="${k}">Retirer 1</button></div>`).join('');
-    return `<h2>Armée : ${armySize(save)}/${armyCap(save, now)} places</h2>${rows || '<p class="hint">Aucune troupe.</p>'}`;
+    return `<h2>Armée : ${armySize(save)}/${armyCap(save, now)} places</h2><div class="scroll-wrap"><div class="scroll" data-scroll="camp">${rows || '<p class="hint">Aucune troupe.</p>'}</div><i class="sbar"><b></b></i></div>`;
   }
 
   function trainHtml(now: number, trainer: Trainer): string {
