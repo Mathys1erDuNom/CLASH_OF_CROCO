@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Trainer } from '../data.ts';
+import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Res, type Trainer } from '../data.ts';
 import {
   addTroopsToQueue, armyCap, armySize, campHousing, canAfford, canPlace, collect, countOf, hasBarracks, moveBuilding, pending, placeBuilding,
   stats, tick, trainCost, trainMs, baseReady, hqLevel, searchBase, startBaseAttack, SEARCH_COST, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
@@ -10,6 +10,7 @@ import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
 import { swamp } from '../three/scenery.ts';
 import { persist, save, saveError } from '../store.ts';
+import { playEffect } from '../audio.ts';
 import { spriteUrl } from '../sprites.ts';
 import { esc, refresh, secs, setPanel } from '../ui.ts';
 import { attackMode, flap } from './attack.ts';
@@ -264,10 +265,12 @@ export function villageMode(): Mode {
       hint = n ? `${n} bâtiment(s) reconstruit(s).` : 'Pas la place de reconstruire : libère l’emplacement.';
     } else if (act === 'collectAll') {
       let total = 0;
+      const harvested = new Set<Res>(); // one sound per resource kind, not one per building
       for (const b of save.buildings) {
         const got = collect(save, b, now);
-        if (got) { total += got; floatText(center(b, BUILDINGS[b.type].size).setY(2), `+${got}`, resColor(BUILDINGS[b.type].res)); }
+        if (got) { total += got; floatText(center(b, BUILDINGS[b.type].size).setY(2), `+${got}`, resColor(BUILDINGS[b.type].res)); harvested.add(BUILDINGS[b.type].res!); }
       }
+      harvested.forEach(playEffect);
       hint = total ? `Récolté ${total} ressources.` : 'Rien à récolter.';
       persist();
     } else if (act === 'search') {
@@ -533,7 +536,7 @@ export function villageMode(): Mode {
       if (now >= b.readyAt) animate(0.25, k => m.scale.setScalar(s * (1 + 0.1 * Math.sin(k * Math.PI))));
       if (d.res) {
         const got = collect(save, b, now);
-        if (got > 0) { persist(); floatText(top, `+${got} ${resName(d.res)}`, resColor(d.res)); }
+        if (got > 0) { persist(); floatText(top, `+${got} ${resName(d.res)}`, resColor(d.res)); playEffect(d.res); }
       }
     },
     cancel() { cancel(); select(null); },

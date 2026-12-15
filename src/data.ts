@@ -46,10 +46,10 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     max: 1,
     levels: [
       { cost: {}, sec: 0, hp: 1500 },
-      { cost: { gold: 500, chicken: 500 }, sec: 300, hp: 2200 },
-      { cost: { gold: 1500, chicken: 1500 }, sec: 600, hp: 3200 },
-      { cost: { gold: 4000, chicken: 4000 }, sec: 3600, hp: 4500 },
-      { cost: { gold: 10000, chicken: 10000 }, sec: 7200, hp: 6000 },
+      { cost: { gold: 800, chicken: 800 }, sec: 300, hp: 2200 },
+      { cost: { gold: 8000, chicken: 8000 }, sec: 600, hp: 3200 },
+      { cost: { gold: 13000, chicken: 13000 }, sec: 3600, hp: 4500 },
+      { cost: { gold: 24000, chicken: 24000 }, sec: 7200, hp: 6000 },
     ],
   },
 
@@ -65,9 +65,9 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     levels: [
       { cost: { chicken: 60 }, sec: 30, hp: 400, perMin: 3, cap: 200 },
       { cost: { chicken: 200 }, sec: 600, hp: 550, perMin: 6, cap: 400 },
-      { cost: { chicken: 600 }, sec: 3600, hp: 750, perMin: 12, cap: 800 },
-      { cost: { chicken: 1500, gold: 300 }, sec: 7200, hp: 950, perMin: 24, cap: 1600 },
-      { cost: { chicken: 4000, gold: 1000 }, sec: 14400, hp: 1200, perMin: 48, cap: 3200 },
+      { cost: { chicken: 1000 }, sec: 3600, hp: 750, perMin: 12, cap: 800 },
+      { cost: { chicken: 2500}, sec: 7200, hp: 950, perMin: 24, cap: 1600 },
+      { cost: { chicken: 4000}, sec: 14400, hp: 1200, perMin: 48, cap: 3200 },
     ],
   },
 
@@ -82,8 +82,8 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     levels: [
       { cost: { gold: 60 }, sec: 30, hp: 400, perMin: 3, cap: 200 },
       { cost: { gold: 200 }, sec: 600, hp: 550, perMin: 6, cap: 400 },
-      { cost: { gold: 600 }, sec: 3600, hp: 750, perMin: 12, cap: 800 },
-      { cost: { gold: 1500, chicken: 300 }, sec: 7200, hp: 950, perMin: 24, cap: 1600 },
+      { cost: { gold: 1000 }, sec: 3600, hp: 750, perMin: 12, cap: 800 },
+      { cost: { gold: 2500, chicken: 300 }, sec: 7200, hp: 950, perMin: 24, cap: 1600 },
       { cost: { gold: 4000, chicken: 1000 }, sec: 14400, hp: 1200, perMin: 48 , cap: 3200 },
     ],
   },
@@ -98,9 +98,8 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     res: 'emerald',
     loot: true,
     levels: [
-      { cost: { gold: 400 }, sec: 6, hp: 500, perMin: 2, cap: 100 },
-      { cost: { gold: 1200 }, sec: 600, hp: 700, perMin: 4, cap: 200 },
-      { cost: { gold: 3000 }, sec: 3600, hp: 900, perMin: 8, cap: 400 },
+      { cost: { gold: 4000 }, sec: 6, hp: 500, perMin: 2, cap: 100 },
+      { cost: { gold: 8000 }, sec: 600, hp: 700, perMin: 4, cap: 200 }
     ],
   },
 
@@ -148,9 +147,8 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     store: 'emerald',
     loot: true,
     levels: [
-      { cost: { gold: 300 }, sec: 60, hp: 900, store: 500 },
-      { cost: { gold: 1000 }, sec: 180, hp: 1300, store: 1000 },
-      { cost: { gold: 2500 }, sec: 300, hp: 1800, store: 800 },
+      { cost: { gold: 3000 }, sec: 60, hp: 900, store: 500 },
+      { cost: { gold: 6000 }, sec: 180, hp: 1300, store: 1000 }
     ],
   },
 
@@ -163,9 +161,9 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     trains: 'ground',
     levels: [
       { cost: { gold: 120 }, sec: 20, hp: 500 },
-      { cost: { gold: 400 }, sec: 600, hp: 700 },
-      { cost: { gold: 1000 }, sec: 3600, hp: 900 },
-      { cost: { gold: 3000 }, sec: 7200, hp: 1100 },
+      { cost: { gold: 500 }, sec: 600, hp: 700 },
+      { cost: { gold: 2000 }, sec: 3600, hp: 900 },
+      { cost: { gold: 5000 }, sec: 7200, hp: 1100 },
     ],
   },
 
@@ -177,9 +175,9 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     maxLevelByHut: [0, 0, 0, 2, 3],
     trains: 'air',
     levels: [
-      { cost: { gold: 800, chicken: 300 }, sec: 600, hp: 600 },
-      { cost: { gold: 1500, chicken: 600 }, sec: 3600, hp: 800 },
-      { cost: { gold: 3000, chicken: 1200 }, sec: 7200, hp: 1000 },
+      { cost: { gold: 1200}, sec: 600, hp: 600 },
+      { cost: { gold: 2500}, sec: 3600, hp: 800 },
+      { cost: { gold: 6000}, sec: 7200, hp: 1000 },
     ],
   },
 
@@ -192,8 +190,8 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     hutRequired: 5,
     trains: 'necro',
     levels: [
-      { cost: { gold: 500, emerald: 100 }, sec: 7200, hp: 600 },
-      { cost: { gold: 1500, emerald: 300 }, sec: 3600, hp: 900 }
+      { cost: { gold: 10000, emerald: 100 }, sec: 7200, hp: 600 },
+      { cost: { gold: 20000, emerald: 300 }, sec: 3600, hp: 900 }
     ],
   },
 
@@ -205,9 +203,9 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     maxLevelByHut: [1, 2, 3, 4, 5],
     levels: [
       { cost: { gold: 100 }, sec: 30, hp: 400, housing: 20 },
-      { cost: { gold: 350 }, sec: 600, hp: 550, housing: 35 },
-      { cost: { gold: 900 }, sec: 3600, hp: 700, housing: 50 },
-      { cost: { gold: 2000 }, sec: 7200, hp: 850, housing: 70 },
+      { cost: { gold: 850 }, sec: 600, hp: 550, housing: 35 },
+      { cost: { gold: 1900 }, sec: 3600, hp: 700, housing: 50 },
+      { cost: { gold: 3000 }, sec: 7200, hp: 850, housing: 70 },
       { cost: { gold: 4500 }, sec: 14400, hp: 1000, housing: 100 },
     ],
   },
@@ -216,15 +214,15 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     name: 'Laboratoire',
     size: 2,
     max: 1,
-    hutRequired: 2,
+    hutRequired: 1,
     lab: true,
     maxLevelByHut: [1, 2, 3, 4, 5],
     levels: [
-      { cost: { gold: 150, chicken: 100 }, sec: 30, hp: 500 },
-      { cost: { gold: 500, chicken: 400 }, sec: 300, hp: 700 },
-      { cost: { gold: 1200, chicken: 1000 }, sec: 600, hp: 900 },
-      { cost: { gold: 3000, chicken: 2500 }, sec: 3600, hp: 1100 },
-      { cost: { gold: 6000, chicken: 5000 }, sec: 7200, hp: 1300 },
+      { cost: { gold: 350}, sec: 30, hp: 500 },
+      { cost: { gold: 800}, sec: 300, hp: 700 },
+      { cost: { gold: 2200}, sec: 600, hp: 900 },
+      { cost: { gold: 5000}, sec: 3600, hp: 1100 },
+      { cost: { gold: 12000}, sec: 7200, hp: 1300 },
     ],
   },
 
@@ -251,9 +249,9 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     reload: 0.7,
     levels: [
       { cost: { gold: 150 }, sec: 30, hp: 800, dps: 50, range: 6 },
-      { cost: { gold: 450 }, sec: 300, hp: 1100, dps: 75, range: 6 },
-      { cost: { gold: 1100 }, sec: 3600, hp: 1400, dps: 105, range: 6 },
-      { cost: { gold: 3000 }, sec: 7200, hp: 1700, dps: 130, range: 6 },
+      { cost: { gold: 650 }, sec: 300, hp: 1100, dps: 75, range: 6 },
+      { cost: { gold: 1500 }, sec: 3600, hp: 1400, dps: 105, range: 6 },
+      { cost: { gold: 4000 }, sec: 7200, hp: 1700, dps: 130, range: 6 },
       { cost: { gold: 7000 }, sec: 14400, hp: 2000, dps: 160, range: 6 },
     ],
   },
@@ -269,11 +267,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     splash: 1.5,
     reload: 1,
     levels: [
-      { cost: { gold: 400, chicken: 100 }, sec: 600, hp: 800, dps: 60, range: 17 },
-      { cost: { gold: 1000, chicken: 300 }, sec: 3600, hp: 1100, dps: 80, range: 17 },
-      { cost: { gold: 2200, chicken: 700 }, sec: 7200, hp: 1400, dps: 100, range: 17 },
-      { cost: { gold: 4500, chicken: 1400 }, sec: 14400, hp: 1700, dps: 120, range: 17 },
-      { cost: { gold: 9000, chicken: 2500 }, sec: 28800, hp: 2000, dps: 140, range: 17 },
+      { cost: { gold: 900}, sec: 600, hp: 800, dps: 60, range: 17 },
+      { cost: { gold: 1900}, sec: 3600, hp: 1100, dps: 80, range: 17 },
+      { cost: { gold: 3200}, sec: 7200, hp: 1400, dps: 100, range: 17 },
+      { cost: { gold: 8500}, sec: 14400, hp: 1700, dps: 120, range: 17 },
+      { cost: { gold: 13000}, sec: 28800, hp: 2000, dps: 140, range: 17 },
     ],
   },
 
@@ -287,11 +285,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     defense: true,
     hitsAir: true,
     levels: [
-      { cost: { gold: 100, chicken: 50 }, sec: 25, hp: 600, dps: 27, range: 11 },
-      { cost: { gold: 300, chicken: 150 }, sec: 200, hp: 800, dps: 39, range: 11 },
-      { cost: { gold: 800, chicken: 400 }, sec: 500, hp: 1050, dps: 55, range: 11 },
-      { cost: { gold: 2000, chicken: 900 }, sec: 2800, hp: 1300, dps: 70, range: 11 },
-      { cost: { gold: 5000, chicken: 2000 }, sec: 5800, hp: 1600, dps: 90, range: 11 },
+      { cost: { gold: 200}, sec: 25, hp: 600, dps: 27, range: 11 },
+      { cost: { gold: 500}, sec: 200, hp: 800, dps: 39, range: 11 },
+      { cost: { gold: 1800}, sec: 500, hp: 1050, dps: 55, range: 11 },
+      { cost: { gold: 5000}, sec: 2800, hp: 1300, dps: 70, range: 11 },
+      { cost: { gold: 10000}, sec: 5800, hp: 1600, dps: 90, range: 11 },
     ],
   },
 
@@ -307,11 +305,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     airOnly: true,
     reload: 0.7,
     levels: [
-      { cost: { gold: 300, chicken: 100 }, sec: 300, hp: 650, dps: 130, range: 10 },
-      { cost: { gold: 700, chicken: 300 }, sec: 900, hp: 900, dps: 190, range: 10 },
-      { cost: { gold: 1500, chicken: 700 }, sec: 3600, hp: 1150, dps: 270, range: 10 },
-      { cost: { gold: 3000, chicken: 1200 }, sec: 7200, hp: 1400, dps: 340, range: 10 },
-      { cost: { gold: 6000, chicken: 2000 }, sec: 14400, hp: 1700, dps: 420, range: 10 },
+      { cost: { gold: 1000, chicken: 100 }, sec: 300, hp: 650, dps: 130, range: 10 },
+      { cost: { gold: 1500, chicken: 300 }, sec: 900, hp: 900, dps: 190, range: 10 },
+      { cost: { gold: 2500, chicken: 700 }, sec: 3600, hp: 1150, dps: 270, range: 10 },
+      { cost: { gold: 5000, chicken: 1200 }, sec: 7200, hp: 1400, dps: 340, range: 10 },
+      { cost: { gold: 11000, chicken: 2000 }, sec: 14400, hp: 1700, dps: 420, range: 10 },
     ],
   },
 
@@ -326,14 +324,14 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     splash: 2,
     reload: 1,
     levels: [
-      { cost: { gold: 500, chicken: 150 }, sec: 60, hp: 900, dps: 60, range: 6 },
-      { cost: { gold: 1100, chicken: 400 }, sec: 150, hp: 1250, dps: 95, range: 6 },
+      { cost: { gold: 1200, chicken: 150 }, sec: 60, hp: 900, dps: 60, range: 6 },
+      { cost: { gold: 3100, chicken: 400 }, sec: 150, hp: 1250, dps: 95, range: 6 },
       { cost: { gold: 2600, chicken: 900 }, sec: 300, hp: 1600, dps: 130, range: 6 },
     ],
   },
 };
 
-export interface TroopLevel { hp: number; dps: number; cost?: Cost; up?: { cost: Cost; sec: number } } // dps: average damage per second; cost: price to train one at this level (default: TroopDef.cost); up: cost to go one level higher
+export interface TroopLevel { hp: number; dps: number; heal?: number; cost?: Cost; up?: { cost: Cost; sec: number } } // dps: average damage per second; heal: healer hp given per heart (it never attacks); cost: price to train one at this level (default: TroopDef.cost); up: cost to go one level higher
 
 export interface TroopDef {
   name: string;
@@ -359,7 +357,6 @@ export interface TroopDef {
   summons?: { kind: string; every: number; count: number; max: number }; // every `every` seconds raises `count` troops of kind in front of it, up to `max` alive at once
   wanders?: boolean; // no target: flies around the enemy base and drops a bomb (splash) whenever it is over a building
   resourceBonus?: number; // damage multiplier against gold mines and chicken farms
-  heal?: number; // healer: hp given to one of its own damaged troops per heart (it never attacks)
 }
 
 export const TROOPS: Record<string, TroopDef> = {
@@ -369,9 +366,9 @@ export const TROOPS: Record<string, TroopDef> = {
     levels: [
       { hp: 320, dps: 26, up: { cost: { chicken: 300 }, sec: 60 } },
       { hp: 416, dps: 33.8, cost: { chicken: 100 }, up: { cost: { chicken: 900}, sec: 150 } },
-      { hp: 544, dps: 44.2, cost: { chicken: 150 }, up: { cost: { chicken: 2700, gold: 900 }, sec: 600 } },
-      { hp: 680, dps: 56, cost: { chicken: 200 }, up: { cost: { chicken: 8100, gold: 2700 }, sec: 1800 } },
-      { hp: 840, dps: 70, cost: { chicken: 250 }, up: { cost: { chicken: 24300, gold: 8100 }, sec: 3600 } },
+      { hp: 544, dps: 44.2, cost: { chicken: 150 }, up: { cost: { chicken: 2700}, sec: 600 } },
+      { hp: 680, dps: 56, cost: { chicken: 200 }, up: { cost: { chicken: 5100}, sec: 1800 } },
+      { hp: 840, dps: 70, cost: { chicken: 250 }, up: { cost: { chicken: 12300}, sec: 3600 } },
       { hp: 1020, dps: 88, cost: { chicken: 300 } },
     ],
     range: 0.6,
@@ -386,11 +383,11 @@ export const TROOPS: Record<string, TroopDef> = {
   babyCroco: {
     name: 'Bébé Croco',
     levels: [
-      { hp: 70, dps: 12, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 91, dps: 16, cost: { chicken: 30 }, up: { cost: { chicken: 900, gold: 300 }, sec: 150 } },
-      { hp: 119, dps: 22, cost: { chicken: 45 }, up: { cost: { chicken: 2700, gold: 900 }, sec: 600 } },
-      { hp: 155, dps: 28, cost: { chicken: 60 }, up: { cost: { chicken: 8100, gold: 2700 }, sec: 1800 } },
-      { hp: 200, dps: 36, cost: { chicken: 75 }, up: { cost: { chicken: 24300, gold: 8100 }, sec: 3600 } },
+      { hp: 70, dps: 12, up: { cost: { chicken: 200 }, sec: 60 } },
+      { hp: 91, dps: 16, cost: { chicken: 30 }, up: { cost: { chicken: 700}, sec: 150 } },
+      { hp: 119, dps: 22, cost: { chicken: 45 }, up: { cost: { chicken: 1700}, sec: 600 } },
+      { hp: 155, dps: 28, cost: { chicken: 60 }, up: { cost: { chicken: 4100}, sec: 1800 } },
+      { hp: 200, dps: 36, cost: { chicken: 75 }, up: { cost: { chicken: 8300}, sec: 3600 } },
       { hp: 260, dps: 48, cost: { chicken: 90 } },
     ],
     range: 0.5,
@@ -408,11 +405,11 @@ export const TROOPS: Record<string, TroopDef> = {
   crocoSarbacane: {
     name: 'Croco Sarbacane',
     levels: [
-      { hp: 90, dps: 16, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 117, dps: 20.8, cost: { chicken: 60 }, up: { cost: { chicken: 900, gold: 300 }, sec: 150 } },
-      { hp: 153, dps: 27.2, cost: { chicken: 90 }, up: { cost: { chicken: 2700, gold: 900 }, sec: 600 } },
-      { hp: 200, dps: 35.5, cost: { chicken: 120 }, up: { cost: { chicken: 8100, gold: 2700 }, sec: 1800 } },
-      { hp: 260, dps: 46, cost: { chicken: 150 }, up: { cost: { chicken: 24300, gold: 8100 }, sec: 3600 } },
+      { hp: 90, dps: 16, up: { cost: { chicken: 350 }, sec: 60 } },
+      { hp: 117, dps: 20.8, cost: { chicken: 60 }, up: { cost: { chicken: 950}, sec: 150 } },
+      { hp: 153, dps: 27.2, cost: { chicken: 90 }, up: { cost: { chicken: 2200}, sec: 600 } },
+      { hp: 200, dps: 35.5, cost: { chicken: 120 }, up: { cost: { chicken: 5300}, sec: 1800 } },
+      { hp: 260, dps: 46, cost: { chicken: 150 }, up: { cost: { chicken: 14300}, sec: 3600 } },
       { hp: 330, dps: 58, cost: { chicken: 180 } },
     ],
     range: 3,
@@ -429,10 +426,10 @@ export const TROOPS: Record<string, TroopDef> = {
   crocoLauncher: {
     name: 'Lanceur de croco explosif',
     levels: [
-      { hp: 160, dps: 34, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 208, dps: 44.2, cost: { chicken: 180 }, up: { cost: { chicken: 900, gold: 300 }, sec: 150 } },
-      { hp: 272, dps: 57.8, cost: { chicken: 270 }, up: { cost: { chicken: 2700, gold: 900 }, sec: 600 } },
-      { hp: 350, dps: 75, cost: { chicken: 360 }, up: { cost: { chicken: 8100, gold: 2700 }, sec: 1800 } },
+      { hp: 160, dps: 34, up: { cost: { chicken: 700 }, sec: 60 } },
+      { hp: 208, dps: 44.2, cost: { chicken: 180 }, up: { cost: { chicken: 1100}, sec: 150 } },
+      { hp: 272, dps: 57.8, cost: { chicken: 270 }, up: { cost: { chicken: 2700}, sec: 600 } },
+      { hp: 350, dps: 75, cost: { chicken: 360 }, up: { cost: { chicken: 8100}, sec: 1800 } },
       { hp: 450, dps: 98, cost: { chicken: 450 } },
     ],
     range: 4.5,
@@ -441,7 +438,7 @@ export const TROOPS: Record<string, TroopDef> = {
     space: 4,
     cost: { chicken: 90 },
     trainSec: 20,
-    unlock: { cost: { chicken: 400 }, sec: 180 },
+    unlock: { cost: { chicken: 1500 }, sec: 180 },
     labRequired: { 2: 2, 3: 3, 4: 4, 5: 5 },
     barracksRequired: 2,
     splash: 2,
@@ -450,9 +447,9 @@ export const TROOPS: Record<string, TroopDef> = {
   fireCroco: {
     name: 'Cracheur de feu',
     levels: [
-      { hp: 220, dps: 38, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 286, dps: 49.4, cost: { chicken: 440 }, up: { cost: { chicken: 900, gold: 300 }, sec: 150 } },
-      { hp: 374, dps: 64.6, cost: { chicken: 660 }, up: { cost: { chicken: 2700, gold: 900 }, sec: 600 } },
+      { hp: 220, dps: 38, up: { cost: { chicken: 3000 }, sec: 60 } },
+      { hp: 286, dps: 49.4, cost: { chicken: 440 }, up: { cost: { chicken: 4500}, sec: 150 } },
+      { hp: 374, dps: 64.6, cost: { chicken: 660 }, up: { cost: { chicken: 8700}, sec: 600 } },
       { hp: 480, dps: 84, cost: { chicken: 880 } },
     ],
     range: 3,
@@ -461,7 +458,7 @@ export const TROOPS: Record<string, TroopDef> = {
     space: 3,
     cost: { chicken: 220 },
     trainSec: 35,
-    unlock: { cost: { chicken: 800 }, sec: 300 },
+    unlock: { cost: { chicken: 2000 }, sec: 300 },
     labRequired: { 3: 2, 4: 3, 5: 4 },
     barracksRequired: 3,
     prefers: 'defense',
@@ -471,8 +468,8 @@ export const TROOPS: Record<string, TroopDef> = {
   colossus: {
     name: 'Croco Colosse',
     levels: [
-      { hp: 1200, dps: 30, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 1560, dps: 39, cost: { chicken: 600 }, up: { cost: { chicken: 900, gold: 300 }, sec: 150 } },
+      { hp: 1200, dps: 30, up: { cost: { chicken: 4000 }, sec: 60 } },
+      { hp: 1560, dps: 39, cost: { chicken: 600 }, up: { cost: { chicken: 13000}, sec: 150 } },
       { hp: 2040, dps: 51, cost: { chicken: 900 } },
     ],
     range: 0.9,
@@ -481,7 +478,7 @@ export const TROOPS: Record<string, TroopDef> = {
     space: 10,
     cost: { chicken: 300 },
     trainSec: 6,
-    unlock: { cost: { chicken: 90 }, sec: 3 },
+    unlock: { cost: { chicken: 3000 }, sec: 3 },
     labRequired: { 4: 2, 5: 3 },
     barracksRequired: 4,
     maxLevel: 3,
@@ -493,9 +490,9 @@ export const TROOPS: Record<string, TroopDef> = {
   flyingCroco: {
     name: 'Croco volant bombardier',
     levels: [
-      { hp: 300, dps: 42, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 390, dps: 54.6, cost: { chicken: 320 }, up: { cost: { chicken: 900, gold: 300 }, sec: 150 } },
-      { hp: 510, dps: 71.4, cost: { chicken: 480 } },
+      { hp: 500, dps: 82, up: { cost: { chicken: 3333 }, sec: 60 } },
+      { hp: 890, dps: 104.6, cost: { chicken: 320 }, up: { cost: { chicken: 6000}, sec: 150 } },
+      { hp: 1100, dps: 130.4, cost: { chicken: 480 } },
     ],
     range: 0,
     hitEvery: 0.7,
@@ -503,7 +500,7 @@ export const TROOPS: Record<string, TroopDef> = {
     space: 6,
     cost: { chicken: 160 },
     trainSec: 30,
-    unlock: { cost: { chicken: 600 }, sec: 240 },
+    unlock: { cost: { chicken: 2000 }, sec: 240 },
     labRequired: { 2: 4, 3: 5 },
     barracksRequired: 1,
     splash: 1,
@@ -514,9 +511,9 @@ export const TROOPS: Record<string, TroopDef> = {
   healer: {
     name: 'Guérisseuse',
     levels: [
-      { hp: 180, dps: 0, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 234, dps: 0, cost: { chicken: 360 }, up: { cost: { chicken: 900, gold: 300 }, sec: 150 } },
-      { hp: 306, dps: 0, cost: { chicken: 540 } },
+      { hp: 380, dps: 0, heal: 40, up: { cost: { chicken: 2200 }, sec: 60 } },
+      { hp: 734, dps: 0, heal: 52, cost: { chicken: 360 }, up: { cost: { chicken: 5000 }, sec: 150 } },
+      { hp: 1206, dps: 0, heal: 68, cost: { chicken: 540 } },
     ],
     range: 4,
     hitEvery: 1,
@@ -524,18 +521,17 @@ export const TROOPS: Record<string, TroopDef> = {
     space: 2,
     cost: { chicken: 180 },
     trainSec: 5,
-    unlock: { cost: { chicken: 700 }, sec: 10 },
+    unlock: { cost: { chicken: 1700 }, sec: 10 },
     labRequired: { 2: 4, 3: 5 },
     barracksRequired: 2,
     flying: true,
-    heal: 40,
   },
 
   // flies over the base and breathes fire on defences
   dragon: {
     name: 'Dragon crache-feu',
     levels: [
-      { hp: 400, dps: 105, up: { cost: { chicken: 300 }, sec: 60 } },
+      { hp: 400, dps: 105, up: { cost: { chicken: 13000 }, sec: 60 } },
       { hp: 520, dps: 136.5, cost: { chicken: 700 } },
     ],
     range: 3.5,
@@ -544,7 +540,7 @@ export const TROOPS: Record<string, TroopDef> = {
     space: 6,
     cost: { chicken: 350 },
     trainSec: 5,
-    unlock: { cost: { chicken: 1000 }, sec: 3 },
+    unlock: { cost: { chicken: 8000 }, sec: 3 },
     labRequired: {},
     barracksRequired: 3,
     prefers: 'defense',
@@ -556,16 +552,16 @@ export const TROOPS: Record<string, TroopDef> = {
   whirlCroco: {
     name: 'Croco Tourbillon',
     levels: [
-      { hp: 600, dps: 80, up: { cost: { emerald: 300 }, sec: 60 } },
-      { hp: 780, dps: 104, cost: { emerald: 3 } }
+      { hp: 600, dps: 80, up: { cost: { emerald: 300 }, sec: 600 } },
+      { hp: 780, dps: 104, cost: { emerald: 20 } }
     ],
     range: 1.9,
     hitEvery: 1,
     speed: 3,
     space: 5,
-    cost: { emerald: 1 },
+    cost: { emerald: 10 },
     trainSec: 2,
-    unlock: { cost: { emerald: 1 }, sec: 120 },
+    unlock: { cost: { emerald: 50 }, sec: 120 },
     labRequired: { 5: 2 },
     barracksRequired: 1,
     maxLevel: 2,
@@ -578,16 +574,16 @@ export const TROOPS: Record<string, TroopDef> = {
   necromancer: {
     name: 'Croco Nécromancien',
     levels: [
-      { hp: 260, dps: 14, up: { cost: { emerald: 180 }, sec: 120 } },
-      { hp: 340, dps: 18, cost: { emerald: 3 } }
+      { hp: 260, dps: 14, up: { cost: { emerald: 480 }, sec: 12000 } },
+      { hp: 340, dps: 18, cost: { emerald: 45 } }
     ],
     range: 4,
     hitEvery: 1.5,
     speed: 1,
     space: 4,
-    cost: { emerald: 1 },
+    cost: { emerald: 35 },
     trainSec: 4,
-    unlock: { cost: { emerald: 1 }, sec: 12 },
+    unlock: { cost: { emerald: 100 }, sec: 12 },
     labRequired: { 2: 5},
     barracksRequired: 2,
     barracks: 'necro',

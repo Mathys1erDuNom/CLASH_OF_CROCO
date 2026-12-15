@@ -32,6 +32,14 @@ document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
 start(); // tries at once: browsers allow it only if the user already interacted with the site
 
+/** One short sound effect (models/audio/effects/<name>.mp3), on top of the music; it follows the mute and volume. */
+export function playEffect(name: string) {
+  if (music.muted) return;
+  const fx = new Audio(`models/audio/effects/${name}.mp3`); // a new element each time, so two harvests can overlap
+  fx.volume = volume * GAIN;
+  fx.play().catch(() => {});
+}
+
 /** Sound controls for the Paramètre menu: a mute button and a volume slider. */
 export function soundControls(): HTMLElement {
   const box = document.createElement('div');

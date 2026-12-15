@@ -101,7 +101,7 @@ export class Battle {
   }
 
   /** The healer: keeps the most hurt troop of its army as its target, flies to it and sends a heart every hitEvery seconds. */
-  private heal(u: Unit, d: TroopDef, dt: number) {
+  private heal(u: Unit, d: TroopDef, amount: number, dt: number) {
     let t = this.units.find(a => a.id === u.targetId && a.hp > 0 && a.hp < a.maxHp);
     if (!t) { // one target at a time: the lowest share of hp, kept until it is full or dead
       t = this.units.filter(a => a !== u && a.hp > 0 && a.hp < a.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
@@ -115,7 +115,7 @@ export class Battle {
     u.cooldown = d.hitEvery;
     this.hearts.push({ from: { x: u.x, y: u.y }, to: { x: t.x, y: t.y } });
     // the heal lands when the heart arrives; same travel time as the view draws it (0.15 s + 0.06 s per tile)
-    this.healsInFlight.push({ target: t, amount: d.heal!, at: this.time + 0.15 + dist * 0.06 });
+    this.healsInFlight.push({ target: t, amount, at: this.time + 0.15 + dist * 0.06 });
   }
 
   /** The bomber: flies to random spots near the buildings, and drops a bomb whenever it is over one. */
@@ -148,7 +148,8 @@ export class Battle {
     for (const u of units) {
       const d = TROOPS[u.kind];
       if (d.summons) this.summon(u, d.summons, dt);
-      if (d.heal) { this.heal(u, d, dt); continue; }
+      const heal = d.levels[u.level - 1].heal;
+      if (heal) { this.heal(u, d, heal, dt); continue; }
       if (d.wanders) { this.bomb(u, d, structs, dt); continue; }
       let t = structs.find(s => s.id === u.targetId && s.hp > 0);
       if (!t) {

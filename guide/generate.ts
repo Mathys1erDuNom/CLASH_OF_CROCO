@@ -32,7 +32,7 @@ const troopRows = Object.entries(TROOPS).map(([k, d]) => {
   const traits = [
     d.flying && 'vole', d.prefers === 'defense' && 'vise les défenses', d.prefers === 'resource' && 'vise les ressources',
     d.splash && `dégâts de zone (rayon ${d.splash})`, d.spins && 'tourne sur lui-même', d.wanders && 'bombarde en survolant',
-    d.heal && `soigne (${d.heal} PV)`, d.resourceBonus && `x${d.resourceBonus} sur les mines et poulaillers`,
+    d.levels[0].heal && `soigne (${d.levels.map(l => l.heal).join(' / ')} PV)`, d.resourceBonus && `x${d.resourceBonus} sur les mines et poulaillers`,
   ].filter(Boolean).join(' ; ') || '—';
   return row([esc(d.name), esc(trainer), `caserne niv ${d.barracksRequired ?? 1}`, esc(unlock), esc(fmtCost(d.cost)), `${d.trainSec} s`, String(d.space), d.levels.map(l => l.hp).join(' / '), d.levels.map(l => l.dps).join(' / '), `${d.flying ? 'volant' : 'au sol'}`, `${maxLv}`, esc(labs), esc(traits)]);
 }).join('');
