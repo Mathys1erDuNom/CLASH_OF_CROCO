@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { BUILDINGS, GOBLIN_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Trainer } from '../data.ts';
+import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Trainer } from '../data.ts';
 import {
   addTroopsToQueue, armyCap, armySize, campHousing, canAfford, canPlace, collect, countOf, hasBarracks, moveBuilding, pending, placeBuilding,
-  stats, tick, trainMs, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
+  stats, tick, trainCost, trainMs, baseReady, hqLevel, searchBase, startBaseAttack, SEARCH_COST, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
   currentType, storeCap, troopUnlocked, unlockTroop, rebuild, workersFree, workersTotal, maxCount, trainerOf, unlockSlot, dismissTroop, cancelTroop,
 } from '../economy.ts';
 import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile } from '../three/engine.ts';
@@ -63,7 +63,7 @@ export function villageMode(): Mode {
   let selected: number | null = null;
   let menu: 'build' | 'attack' | null = null; // which big menu is open in the panel
   let showArmy = false; // mobile: army sheet opened from the 🪖 pill
-  let attackTab: 'goblin' | 'player' | null = null; // target list open in the attack menu
+  let attackTab: 'goblin' | 'player' | 'search' | null = null; // target list open in the attack menu
   let players: { id: string; name: string; avatar: string }[] | null = null; // null while loading
   let playersErr = '';
   let buildCat: string | null = null; // open category of the build menu
@@ -270,10 +270,22 @@ export function villageMode(): Mode {
       }
       hint = total ? `Récolté ${total} ressources.` : 'Rien à récolter.';
       persist();
+    } else if (act === 'search') {
+      hint = searchBase(save, Date.now()) ? 'Une base a été trouvée.' : 'Pas assez d’or, ou aucune base libre pour ton niveau de hutte.';
+      persist();
     } else if (act === 'attack') {
       setMode(() => attackMode({ ...GOBLIN_BASES.find(b => b.id === arg)!, goblin: true }, () => setMode(villageMode)));
+    } else if (act === 'attackScouted') {
+      const sc = save.scouted, base = SEARCH_BASES.find(b => b.id === sc?.baseId);
+      if (!sc || !base || !baseReady(save, base.id, Date.now())) hint = 'Cette base n’est pas disponible.';
+      else {
+        startBaseAttack(save, base.id, Date.now());
+        save.scouted = null;
+        persist();
+        setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, () => setMode(villageMode))); // a player's base: no stars
+      }
     } else if (act === 'tab') {
-      attackTab = attackTab === arg ? null : (arg as 'goblin' | 'player');
+      attackTab = attackTab === arg ? null : (arg as 'goblin' | 'player' | 'search');
       if (attackTab === 'player') loadPlayers();
     } else if (act === 'attackPlayer' || act === 'visitPlayer') {
       openBase(arg, act === 'visitPlayer').catch(() => { hint = 'Impossible d’ouvrir cette base.'; });
@@ -317,7 +329,8 @@ export function villageMode(): Mode {
     return '<h2>Former des troupes</h2>' + unlockingHtml(now) + '<div class="scroll-wrap"><div class="scroll" data-scroll="train">' + Object.entries(TROOPS).filter(([k, d]) => trainerOf(k) === trainer && !d.summonOnly).map(([k, d]) => {
       const req = d.barracksRequired ?? 1, locked = barracksLevel(save, now, trainer) < req;
       const target = d.prefers === 'defense' ? 'les défenses' : d.prefers === 'resource' ? 'les ressources' : 'tout';
-      const train = `<button data-act="train" data-arg="${k}" ${canTrain && !locked && armySize(save) + d.space <= armyCap(save, now) && canAfford(save, d.cost) ? '' : 'disabled'}><img src="${spriteUrl('t_' + k)}" alt="">${d.name} (${save.troops[k] ?? 0})<small>${fmtCost(d.cost)} · ${d.space} place${d.space > 1 ? 's' : ''} · vise ${target}${locked ? `<br>⚠ caserne niveau ${req} requise` : ''}</small></button>`;
+      const tc = trainCost(save, k);
+      const train = `<button data-act="train" data-arg="${k}" ${canTrain && !locked && armySize(save) + d.space <= armyCap(save, now) && canAfford(save, tc) ? '' : 'disabled'}><img src="${spriteUrl('t_' + k)}" alt="">${d.name} (${save.troops[k] ?? 0})<small>${fmtCost(tc)} ·${d.space} place${d.space > 1 ? 's' : ''} · vise ${target}${locked ? `<br>⚠ caserne niveau ${req} requise` : ''}</small></button>`;
       const canUnlock = !save[unlockSlot(k)] && !!d.unlock && canAfford(save, d.unlock.cost) && (!d.unlockAfter || troopUnlocked(save, d.unlockAfter)); // blue: can be unlocked right now
       const unlockBtn = `<button class="${canUnlock ? 'unlock' : locked ? 'off' : ''}" data-act="unlock" data-arg="${k}" ${canUnlock ? '' : 'disabled'}><img src="${spriteUrl('t_' + k)}" alt="">${d.name} · à débloquer<small>${d.unlock ? fmtCost(d.unlock.cost) : ''} · ${d.unlock ? secs(d.unlock.sec * 1000) : ''}</small></button>`;
       const info = `<button class="info" data-act="info" data-arg="${k}" aria-label="Stats de ${d.name}" title="Toutes les stats">${infoKind === k ? '✕' : 'i'}</button>`;
@@ -389,14 +402,22 @@ export function villageMode(): Mode {
     const cap = armyCap(save, now);
     const army = Object.entries(TROOPS).filter(([k, d]) => troopUnlocked(save, k) && !d.summonOnly).map(([k, d]) => `<div class="troop"><div class="tbox"><img src="${spriteUrl('t_' + k)}" alt="${d.name}" title="${d.name}"><span><small>niv</small> ${troopLevel(save, k)}</span></div><b>${save.troops[k] ?? 0}</b></div>`).join('');
     const ready = Object.values(save.troops).some(n => n > 0);
+    const hut = hqLevel(save, now), searchCost = { gold: SEARCH_COST[hut - 1] };
     const bases = GOBLIN_BASES.map(b => {
       const s = save.stars[b.id] ?? 0;
       return `<button data-act="attack" data-arg="${b.id}" ${ready ? '' : 'disabled'}><img src="${spriteUrl('g_hq')}" alt="">${b.name}<small>${'★'.repeat(s)}${'☆'.repeat(3 - s)} · butin ${b.loot.gold} or / ${b.loot.chicken} poulets${b.loot.emerald ? ` / ${b.loot.emerald} émeraudes` : ''}</small></button>`;
     }).join('');
+    const canSearch = canAfford(save, searchCost) && SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now));
+    const found = save.scouted ? SEARCH_BASES.find(b => b.id === save.scouted!.baseId) : undefined;
+    const searchHtml = `<p class="hint">Hutte du Chef niveau ${hut} · recherche : ${fmtCost(searchCost)}</p>
+      <button data-act="search" ${canSearch ? '' : 'disabled'}>🔎 Chercher une base</button>
+      ${found && save.scouted ? `<div class="sel-box"><h2>${found.name}</h2><p>Butin estimé : ${fmtCost(save.scouted.loot)}</p><button data-act="attackScouted" ${ready && baseReady(save, found.id, now) ? '' : 'disabled'}>⚔️ Attaquer</button></div>` : ''}`;
     const attackBox = `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Attaquer</h2>
       <button data-act="tab" data-arg="goblin" class="${attackTab === 'goblin' ? 'sel' : ''}">👹 Attaquer gobelin</button>
       <button data-act="tab" data-arg="player" class="${attackTab === 'player' ? 'sel' : ''}">🐊 Attaquer joueur</button>
+      <button data-act="tab" data-arg="search" class="${attackTab === 'search' ? 'sel' : ''}">🔎 Recherche d’attaque</button>
       ${attackTab === 'goblin' ? `<div class="scroll-wrap"><div class="scroll" data-scroll="attack">${bases}</div><i class="sbar"><b></b></i></div>` : ''}
+      ${attackTab === 'search' ? searchHtml : ''}
       ${attackTab === 'player' ? playersHtml(ready) : ''}
       ${ready ? '' : '<p class="hint">Forme des troupes à la caserne pour pouvoir attaquer.</p>'}</div>`;
     return `<h1>🐊 Clash of Croco</h1>

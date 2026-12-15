@@ -1,5 +1,5 @@
 // Village state and timer logic. Timers are wall-clock timestamps so production continues while offline.
-import { BUILDINGS, TRAIN_SPEEDUP_PER_LEVEL, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Trainer, type Level, type Res } from './data.ts';
+import { BUILDINGS, SEARCH_BASES, TRAIN_SPEEDUP_PER_LEVEL, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Trainer, type Level, type Res } from './data.ts';
 
 /** `level` is the level being built/reached; while now < readyAt the building works at level - 1 (0 = not built yet). */
 export interface Building { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }
@@ -7,7 +7,7 @@ export interface Save {
   v: 1; gold: number; chicken: number; emerald: number;
   buildings: Building[];
   troops: Record<string, number>;
-  queue: { kind: string; doneAt: number }[];
+  queue: { kind: string; doneAt: number; cost?: Cost }[]; // cost: what was paid, given back on cancel
   unlockedTroops: string[]; // troops paid for in the barracks (troops with a unlock cost)
   unlocking: { kind: string; doneAt: number } | null; // one unlock at a time for ground troops
   unlockingAir: { kind: string; doneAt: number } | null; // and one for flying troops, so the two barracks unlock independently
@@ -18,6 +18,8 @@ export interface Save {
   stars: Record<string, number>; // best stars per goblin base
   ruins: Ruin[]; // buildings destroyed in a raid, waiting to be rebuilt for free
   raids: Raid[]; // attacks this village suffered, shown to the owner until dismissed
+  baseCooldown?: Record<string, number>; // goblin base id -> time it can be attacked again
+  scouted?: { baseId: string; loot: Cost } | null; // the base found by the last search, with its rolled loot
 }
 export interface Raid { by: string; buildings: number; gold: number; chicken: number; emerald: number }
 export interface Ruin { type: string; x: number; y: number; level: number }
@@ -178,6 +180,28 @@ export function trainMs(s: Save, kind: string, now: number) {
   return (TROOPS[kind].trainSec * 1000) / (1 + TRAIN_SPEEDUP_PER_LEVEL * (best - 1));
 }
 export const troopLevel = (s: Save, kind: string) => s.troopLevel[kind] ?? 1;
+/** Price to train one troop at its current level (a level's own cost, else the troop's base cost). */
+export const trainCost = (s: Save, kind: string): Cost => TROOPS[kind].levels[troopLevel(s, kind) - 1].cost ?? TROOPS[kind].cost;
+
+/** Gold paid for one search, by Chief's hut level. */
+export const SEARCH_COST = [300, 800, 2000, 5000, 12000];
+/** An attacked goblin base is off for this long. */
+export const BASE_COOLDOWN_MS = 4 * 3600_000;
+export const baseReady = (s: Save, id: string, now: number) => (s.baseCooldown?.[id] ?? 0) <= now;
+
+/** Pays to search: a random base of the player's hut level that is not on cooldown. Its loot is rolled within ±30% of the base's value. */
+export function searchBase(s: Save, now: number): boolean {
+  const hut = hqLevel(s, now), cost = { gold: SEARCH_COST[hut - 1] };
+  const pool = SEARCH_BASES.filter(b => b.hut === hut && baseReady(s, b.id, now));
+  if (!pool.length || !canAfford(s, cost)) return false;
+  pay(s, cost);
+  const base = pool[Math.floor(Math.random() * pool.length)];
+  const loot = Object.fromEntries(Object.entries(base.loot).map(([r, v]) => [r, Math.round(v * (0.7 + Math.random() * 0.6))])) as Cost;
+  s.scouted = { baseId: base.id, loot };
+  return true;
+}
+/** Puts a base on cooldown when it is attacked. */
+export function startBaseAttack(s: Save, id: string, now: number) { (s.baseCooldown ??= {})[id] = now + BASE_COOLDOWN_MS; }
 
 /** Lab level needed to research the given troop level (TROOPS[kind].labRequired, default: the level itself). */
 export const labNeeded = (kind: string, target: number) => TROOPS[kind].labRequired[target] ?? target;
@@ -229,7 +253,7 @@ export function cancelTroop(s: Save, index: number, now: number): boolean {
   const item = s.queue[index];
   if (!item) return false;
   s.queue.splice(index, 1);
-  for (const r of RESOURCES) gain(s, r, TROOPS[item.kind].cost[r] ?? 0, now);
+  for (const r of RESOURCES) gain(s, r, (item.cost ?? TROOPS[item.kind].cost)[r] ?? 0, now);
   // each barracks has its own line: the troops after the cancelled one, in the same barracks, move up
   const prev: Partial<Record<Trainer, number>> = {};
   s.queue.forEach((q, i) => {
@@ -246,10 +270,11 @@ const lastDoneOf = (s: Save, trainer: Trainer) => s.queue.filter(q => trainerOf(
 
 export function addTroopsToQueue(s: Save, kind: string, now: number): boolean {
   const d = TROOPS[kind];
-  if (!troopUnlocked(s, kind) || barracksLevel(s, now, trainerOf(kind)) < (d.barracksRequired ?? 1) || armySize(s) + d.space > armyCap(s, now) || !canAfford(s, d.cost)) return false;
-  pay(s, d.cost);
+  const cost = trainCost(s, kind);
+  if (!troopUnlocked(s, kind) || barracksLevel(s, now, trainerOf(kind)) < (d.barracksRequired ?? 1) || armySize(s) + d.space > armyCap(s, now) || !canAfford(s, cost)) return false;
+  pay(s, cost);
   const start = Math.max(now, lastDoneOf(s, trainerOf(kind)));
-  s.queue.push({ kind, doneAt: start + trainMs(s, kind, now) });
+  s.queue.push({ kind, doneAt: start + trainMs(s, kind, now), cost });
   return true;
 }
 

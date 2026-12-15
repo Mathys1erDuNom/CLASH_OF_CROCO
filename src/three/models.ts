@@ -265,9 +265,10 @@ function eggBasket(x: number, z: number) {
   return g;
 }
 
-function barracks(goblin: boolean) {
+function barracks(goblin: boolean, level = 1) {
   const g = new THREE.Group();
-  const main = goblin ? 0x8a5a3a : 0x6f9e48, stripe = goblin ? 0xb3262a : 0xe8d9a0;
+  const L4 = level >= 4; // level 4: deep green tent, gold stripes, stone foundation, gold finials
+  const main = goblin ? 0x8a5a3a : L4 ? 0x2f5a2a : 0x6f9e48, stripe = goblin ? 0xb3262a : L4 ? GOLD : 0xe8d9a0;
   g.add(rot(cone(1.0, 1.5, main, 0, 0.75, 0, 6), 0, Math.PI / 6, 0));
   g.add(rot(cone(0.7, 0.3, stripe, 0, 0.47, 0, 6), 0, Math.PI / 6, 0), rot(cone(0.36, 0.25, stripe, 0, 1.0, 0, 6), 0, Math.PI / 6, 0));
   g.add(rot(box(0.42, 0.6, 0.05, DOOR, 0, 0.3, 0.83), -0.55, 0, 0));
@@ -275,6 +276,10 @@ function barracks(goblin: boolean) {
   g.add(rot(cyl(0.02, 0.02, 1.2, DARK_WOOD, -0.6, 0.55, 0.75, 4), 0, 0, 0.5), rot(cone(0.05, 0.14, 0xcccccc, -0.89, 1.08, 0.75, 4), 0, 0, 0.5));
   g.add(rot(cyl(0.02, 0.02, 1.2, DARK_WOOD, 0.6, 0.55, 0.75, 4), 0, 0, -0.5), rot(cone(0.05, 0.14, 0xcccccc, 0.89, 1.08, 0.75, 4), 0, 0, -0.5));
   g.add(flag(goblin, 0, 1.45, 0, 0.7));
+  if (L4) {
+    g.add(cyl(1.25, 1.3, 0.2, 0x8a8478, 0, 0.1, 0, 8)); // stone foundation
+    for (const x of [-0.89, 0.89]) g.add(ball(0.07, GOLD, x, 1.08, 0.75));
+  }
   return g;
 }
 
@@ -329,9 +334,12 @@ function mortar(goblin: boolean, level: number) {
 
 /** The fire dragon: a red flyer with horns, a fire-glowing jaw and flapping wings. It breathes fire on what it flies over. */
 function dragon(level: number) {
-  const body = 0xb8402a, belly = 0xf2c25a, dark = 0x6a1f14, horn = 0xf0e6c8, wing = 0xd0604a;
+  // level 2: a violet dragon with a gold belly, crimson wings, gold horns and a row of back spikes
+  const L2 = level >= 2;
+  const body = L2 ? 0x4a2a7a : 0xb8402a, belly = L2 ? 0xffd060 : 0xf2c25a, dark = L2 ? 0x1e1436 : 0x6a1f14, horn = L2 ? 0xffd040 : 0xf0e6c8, wing = L2 ? 0xc02040 : 0xd0604a;
   const g = new THREE.Group();
   g.add(scl(ball(0.4, body, 0, 0.1, 0), 1.3, 0.9, 0.8), scl(ball(0.25, belly, 0.1, -0.02, 0), 1.2, 0.6, 0.8)); // body and belly
+  if (L2) for (const x of [-0.35, -0.17, 0, 0.17, 0.35]) g.add(cone(0.05, 0.22, horn, x, 0.42, 0, 4)); // back spikes
   g.add(rot(cyl(0.12, 0.16, 0.5, body, 0.6, 0.35, 0, 7), 0, 0, -0.9)); // neck
   g.add(scl(ball(0.22, body, 0.85, 0.5, 0), 1.3, 0.85, 0.9)); // head
   g.add(box(0.3, 0.1, 0.22, body, 1.0, 0.55, 0), box(0.3, 0.1, 0.2, dark, 1.0, 0.42, 0)); // upper and lower jaw
@@ -345,6 +353,7 @@ function dragon(level: number) {
     const w = new THREE.Group();
     w.name = side < 0 ? 'wingL' : 'wingR';
     w.position.set(0, 0.35, side * 0.2);
+    w.scale.setScalar(L2 ? 1.3 : 1); // bigger wings at level 2
     w.add(box(0.8, 0.03, 0.9, wing, -0.15, 0, side * 0.45)); // membrane
     w.add(box(0.05, 0.05, 0.95, dark, 0, 0.02, side * 0.47), box(0.04, 0.04, 0.7, dark, -0.4, 0.02, side * 0.38)); // two bones along the wing, lying flat
     g.add(w);
@@ -583,7 +592,7 @@ function camp(level: number) {
 export function building(type: string, goblin: boolean, level = 1): THREE.Group {
   if (type === 'camp') { const g = camp(level); g.scale.setScalar([1, 1.03, 1.06, 1.09, 1.12][level - 1]); return g; }
   const g = type === 'hq' ? hq(goblin) : type === 'goldMine' ? goldMine(level) : type === 'chickenFarm' ? chickenFarm(level) : type === 'goldStore' ? goldStore(level) : type === 'chickenStore' ? chickenStore(level)
-    : type === 'barracks' ? barracks(goblin) : type === 'lab' ? lab(level) : type === 'airDefense' ? airDefense(goblin, level) : type === 'cannon' ? cannon(goblin, level) : type === 'mortar' ? mortar(goblin, level) : type === 'workshop' ? workshop() : type === 'necroBarracks' ? necroBarracks(level) : type === 'emeraldMine' ? emeraldMine(level) : type === 'emeraldStore' ? emeraldStore(level) : type === 'aerialBarracks' ? aerialBarracks(level) : type === 'bombTower' ? bombTower(goblin, level) : sarbacaneTower(goblin, level);
+    : type === 'barracks' ? barracks(goblin, level) : type === 'lab' ? lab(level) : type === 'airDefense' ? airDefense(goblin, level) : type === 'cannon' ? cannon(goblin, level) : type === 'mortar' ? mortar(goblin, level) : type === 'workshop' ? workshop() : type === 'necroBarracks' ? necroBarracks(level) : type === 'emeraldMine' ? emeraldMine(level) : type === 'emeraldStore' ? emeraldStore(level) : type === 'aerialBarracks' ? aerialBarracks(level) : type === 'bombTower' ? bombTower(goblin, level) : sarbacaneTower(goblin, level);
   levelParts(g, type, level, goblin);
   return g;
 }
@@ -664,8 +673,9 @@ function emeraldStore(level: number) {
 
 /** The necromancer: a green croco in a purple hooded robe with gold trim, a horned skull staff with a purple flame, a skull on its belt and a ghost wisp. Level 2 adds a bigger staff and more skulls; level 3 gold ornaments and a second wisp. */
 function necromancer(level: number) {
-  const L2 = level >= 2, L3 = level >= 3;
-  const robe = 0x5b2a86, robeDark = 0x3d1c5c, trim = 0xd9a040, skin = 0x6fb040, belly = 0xe8c880, bone = 0xf0e8d0, glow = 0xb060ff, belt = 0x6d4526;
+  // level 2: a dark green robe with a bigger hood, a column of skulls on the gold panel and a crown of three skulls on the staff
+  const L2 = level >= 2;
+  const robe = L2 ? 0x1f4a3a : 0x5b2a86, robeDark = 0x3d1c5c, trim = 0xd9a040, skin = 0x6fb040, belly = 0xe8c880, bone = 0xf0e8d0, glow = 0xb060ff, belt = 0x6d4526;
   const g = new THREE.Group();
   g.add(scl(cone(0.5, 1.3, robe, 0, 0.6, 0, 6), 1, 1, 0.9)); // robe
   g.add(cyl(0.52, 0.56, 0.1, trim, 0, 0.08, 0, 6)); // gold hem
@@ -675,7 +685,7 @@ function necromancer(level: number) {
   g.add(ball(0.12, bone, 0.5, 0.82, 0, 1)); // skull on the chest
   g.add(ball(0.04, 0x222222, 0.6, 0.86, -0.04, 0), ball(0.04, 0x222222, 0.6, 0.86, 0.04, 0)); // skull eyes
   const head = crocoHead(0.95, skin); head.position.set(0.2, 1.35, 0); g.add(head);
-  g.add(rot(cone(0.42, 0.9, robe, -0.15, 1.55, 0, 6), 0, 0, -0.4)); // hood, leaning back
+  g.add(rot(cone(L2 ? 0.5 : 0.42, L2 ? 1.0 : 0.9, robe, -0.15, 1.6, 0, 6), 0, 0, -0.4)); // hood, leaning back
   g.add(cone(0.06, 0.3, trim, -0.35, 1.75, 0, 4)); // hood point
   // the staff arm: pivots at the shoulder, so it can swing when the necromancer casts (children are relative to the shoulder)
   const staffArm = new THREE.Group();
@@ -684,6 +694,7 @@ function necromancer(level: number) {
   staffArm.add(box(0.2, 0.2, 0.2, skin, 0, -0.1, 0), box(0.2, 0.6, 0.2, robe, 0.05, -0.45, 0.05));
   staffArm.add(cyl(0.04, 0.05, 2.0, belt, 0.15, 0, 0, 5)); // staff
   staffArm.add(ball(0.22, bone, 0.15, 1.1, 0, 1)); // staff skull
+  if (L2) staffArm.add(ball(0.1, bone, -0.02, 1.28, 0.14, 1), ball(0.1, bone, 0.32, 1.28, -0.14, 1)); // two more skulls on the staff
   for (const z of [-0.12, 0.12]) staffArm.add(cone(0.05, 0.3, bone, 0.1, 1.4, z, 4)); // horns
   for (const z of [-0.08, 0.08]) staffArm.add(ball(0.04, glow, 0.26, 1.12, z, 0)); // glowing eyes
   staffArm.add(mesh(new THREE.ConeGeometry(0.16, 0.5, 6), mat(glow, { emissive: glow, emissiveIntensity: 1, transparent: true, opacity: 0.8 }), 0.15, 1.6, 0)); // purple flame
@@ -694,11 +705,7 @@ function necromancer(level: number) {
   g.add(staffArm);
   g.add(box(0.2, 0.2, 0.2, skin, 0.4, 0.6, 0.35), box(0.2, 0.6, 0.2, robe, 0.5, 0.5, 0.35)); // other arm, reaching out
   g.add(mesh(new THREE.SphereGeometry(0.15, 8, 6), mat(glow, { emissive: glow, emissiveIntensity: 1, transparent: true, opacity: 0.6 }), -0.7, 1.4, 0.55)); // ghost wisp
-  if (L2) for (const [x, y, z] of [[0.28, 0.4, 0.2], [0.3, 0.7, -0.2], [0.3, 0.3, -0.2]] as const) g.add(ball(0.08, bone, x, y, z, 1)); // extra skulls
-  if (L3) { // gold ornaments and a second wisp
-    g.add(cyl(0.55, 0.6, 0.08, trim, 0, 1.4, 0, 6));
-    g.add(mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(glow, { emissive: glow, emissiveIntensity: 1, transparent: true, opacity: 0.5 }), -0.6, 2.3, 0.3));
-  }
+  if (L2) for (const y of [0.4, 0.65, 0.9]) g.add(ball(0.07, bone, 0.49, y, 0, 1)); // a column of skulls on the gold panel
   g.add(rot(cone(0.1, 0.7, skin, -0.7, 0.35, 0, 5), 0, 0, Math.PI / 2 + 0.3)); // tail
   return g;
 }
@@ -758,8 +765,12 @@ function bombTower(goblin: boolean, level: number) {
   g.add(cyl(0.9, 1.0, 2.2, stone, 0, 1.1, 0, 8)); // stone tower
   g.add(cyl(1.1, 1.1, 0.2, wood, 0, 2.3, 0, 8)); // wooden platform
   if (level >= 2) { // reinforced: iron bands round the tower and crenellations
-    for (const y of [0.6, 1.4, 2.0]) g.add(cyl(0.98, 1.08, 0.12, iron, 0, y, 0, 8));
+    for (const y of [0.6, 1.4, 2.0]) g.add(cyl(0.98, 1.08, 0.12, level >= 3 ? GOLD : iron, 0, y, 0, 8)); // level 3: gold bands
     for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(box(0.28, 0.3, 0.28, stone, Math.cos(a) * 0.95, 2.55, Math.sin(a) * 0.95)); }
+  }
+  if (level >= 3) { // level 3: gold caps on the crenellations and a flag on the platform (the gunner stays where he is)
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(box(0.3, 0.08, 0.3, GOLD, Math.cos(a) * 0.95, 2.74, Math.sin(a) * 0.95)); }
+    g.add(flag(goblin, 0.7, 2.4, -0.7, 0.9));
   }
   const croco = new THREE.Group(); // the gunner throws from the platform
   croco.name = 'turret';
@@ -772,7 +783,7 @@ function bombTower(goblin: boolean, level: number) {
   croco.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), mat(0xffa020, { emissive: 0xff6000, emissiveIntensity: 1 }), 0.5, 1.2, 0.25)); // lit fuse
   g.add(croco);
   g.add(cyl(0.25, 0.2, 0.25, basket, -0.6, 2.45, 0.2, 8)); // basket of bombs beside the gunner
-  const n = level >= 2 ? 4 : 2;
+  const n = level >= 3 ? 6 : level >= 2 ? 4 : 2;
   for (let i = 0; i < n; i++) g.add(ball(0.13, bomb, -0.6 + (i % 2 ? 0.1 : -0.1), 2.62 + Math.floor(i / 2) * 0.12, 0.2, 0));
   return g;
 }
@@ -790,7 +801,7 @@ function workshop() {
 export const BUILDING_TOP: Record<string, number> = { hq: 4.6, sarbacaneTower: 4.3, goldMine: 1.6, chickenFarm: 2.4, goldStore: 4.6, chickenStore: 2.2, barracks: 2.0, cannon: 1.5, mortar: 1.5, camp: 1.9, airDefense: 2.2, lab: 2.2, workshop: 2.0, bombTower: 3.0, aerialBarracks: 3.4, emeraldMine: 1.8, emeraldStore: 2.6, necroBarracks: 2.9 };
 
 // Troop looks per level: skin colours shift and each level adds gear and size.
-const CROCO_SKIN = [[0x4c9a3f, 0x3f8f3a, BELLY], [0x3f8a5e, 0x2f7050, 0xd8e0b0], [0x2e6a52, 0x214d3c, 0xe8d890]];
+const CROCO_SKIN = [[0x4c9a3f, 0x3f8f3a, BELLY], [0x3f8a5e, 0x2f7050, 0xd8e0b0], [0x2e6a52, 0x214d3c, 0xe8d890], [0x8a4a2a, 0x5e3018, 0xf0c890], [0x6a2a7a, 0x4a1a5a, 0xe8c8f0], [0x2a2a33, 0x1a1a22, 0xbdbdc8]];
 
 function croco(level: number) {
   const [skin, dark, belly] = CROCO_SKIN[level - 1];
@@ -798,7 +809,7 @@ function croco(level: number) {
   for (const z of [-0.1, 0.1]) g.add(box(0.13, 0.25, 0.13, dark, 0, 0.12, z));
   g.add(box(0.36 + level * 0.03, 0.42, 0.34 + level * 0.03, skin, 0, 0.45, 0)); // bulkier each level
   g.add(box(0.06, 0.32, 0.24, belly, 0.19 + level * 0.015, 0.44, 0));
-  g.add(box(0.42 + level * 0.03, 0.06, 0.4 + level * 0.03, [0x7a4a24, 0x5a3a1c, 0x8a1f1f][level - 1], 0, 0.3, 0)); // belt
+  g.add(box(0.42 + level * 0.03, 0.06, 0.4 + level * 0.03, [0x7a4a24, 0x5a3a1c, 0x8a1f1f, 0x8a1f1f, 0x4a1a5a, 0x222228][level - 1], 0, 0.3, 0)); // belt
   for (let i = 0; i < 3 + level; i++) g.add(box(0.08, 0.06, 0.06 + level * 0.02, dark, -0.18 - level * 0.015, 0.6 - i * 0.09, 0)); // back ridges grow
   const head = crocoHead(0.75, skin); head.position.set(0.12, 0.76, 0); g.add(head);
   g.add(rot(cone(0.14, 0.55 + level * 0.08, skin, -0.4, 0.2, 0, 5), 0, 0, Math.PI / 2 + 0.35));
@@ -827,15 +838,31 @@ function croco(level: number) {
     g.add(box(0.06, 0.3, 0.3, 0x9a9aa8, 0.22, 0.47, 0));
     g.add(rot(box(0.04, 0.5, 0.36, 0xb3262a, -0.22, 0.5, 0), 0, 0, -0.15));
   }
-  g.scale.setScalar([1, 1.1, 1.2][level - 1]);
+  if (level >= 4) { // warlord: gold crown on the helmet, gold spikes down the back, a longer dark red cape
+    g.add(mesh(new THREE.BoxGeometry(0.36, 0.05, 0.38), goldMat(), 0.08, 1.06, 0));
+    for (const z of [-0.18, 0, 0.18]) g.add(mesh(new THREE.ConeGeometry(0.05, 0.22, 5), goldMat(), -0.2, 0.8, z));
+    g.add(rot(box(0.04, 0.75, 0.5, 0x8a1f1f, -0.26, 0.38, 0), 0, 0, -0.15));
+  }
+  const EMERALD = mat(0x3ddc84, { emissive: 0x20c070, emissiveIntensity: 0.9 });
+  if (level >= 5) { // champion: gold shoulder plates and an emerald set in the crown
+    for (const z of [-0.24, 0.24]) g.add(mesh(new THREE.BoxGeometry(0.22, 0.1, 0.12), goldMat(), 0.02, 0.7, z));
+    g.add(mesh(new THREE.OctahedronGeometry(0.06, 0), EMERALD, 0.27, 1.06, 0));
+  }
+  if (level >= 6) { // legend: a tall gold crown with three points, an emerald on the chest, a longer cape
+    for (const z of [-0.12, 0, 0.12]) g.add(mesh(new THREE.ConeGeometry(0.05, 0.3, 5), goldMat(), 0.08, 1.2, z));
+    g.add(mesh(new THREE.OctahedronGeometry(0.07, 0), EMERALD, 0.27, 0.6, 0));
+    g.add(rot(box(0.04, 0.9, 0.56, 0x222228, -0.27, 0.32, 0), 0, 0, -0.12));
+  }
+  g.scale.setScalar([1, 1.1, 1.2, 1.3, 1.4, 1.5][level - 1]);
   return g;
 }
 
-/** The croco sarbacane: a chibi croco with a bamboo blowpipe in its mouth. Level 2 adds a bigger quiver and a leather strap; level 3 has two pipes and gold armour. */
+/** The croco sarbacane: a chibi croco with a bamboo blowpipe in its mouth. Level 2 adds a bigger quiver and a leather strap; level 3 has two pipes and gold armour.
+ Level 4: a red feather crest. Level 5: an iron shell over the back. Level 6: the shell turns gold, with a gold crown, an emerald and gold pipe bands. */
 function crocoSarbacane(level: number, size = 1) {
-  const L2 = level >= 2, L3 = level >= 3;
-  const skin = [0x7cc24a, 0x5ea83a, 0x4a9a32][level - 1], dark = [0x3a7a2a, 0x2e6a22, 0x25601f][level - 1];
-  const bamboo = [0xd9a85a, 0xc8944a, 0xe0b060][level - 1], leather = 0x7a4a2a;
+  const L2 = level >= 2, L3 = level >= 3, L4 = level >= 4;
+  const skin = [0x7cc24a, 0x5ea83a, 0x4a9a32, 0x3fa6a0, 0x2f8a7a, 0x2a4a3a][level - 1], dark = [0x3a7a2a, 0x2e6a22, 0x25601f, 0x2a7a72, 0x22584a, 0x162a22][level - 1];
+  const bamboo = [0xd9a85a, 0xc8944a, 0xe0b060, 0xb8945a, 0xa0804a, 0x8a6a3a][level - 1], leather = 0x7a4a2a;
   const g = new THREE.Group();
   g.add(scl(ball(0.3, skin, 0, 0.35, 0), 1, 0.95, 1.1)); // round body
   g.add(scl(ball(0.2, BELLY, 0.1, 0.3, 0), 0.9, 0.9, 1.1)); // belly
@@ -847,7 +874,7 @@ function crocoSarbacane(level: number, size = 1) {
   for (const z of [-0.07, 0.07]) g.add(cone(0.02, 0.05, 0xffffff, 0.6, 0.6, z, 4)); // teeth
   for (const z of [-0.2, 0.2]) g.add(ball(0.08, 0xffffff, 0.5, 0.82, z), ball(0.04, 0x1a1a1a, 0.56, 0.84, z * 1.1, 0), box(0.14, 0.04, 0.05, dark, 0.48, 0.95, z)); // eyes and angry brows
   const mouthY = 0.6; // the pipes start inside the mouth
-  for (const z of L3 ? [-0.07, 0.07] : [0]) g.add(rot(cyl(0.035, 0.045, 0.95, bamboo, 1.05, mouthY, z, 7), 0, 0, Math.PI / 2), rot(cyl(0.05, 0.05, 0.08, skin, 1.3, mouthY, z, 7), 0, 0, Math.PI / 2)); // blowpipes with a green band
+  for (const z of L3 ? [-0.07, 0.07] : [0]) g.add(rot(cyl(0.035, 0.045, 0.95, bamboo, 1.05, mouthY, z, 7), 0, 0, Math.PI / 2), rot(cyl(0.05, 0.05, 0.08, level === 6 ? GOLD : skin, 1.3, mouthY, z, 7), 0, 0, Math.PI / 2)); // blowpipes with a green band, gold at level 6
   g.add(ball(0.08, skin, 0.9, mouthY, 0.12), ball(0.08, skin, 0.9, mouthY, -0.12)); // hands holding the pipes
   for (const z of L3 ? [-0.07, 0.07] : [0]) { const mz = new THREE.Object3D(); mz.name = "muzzle"; mz.position.set(1.55, mouthY, z); g.add(mz); } // where each arrow leaves its pipe
   const qh = L2 ? 0.5 : 0.42, qr = L2 ? 0.12 : 0.09, qy = 0.55, qTop = qy + qh / 2;
@@ -855,25 +882,59 @@ function crocoSarbacane(level: number, size = 1) {
   for (let i = 0; i < 3; i++) { const x = -0.25 + (i - 1) * 0.05; g.add(cyl(0.012, 0.012, 0.5, 0xd8c090, x, qTop, -0.12, 4), cone(0.035, 0.1, 0xd84a3a, x, qTop + 0.3, -0.12, 4)); } // arrows sticking out of the quiver
   if (L2) g.add(rot(box(0.07, 0.5, 0.42, leather, 0.05, 0.4, 0), 0, 0, 0.5), ball(0.05, 0xf2c230, 0.12, 0.42, 0.16)); // leather strap and buckle
   if (L3) g.add(box(0.3, 0.12, 0.36, GOLD, 0.02, 0.6, 0), box(0.08, 0.2, 0.36, GOLD, 0.25, 0.3, 0), ball(0.05, 0x40ff80, 0.25, 0.5, 0), box(0.03, 0.35, 0.22, 0x2f8a3a, -0.25, 0.25, 0)); // gold armour, green gem and cape
+  if (L4) for (const z of [-0.06, 0, 0.06]) g.add(rot(cone(0.035, 0.32, 0xd84a3a, 0.2, 1.1, z, 4), 0, 0, 0.35)); // red feather crest
+  if (level >= 5) g.add(scl(ball(0.33, level === 6 ? GOLD : IRON, 0, 0.42, 0, 1), 1.05, 0.6, 1.15)); // armoured shell over the back
+  if (level >= 6) { // a gold crown and an emerald on the shell
+    g.add(box(0.3, 0.06, 0.3, GOLD, 0.3, 0.98, 0));
+    for (const z of [-0.1, 0, 0.1]) g.add(cone(0.035, 0.14, GOLD, 0.3, 1.09, z, 4));
+    g.add(ball(0.06, 0x40ff80, 0.36, 0.46, 0));
+  }
   g.scale.setScalar(size); // the same size at every level; the troop uses 0.8 (shortcut: a fixed value, tune here)
   return g;
 }
 
-const BABY_SKIN = [[0x67b85a, 0x3f8f3a], [0x5fb08a, 0x3a8060], [0x5aa0b0, 0x2f6a7a]];
+const BABY_SKIN = [[0x67b85a, 0x3f8f3a], [0x5fb08a, 0x3a8060], [0x5aa0b0, 0x2f6a7a], [0x6a6a8a, 0x4a4a66], [0x3a3a4a, 0x26263a], [0x2a2a33, 0x14141c]];
 
 function babyCroco(level: number) {
   const [skin, dark] = BABY_SKIN[level - 1];
   const g = new THREE.Group();
-  g.add(box(0.38 + level * 0.03, 0.16, 0.22, skin, 0, 0.16, 0));
-  for (const x of [-0.12, 0.12]) for (const z of [-0.12, 0.12]) g.add(box(0.07, 0.1, 0.07, dark, x, 0.05, z));
-  const head = crocoHead(0.5, skin); head.position.set(0.27, 0.24, 0); g.add(head);
-  g.add(rot(cone(0.09, 0.35 + level * 0.06, skin, -0.35, 0.15, 0, 5), 0, 0, Math.PI / 2));
-  if (level >= 2) for (let i = 0; i < 4; i++) g.add(cone(0.04, 0.1, dark, 0.12 - i * 0.1, 0.28, 0, 4)); // spiky back
-  if (level >= 3) { // bandana and gold tooth necklace
+  const lean = level >= 5; // from level 5: a lean, low-slung sneak with long legs, a tapering tail and claws
+  if (lean) {
+    g.add(box(0.5, 0.16, 0.22, skin, -0.02, 0.27, 0), box(0.26, 0.12, 0.2, skin, -0.2, 0.22, 0)); // long torso and hips
+    for (const x of [-0.16, 0.14]) for (const z of [-0.1, 0.1]) {
+      g.add(box(0.07, 0.2, 0.07, dark, x, 0.1, z)); // long legs
+      for (const dz of [-0.03, 0, 0.03]) g.add(rot(cone(0.012, 0.05, 0xe8e0c8, x + 0.06, 0.02, z + dz, 3), 0, 0, -Math.PI / 2)); // claws
+    }
+    g.add(box(0.2, 0.1, 0.1, skin, -0.3, 0.24, 0), box(0.18, 0.08, 0.08, skin, -0.46, 0.22, 0), rot(cone(0.035, 0.18, skin, -0.6, 0.2, 0, 4), 0, 0, Math.PI / 2)); // tapering tail
+    for (let i = 0; i < 5; i++) g.add(cone(0.035, 0.14, dark, -0.26 + i * 0.1, 0.42, 0, 4)); // crest of spikes
+  } else { // levels 1-4: round chibi body; level 4 stands a little taller on longer legs, the step towards the lean sneak
+    const up = level === 4 ? 0.04 : 0;
+    g.add(box(level === 4 ? 0.5 : 0.38 + level * 0.03, 0.16, 0.22, skin, 0, 0.16 + up, 0));
+    for (const x of [-0.12, 0.12]) for (const z of [-0.12, 0.12]) g.add(box(0.07, 0.1 + 2 * up, 0.07, dark, x, 0.05 + up, z));
+    if (level === 4) g.add(box(0.3, 0.1, 0.1, skin, -0.4, 0.2, 0)); // blunt stub tail, no pointed blade
+    else g.add(rot(cone(0.09, 0.35 + level * 0.06, skin, -0.35, 0.15, 0, 5), 0, 0, Math.PI / 2));
+    if (level >= 2) for (let i = 0; i < 4; i++) g.add(cone(0.04, 0.1, dark, 0.12 - i * 0.1, 0.28 + up, 0, 4)); // spiky back
+  }
+  const head = crocoHead(0.5, skin); head.position.set(0.27, lean ? 0.34 : level === 4 ? 0.28 : 0.24, 0); g.add(head);
+  if (level === 3 || level === 4) { // bandana and gold tooth necklace
     g.add(box(0.2, 0.06, 0.26, 0xb3262a, 0.24, 0.33, 0), rot(box(0.12, 0.04, 0.05, 0xb3262a, 0.12, 0.33, 0.1), 0, 0.6, 0));
     for (const z of [-0.08, 0, 0.08]) g.add(cone(0.025, 0.07, GOLD, 0.2, 0.12, z, 4).rotateZ(Math.PI));
   }
-  g.scale.setScalar([1, 1.1, 1.22][level - 1]);
+  if (level >= 4) g.add(box(0.12, 0.05, 0.3, 0x14141c, 0.36, lean ? 0.36 : 0.34, 0)); // thief's black eye mask
+  if (lean) g.add(box(0.4, 0.14, 0.26, 0x3a2418, 0.02, 0.28, 0)); // leather vest
+  if (level === 5) { // bandit: a heavy loot sack over the shoulder and iron pauldrons
+    g.add(ball(0.15, 0x9a7a3a, -0.1, 0.42, 0.12, 1));
+    for (const z of [-0.14, 0.14]) g.add(ball(0.07, IRON, -0.02, 0.4, z, 1));
+  }
+  if (level >= 6) { // thief king: gold-trimmed breastplate, a gold crown with an emerald, a dark cape, a sack stuffed with gold
+    g.add(mesh(new THREE.BoxGeometry(0.3, 0.12, 0.24), goldMat(), 0.04, 0.28, 0));
+    g.add(mesh(new THREE.BoxGeometry(0.2, 0.04, 0.22), goldMat(), 0.27, 0.42, 0));
+    for (const z of [-0.08, 0, 0.08]) g.add(mesh(new THREE.ConeGeometry(0.03, 0.12, 4), goldMat(), 0.25, 0.48, z));
+    g.add(mesh(new THREE.OctahedronGeometry(0.05, 0), mat(0x3ddc84, { emissive: 0x20c070, emissiveIntensity: 0.9 }), 0.38, 0.42, 0));
+    g.add(rot(box(0.04, 0.5, 0.36, 0x14141c, -0.3, 0.3, 0), 0, 0, -0.15));
+    g.add(mesh(new THREE.IcosahedronGeometry(0.17, 1), goldMat(), -0.1, 0.42, 0.12));
+  }
+  g.scale.setScalar([1, 1.1, 1.22, 1.3, 1.38, 1.46][level - 1]);
   return g;
 }
 
@@ -961,35 +1022,52 @@ export function bombCroco(level: number) {
 }
 
 function crocoLauncher(level: number) {
-  const skin = level === 1 ? 0x5a9a3f : 0x3f7a8a, wood = level === 1 ? WOOD : DARK_WOOD;
+  // each level builds on the one before; level 3 repaints the gunner blue and the frame red-lacquered
+  const skin = [0x5a9a3f, 0x3f7a8a, 0x3a5fb0, 0xa0622a, 0xc03040][level - 1], wood = [WOOD, DARK_WOOD, 0x8a2a2a, 0x8a2a2a, 0x1f2a5a][level - 1];
+  const L3 = level >= 3, L4 = level >= 4, L5 = level >= 5, wr = L3 ? 0.14 : 0.1; // wheels grow at level 3
   const g = new THREE.Group();
   // gunner, standing behind the catapult
   for (const z of [-0.08, 0.08]) g.add(box(0.11, 0.22, 0.11, skin, -0.3, 0.11, z - 0.22));
   g.add(box(0.3, 0.36, 0.28, skin, -0.3, 0.4, -0.22), box(0.05, 0.26, 0.2, BELLY, -0.14, 0.4, -0.22));
   const head = crocoHead(0.6, skin); head.position.set(-0.22, 0.68, -0.22); g.add(head);
-  if (level >= 2) g.add(box(0.06, 0.08, 0.28, GOLD, -0.12, 0.76, -0.22), box(0.32, 0.08, 0.32, IRON, -0.24, 0.84, -0.22)); // goggles and helmet
+  if (level >= 2) g.add(box(0.06, 0.08, 0.28, GOLD, -0.12, 0.76, -0.22), box(0.32, 0.08, 0.32, L5 ? GOLD : IRON, -0.24, 0.84, -0.22)); // goggles and helmet, gold from level 5
+  if (L4) g.add(box(0.06, 0.34, 0.34, L5 ? GOLD : 0xb8733a, -0.04, 0.42, -0.22)); // copper shield in front of the gunner, gold at level 5
+  if (L5) { // a gold crown on the gunner with an emerald on the shield
+    g.add(box(0.2, 0.05, 0.2, GOLD, -0.24, 0.92, -0.22));
+    for (const z of [-0.07, 0, 0.07]) g.add(cone(0.03, 0.1, GOLD, -0.24, 1.0, -0.22 + z, 4));
+    g.add(ball(0.05, 0x40ff80, -0.02, 0.42, -0.22));
+  }
   // catapult
   g.add(box(0.7, 0.12, 0.4, wood, 0.15, 0.2, 0.15));
-  for (const x of [-0.12, 0.42]) for (const z of [-0.06, 0.36]) g.add(rot(cyl(0.1, 0.1, 0.05, DARK_WOOD, x, 0.1, z, 8), Math.PI / 2, 0, 0));
-  g.add(box(0.08, 0.35, 0.08, wood, 0.1, 0.42, 0.0), box(0.08, 0.35, 0.08, wood, 0.1, 0.42, 0.3));
-  if (level >= 2) for (const x of [-0.1, 0.4]) g.add(box(0.05, 0.14, 0.42, IRON, x, 0.2, 0.15)); // iron reinforcements
+  for (const x of [-0.12, 0.42]) for (const z of [-0.06, 0.36]) g.add(rot(cyl(wr, wr, 0.05, DARK_WOOD, x, wr, z, 8), Math.PI / 2, 0, 0));
+  if (L3) for (const x of [-0.12, 0.42]) for (const z of [-0.06, 0.36]) g.add(rot(cyl(wr + 0.02, wr + 0.02, 0.07, IRON, x, wr, z, 8), Math.PI / 2, 0, 0)); // iron rims on the wheels
+  const post = L5 ? GOLD : L4 ? 0xb8733a : wood; // copper uprights from level 4, gold at level 5
+  g.add(box(0.08, 0.35, 0.08, post, 0.1, 0.42, 0.0), box(0.08, 0.35, 0.08, post, 0.1, 0.42, 0.3));
+  if (level >= 2) for (const x of [-0.1, 0.4]) g.add(box(0.05, 0.14, 0.42, L5 ? GOLD : IRON, x, 0.2, 0.15)); // iron reinforcements, gold from level 5
   const arm = new THREE.Group();
-  arm.add(rot(box(0.6, 0.06, 0.08, wood, -0.25, 0, 0), 0, 0, -0.5));
+  arm.add(rot(box(0.6, 0.06, 0.08, L5 ? GOLD : L4 ? 0xb8733a : wood, -0.25, 0, 0), 0, 0, -0.5)); // copper-banded arm from level 4, gold at level 5
   arm.add(cyl(0.12, 0.08, 0.08, DARK_WOOD, -0.5, 0.17, 0, 8));
   const bomb = bombCroco(level); bomb.position.set(-0.5, 0.26, 0); arm.add(bomb);
+  if (L3) arm.add(box(0.2, 0.18, 0.2, STONE, 0.22, -0.1, 0)); // stone counterweight
+  if (L5) arm.add(ball(0.05, 0x40ff80, -0.5, 0.36, 0)); // emerald on the sling
   arm.position.set(0.1, 0.6, 0.15);
   arm.name = 'arm';
   g.add(arm);
   if (level >= 2) g.add(flag(false, 0.45, 0.26, 0.32, 0.7));
-  g.scale.setScalar(level === 1 ? 1 : 1.12);
+  g.scale.setScalar([1, 1.12, 1.18, 1.24, 1.3][level - 1]);
   return g;
 }
 
 /** Healer: a fluffy orange highland calf with pink fairy wings (wingL/wingR pivot at the shoulders), like the reference art. */
 function healer(level: number) {
-  const fur = 0xd0702a, dark = 0x5a3a24, horn = 0xf0e0b0;
+  const L2 = level >= 2, L3 = level >= 3; // a fairy cow: from level 2 a white coat with pink spots and an udder; level 3 gold spots and crown
+  const fur = level === 1 ? 0xd0702a : 0xfff4e8, dark = 0x5a3a24, horn = L3 ? GOLD : 0xf0e0b0, spot = L3 ? GOLD : 0xf4a6d8;
   const g = new THREE.Group();
   g.add(box(0.6, 0.36, 0.34, fur, 0, 0.36, 0)); // fluffy body
+  if (L2) { // cow patches on both sides and the top, and a pink udder between the legs
+    for (const z of [-0.172, 0.172]) g.add(box(0.13, 0.12, 0.02, spot, 0.1, 0.42, z), box(0.12, 0.1, 0.02, spot, -0.12, 0.3, z));
+    g.add(box(0.12, 0.02, 0.1, spot, 0.05, 0.545, -0.05), box(0.2, 0.1, 0.16, 0xf4a6d8, 0, 0.15, 0));
+  }
   // cow tail hanging from the rear, with a dark tuft at the end
   g.add(rot(cyl(0.025, 0.02, 0.42, fur, -0.44, 0.23, 0, 5), 0, 0, 2.6), ball(0.06, dark, -0.55, 0.05, 0, 1));
   for (const x of [-0.22, 0.22]) for (const z of [-0.12, 0.12]) g.add(box(0.1, 0.22, 0.1, fur, x, 0.11, z), box(0.12, 0.06, 0.12, dark, x, 0.01, z)); // legs and hooves
@@ -997,27 +1075,30 @@ function healer(level: number) {
   head.add(box(0.3, 0.3, 0.3, fur, 0, 0, 0), box(0.12, 0.1, 0.22, 0xf0a8a0, 0.18, -0.06, 0)); // head and pink muzzle
   for (const z of [-0.1, 0.1]) { head.add(cone(0.04, 0.2, horn, -0.02, 0.2, z, 5)); head.add(ball(0.03, 0x1a1a1a, 0.16, 0.04, z * 1.4, 1)); } // horns and eyes
   head.add(box(0.2, 0.08, 0.2, fur, -0.02, 0.18, 0)); // fringe
+  if (L2 && !L3) for (let i = 0; i < 3; i++) head.add(ball(0.05, i === 1 ? 0xf4a6d8 : 0x6ad080, -0.02 + (i - 1) * 0.1, 0.24, 0, 1)); // flower wreath on the fringe
+  if (L3) head.add(box(0.2, 0.05, 0.2, GOLD, -0.02, 0.25, 0), cyl(0.17, 0.17, 0.05, GOLD, 0, -0.17, 0, 8)); // gold crown and collar
   head.position.set(0.36, 0.6, 0);
   g.add(head);
   for (const side of [1, -1]) {
     const w = new THREE.Group();
     // butterfly wings: a big upper pair and a small lower pair, thin flat ellipsoids spread sideways, with an eyespot
-    const upper = ball(1, 0xf4a6d8, 0, 0.06, side * 0.3, 1); upper.scale.set(0.05, 0.22, 0.34);
-    const lower = ball(1, 0xc9a0f0, 0, -0.08, side * 0.2, 1); lower.scale.set(0.05, 0.13, 0.2);
+    const ws = [1, 1.6, 2][level - 1]; // wing size grows each level
+    const upper = ball(1, [0xf4a6d8, 0xf8b8e0, 0xc8a0ff][level - 1], 0, 0.06, side * 0.3, 1); upper.scale.set(0.05, 0.22 * ws, 0.34 * ws);
+    const lower = ball(1, L3 ? 0xffd0f0 : 0xc9a0f0, 0, -0.08, side * 0.2, 1); lower.scale.set(0.05, 0.13 * ws, 0.2 * ws);
     const eye = ball(1, 0x6a3a9a, 0.02, -0.08, side * 0.2, 1); eye.scale.set(0.03, 0.05, 0.06);
     w.add(upper, lower, eye);
     w.position.set(0, 0.58, side * 0.12); // middle of the back
     w.name = side > 0 ? 'wingL' : 'wingR';
     g.add(w);
   }
-  g.scale.setScalar(level === 1 ? 1 : 1.12);
+  g.scale.setScalar([1, 1.12, 1.24][level - 1]);
   return g;
 }
 
 /** Fire-spitting croco, from the reference art: rocky plates and back spikes, lava cracks from level 2. Faces +x. */
 function fireCroco(level: number) {
   const L2 = level >= 2, L3 = level >= 3;
-  const skin = [0x4f7a3a, 0x4a3a32, 0xb0302a][level - 1], lava = 0xff6a1a;
+  const skin = [0x4f7a3a, 0x4a3a32, 0xb0302a, 0x2a1a18][level - 1], lava = 0xff6a1a;
   const g = new THREE.Group();
   const big = 1 + (level - 1) * 0.2; // each level is bigger
   g.add(box(0.6 * big, 0.36 * big, 0.36 * big, skin, 0, 0.42 * big, 0)); // body
@@ -1033,33 +1114,40 @@ function fireCroco(level: number) {
   if (L2) for (const z of [-0.19, 0.19]) for (let i = 0; i < 3; i++) g.add(box(0.2, 0.03, 0.02, lava, -0.1 + i * 0.2, 0.42 * big, z * big)); // lava cracks on the flanks
   if (L3) for (const x of [-0.2, 0.2]) g.add(box(0.12, 0.03, 0.14, lava, x * big, 0.02, 0.2 * big)); // glowing feet
   if (L3) for (let i = 0; i < 5; i++) g.add(box(0.04, 0.4 * big, 0.4 * big, 0x3a0c08, (-0.2 + i * 0.1) * big, 0.42 * big, 0)); // dark stripes across the red body
+  if (level >= 4) { // inferno: a glowing maw, lit from inside; added to the head so nothing floats
+    const maw = mat(0xffa020, { emissive: 0xff5a00, emissiveIntensity: 1 });
+    head.add(mesh(new THREE.BoxGeometry(0.4, 0.05, 0.24), maw, 0.42, -0.14, 0)); // glowing lower jaw
+    head.add(mesh(new THREE.BoxGeometry(0.2, 0.05, 0.2), maw, 0.62, -0.02, 0)); // glow at the end of the mouth
+  }
   return g;
 }
 
 /** Flying bomber croco: long body, bat wings (wingL/wingR pivot at the shoulders), bombs strapped underneath. */
 function flyingCroco(level: number) {
-  const skin = level === 1 ? 0x4c9a6a : 0x6a4a9a, dark = level === 1 ? 0x2f7a4a : 0x4a2f7a, wing = level === 1 ? 0x8fbf6a : 0xb07ad8;
+  const L3 = level >= 3; // level 3: indigo hide, gold wings, longer wings, gold back spikes, four bombs
+  const skin = [0x4c9a6a, 0x6a4a9a, 0x2e2a6a][level - 1], dark = [0x2f7a4a, 0x4a2f7a, 0x1a1840][level - 1], wing = [0x8fbf6a, 0xb07ad8, 0xe0b040][level - 1];
   const g = new THREE.Group();
   g.add(box(0.6, 0.2, 0.26, skin, 0, 0.3, 0), box(0.5, 0.06, 0.2, BELLY, 0, 0.19, 0));
   const head = crocoHead(0.6, skin); head.position.set(0.38, 0.36, 0); g.add(head);
   g.add(rot(cone(0.1, 0.5, skin, -0.5, 0.3, 0, 5), 0, 0, Math.PI / 2));
   for (let i = 0; i < 4; i++) g.add(box(0.06, 0.06, 0.06, dark, 0.2 - i * 0.14, 0.43, 0)); // back ridge
+  if (L3) for (let i = 0; i < 4; i++) g.add(cone(0.03, 0.12, GOLD, 0.2 - i * 0.14, 0.5, 0, 4)); // gold spikes on the ridge
   for (const side of [1, -1]) {
     const w = new THREE.Group();
-    w.add(box(0.36, 0.03, 0.55, wing, 0, 0, side * 0.3), box(0.04, 0.05, 0.6, dark, 0.16, 0.01, side * 0.3)); // membrane and bone
+    w.add(box(0.36, 0.03, L3 ? 0.75 : 0.55, wing, 0, 0, side * 0.3), box(0.04, 0.05, 0.6, dark, 0.16, 0.01, side * 0.3)); // membrane and bone
     for (const x of [-0.12, 0.04]) w.add(box(0.02, 0.04, 0.5, dark, x, 0.01, side * 0.3));
     w.position.set(0.05, 0.38, side * 0.12);
     w.name = side > 0 ? 'wingL' : 'wingR';
     g.add(w);
   }
-  const bombs = level === 1 ? [0] : [-0.12, 0.12];
-  for (const z of bombs) g.add(ball(0.09, 0x222228, 0, 0.08, z, 1), cyl(0.01, 0.01, 0.08, 0x8b5a2b, 0, 0.18, z, 4));
+  const bombs = level === 1 ? [[0, 0]] : level === 2 ? [[0, -0.12], [0, 0.12]] : [[-0.12, -0.12], [-0.12, 0.12], [0.2, -0.12], [0.2, 0.12]];
+  for (const [x, z] of bombs) g.add(ball(0.09, 0x222228, x, 0.08, z, 1), cyl(0.01, 0.01, 0.08, 0x8b5a2b, x, 0.18, z, 4));
   g.add(box(0.12, 0.03, 0.3, 0x6d4526, 0, 0.15, 0)); // harness
   if (level >= 2) { // flight goggles, red scarf, armoured back
     g.add(box(0.06, 0.07, 0.26, GOLD, 0.48, 0.46, 0), box(0.1, 0.06, 0.3, 0xb3262a, 0.2, 0.36, 0), rot(box(0.12, 0.03, 0.08, 0xb3262a, 0.08, 0.34, 0.16), 0, 0.5, 0.3));
-    g.add(box(0.4, 0.05, 0.22, IRON, -0.05, 0.42, 0));
+    g.add(box(0.4, 0.05, 0.22, L3 ? GOLD : IRON, -0.05, 0.42, 0));
   }
-  g.scale.setScalar(level === 1 ? 1.1 : 1.22);
+  g.scale.setScalar([1.1, 1.22, 1.34][level - 1]);
   return g;
 }
 

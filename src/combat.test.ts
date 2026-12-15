@@ -122,7 +122,7 @@ test('crocos go for the nearest building, baby crocos for resources, sarbacanes 
   const nearest = b.structs.reduce((a, s) => (edgeDist(croco, s) < edgeDist(croco, a) ? s : a));
   assert.equal(croco.targetId, nearest.id); // no preference any more: the nearest building
   assert.ok(['goldMine', 'chickenFarm'].includes(typeOf(baby.targetId)!));
-  assert.equal(typeOf(sarbacane.targetId), 'mortar'); // the nearest building
+  assert.equal(sarbacane.targetId, nearest.id); // the nearest building
   for (const s of b.structs) if (s.type === 'goldMine' || s.type === 'chickenFarm') s.hp = 0;
   baby.targetId = null;
   b.step(0.01);
@@ -175,9 +175,9 @@ test('explosive croco launcher: trains at the barracks, splashes nearby building
   assert.equal(upgradeTroop(s, 'crocoLauncher', 0), false); // lab 2 is not enough
   s.buildings.at(-1)!.level = 3;
   assert.equal(upgradeTroop(s, 'crocoLauncher', 0), true);
-  s.troopLevel.crocoLauncher = 2;
+  s.troopLevel.crocoLauncher = 5;
   s.research = null;
-  assert.equal(upgradeTroop(s, 'crocoLauncher', 0), false); // max level 2
+  assert.equal(upgradeTroop(s, 'crocoLauncher', 0), false); // max level 5
 });
 
 test('flying bomber: trains at the barracks, cannons cannot hit it, sarbacane towers can', () => {
