@@ -411,7 +411,7 @@ export function villageMode(): Mode {
     const found = save.scouted ? SEARCH_BASES.find(b => b.id === save.scouted!.baseId) : undefined;
     const noBaseLeft = !SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)); // all attacked: each rests 4 h
     const searchHtml = `<p class="hint">Hutte du Chef niveau ${hut} · recherche : ${fmtCost(searchCost)}</p>
-      ${noBaseLeft ? '<p class="hint">Toutes les bases de ton niveau ont été attaquées. Elles reviennent 4 h après ton attaque : reviens plus tard.</p>' : ''}
+      ${noBaseLeft ? '<div class="scroll-wrap"><div class="scroll" data-scroll="search"><p class="hint">Toutes les bases de ton niveau ont été attaquées. Elles reviennent 4 h après ton attaque : reviens plus tard.</p></div><i class="sbar"><b></b></i></div>' : ''}
       <button data-act="search" ${canSearch ? '' : 'disabled'}>🔎 Chercher une base</button>
       ${found && save.scouted ? `<div class="sel-box"><h2>${found.name}</h2><p>Butin estimé : ${fmtCost(save.scouted.loot)}</p><button data-act="attackScouted" ${ready && baseReady(save, found.id, now) ? '' : 'disabled'}>⚔️ Attaquer</button></div>` : ''}`;
     const attackBox = `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Attaquer</h2>
