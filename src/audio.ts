@@ -33,12 +33,27 @@ document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
 start(); // tries at once: browsers allow it only if the user already interacted with the site
 
-/** One short sound effect (models/audio/effects/<name>.mp3), on top of the music; it follows the mute and volume. */
+// Effects go through one Web Audio context: phones let only one <audio> element play per tap, so harvesting several kinds at once lost sounds.
+let ctx: AudioContext | null = null;
+const buffers = new Map<string, Promise<AudioBuffer>>(); // each effect is downloaded and decoded once
+
+/** One short sound effect (models/audio/effects/<name>.mp3), mixed with the others; it follows the mute and volume. */
 export function playEffect(name: string) {
   if (music.muted) return;
-  const fx = new Audio(`models/audio/effects/${name}.mp3`); // a new element each time, so two harvests can overlap
-  fx.volume = fxVolume * GAIN;
-  fx.play().catch(() => {});
+  ctx ??= new AudioContext();
+  if (ctx.state === 'suspended') ctx.resume(); // called from a tap, so the browser allows it
+  let buf = buffers.get(name);
+  if (!buf) {
+    buf = fetch(`models/audio/effects/${name}.mp3`).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b));
+    buffers.set(name, buf);
+  }
+  buf.then(b => {
+    const src = ctx!.createBufferSource(), gain = ctx!.createGain();
+    gain.gain.value = fxVolume * GAIN;
+    src.buffer = b;
+    src.connect(gain).connect(ctx!.destination);
+    src.start();
+  }).catch(() => {});
 }
 
 /** Sound controls for the Paramètre menu: a mute button and a volume slider. */
