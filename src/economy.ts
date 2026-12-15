@@ -184,7 +184,7 @@ export const troopLevel = (s: Save, kind: string) => s.troopLevel[kind] ?? 1;
 export const trainCost = (s: Save, kind: string): Cost => TROOPS[kind].levels[troopLevel(s, kind) - 1].cost ?? TROOPS[kind].cost;
 
 /** Gold paid for one search, by Chief's hut level. */
-export const SEARCH_COST = [300, 800, 2000, 5000, 12000];
+export const SEARCH_COST = [50, 100, 300, 500, 1000];
 /** An attacked goblin base is off for this long. */
 export const BASE_COOLDOWN_MS = 4 * 3600_000;
 export const baseReady = (s: Save, id: string, now: number) => (s.baseCooldown?.[id] ?? 0) <= now;
