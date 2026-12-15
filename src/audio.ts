@@ -2,12 +2,13 @@
 const TRACKS = ['models/audio/village-1.mp3', 'models/audio/village-2.mp3'];
 const KEY = 'croco-sound';
 
-let saved = { muted: false, volume: 0.5 };
+let saved = { muted: false, volume: 0.5, fx: 0.5 };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* private mode or blocked storage: use the defaults */ }
 
 const music = new Audio();
 const GAIN = 0.3; // the tracks are loud: the slider's 100% plays at 30% of the element's volume
 let volume = saved.volume; // the slider, from 0 to 1
+let fxVolume = saved.fx; // the effects slider, from 0 to 1
 music.muted = saved.muted;
 // iOS ignores music.volume, so the slider does nothing there; the phone's own volume buttons still work
 const applyVolume = () => { music.volume = volume * GAIN; };
@@ -20,7 +21,7 @@ music.addEventListener('ended', () => { // next track, then back to the first
   music.play().catch(() => {});
 });
 
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: music.muted, volume })); } catch { /* not saved: fine */ } };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: music.muted, volume, fx: fxVolume })); } catch { /* not saved: fine */ } };
 
 // browsers only let sound start after a click or tap on the page
 function start() {
@@ -36,7 +37,7 @@ start(); // tries at once: browsers allow it only if the user already interacted
 export function playEffect(name: string) {
   if (music.muted) return;
   const fx = new Audio(`models/audio/effects/${name}.mp3`); // a new element each time, so two harvests can overlap
-  fx.volume = volume * GAIN;
+  fx.volume = fxVolume * GAIN;
   fx.play().catch(() => {});
 }
 
@@ -44,9 +45,10 @@ export function playEffect(name: string) {
 export function soundControls(): HTMLElement {
   const box = document.createElement('div');
   box.className = 'sound';
-  box.innerHTML = `<button type="button" class="mute"></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume">`;
-  const mute = box.querySelector<HTMLButtonElement>('.mute')!, slider = box.querySelector<HTMLInputElement>('input')!;
-  const show = () => { mute.textContent = music.muted ? '🔇 Activer le son' : '🔊 Couper le son'; slider.value = String(volume); };
+  box.innerHTML = `<button type="button" class="mute"></button><input type="range" min="0" max="1" step="0.05" aria-label="Volume"><span>Effets</span><input type="range" min="0" max="1" step="0.05" aria-label="Volume des effets">`;
+  const mute = box.querySelector<HTMLButtonElement>('.mute')!, [slider, fxSlider] = box.querySelectorAll<HTMLInputElement>('input');
+  const show = () => { mute.textContent = music.muted ? '🔇 Activer le son' : '🔊 Couper le son'; slider.value = String(volume); fxSlider.value = String(fxVolume); };
+  fxSlider.addEventListener('input', () => { fxVolume = Number(fxSlider.value); persist(); });
   mute.addEventListener('pointerdown', () => { music.muted = !music.muted; applyVolume(); if (!music.muted) start(); show(); persist(); });
   slider.addEventListener('input', () => { volume = Number(slider.value); if (volume > 0 && music.muted) music.muted = false; applyVolume(); if (!music.muted) start(); show(); persist(); });
   show();
