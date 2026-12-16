@@ -44,7 +44,7 @@ function audioCtx() {
     music.volume = 1; // the gain node sets the volume now
     applyVolume();
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running') ctx.resume(); // iOS can leave the context 'interrupted' rather than 'suspended'
   return ctx;
 }
 const buffers = new Map<string, Promise<AudioBuffer>>(); // each effect is downloaded and decoded once
