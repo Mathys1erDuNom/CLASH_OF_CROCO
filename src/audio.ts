@@ -42,6 +42,8 @@ function audioCtx() {
     ctx = new AudioContext();
     musicGain = ctx.createGain();
     ctx.createMediaElementSource(music).connect(musicGain).connect(ctx.destination);
+    const silent = ctx.createBufferSource(); // iOS: a silent sound started inside the tap unlocks the context
+    silent.buffer = ctx.createBuffer(1, 1, 22050); silent.connect(ctx.destination); silent.start(0);
     music.volume = 1; // the gain node sets the volume now
     applyVolume();
   }
