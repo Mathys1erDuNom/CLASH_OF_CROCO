@@ -27,8 +27,9 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: 
 // browsers only let sound start after a click or tap on the page
 function start() {
   if (music.muted || !music.paused) return;
-  // the music is silent until the context runs, so play only once resume() has finished; a failed try is retried on the next tap
-  audioCtx().resume().then(() => music.play()).catch(() => {});
+  audioCtx(); // creates and resumes the context inside the tap
+  // play() must run in the tap itself: on iOS, a call made after an await (like resume().then) is refused; a failed try is retried on the next tap
+  music.play().catch(() => {});
 }
 document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
