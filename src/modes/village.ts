@@ -423,10 +423,8 @@ export function villageMode(): Mode {
     }).join('');
     const canSearch = canAfford(save, searchCost) && SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now));
     const noBaseLeft = !SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)); // all attacked: each rests 4 h
-    const roundDone = !noBaseLeft && !roundLeft(save, now); // all found: the next search starts a new round
     const searchHtml = `<p class="hint">Hutte du Chef niveau ${hut} · recherche : ${fmtCost(searchCost)}</p>
       ${noBaseLeft ? '<div class="scroll-wrap"><div class="scroll" data-scroll="search"><p class="hint">Toutes les bases de ton niveau ont été attaquées. Elles reviennent 4 h après ton attaque : reviens plus tard.</p></div><i class="sbar"><b></b></i></div>' : ''}
-      ${roundDone ? '<p class="hint">Vous avez cherché toutes les bases disponibles.</p>' : ''}
       <button data-act="search" ${canSearch ? '' : 'disabled'}>🔎 Chercher une base</button>`;
     const attackBox = `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Attaquer</h2>
       <button data-act="tab" data-arg="goblin" class="${attackTab === 'goblin' ? 'sel' : ''}">👹 Attaquer gobelin</button>
