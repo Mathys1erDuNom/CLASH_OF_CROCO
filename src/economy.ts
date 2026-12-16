@@ -20,6 +20,7 @@ export interface Save {
   raids: Raid[]; // attacks this village suffered, shown to the owner until dismissed
   baseCooldown?: Record<string, number>; // goblin base id -> time it can be attacked again
   scouted?: { baseId: string; loot: Cost } | null; // the base found by the last search, with its rolled loot
+  searched?: string[]; // bases already found in this round of searches; a round ends when every base of the hut level was found
 }
 export interface Raid { by: string; buildings: number; gold: number; chicken: number; emerald: number }
 export interface Ruin { type: string; x: number; y: number; level: number }
@@ -192,14 +193,19 @@ export const baseReady = (s: Save, id: string, now: number) => (s.baseCooldown?.
 /** Pays to search: a random base of the player's hut level that is not on cooldown. Its loot is rolled within ±30% of the base's value. */
 export function searchBase(s: Save, now: number): boolean {
   const hut = hqLevel(s, now), cost = { gold: SEARCH_COST[hut - 1] };
-  const pool = SEARCH_BASES.filter(b => b.hut === hut && baseReady(s, b.id, now));
-  if (!pool.length || !canAfford(s, cost)) return false;
+  if (!canAfford(s, cost)) return false;
+  if (!roundLeft(s, now)) s.searched = []; // every base was found: a new round starts
+  const pool = SEARCH_BASES.filter(b => b.hut === hut && baseReady(s, b.id, now) && !(s.searched ?? []).includes(b.id));
+  if (!pool.length) return false;
   pay(s, cost);
   const base = pool[Math.floor(Math.random() * pool.length)];
   const loot = Object.fromEntries(Object.entries(base.loot).map(([r, v]) => [r, Math.round(v * (0.7 + Math.random() * 0.6))])) as Cost;
   s.scouted = { baseId: base.id, loot };
+  s.searched = [...(s.searched ?? []), base.id];
   return true;
 }
+/** Whether a search can still find a base of the hut level that is not on cooldown and not yet found in this round. */
+export const roundLeft = (s: Save, now: number) => SEARCH_BASES.some(b => b.hut === hqLevel(s, now) && baseReady(s, b.id, now) && !(s.searched ?? []).includes(b.id));
 /** Puts a base on cooldown when it is attacked. */
 export function startBaseAttack(s: Save, id: string, now: number) { (s.baseCooldown ??= {})[id] = now + BASE_COOLDOWN_MS; }
 

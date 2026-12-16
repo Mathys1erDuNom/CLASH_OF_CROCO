@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { SEARCH_BASES, TROOPS } from './data.ts';
-import { searchBase, startBaseAttack } from './economy.ts';
+import { roundLeft, searchBase, startBaseAttack } from './economy.ts';
 import assert from 'node:assert/strict';
 import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, trainMs, unlockTroop, upgradeBlock, workersFree, workersTotal, type Save } from './economy.ts';
 
@@ -174,4 +174,15 @@ test('a search costs gold and finds a base of the hut level; an attacked base re
   for (const id of hut1) startBaseAttack(s, id, 0);
   assert.equal(searchBase(s, 1000), false); // both hut-1 bases are resting
   assert.equal(searchBase(s, 4 * 3600_000), true); // back after four hours
+});
+
+test('a search round shows each base of the hut level once, then starts over', () => {
+  const s = newSave(0);
+  s.gold = 10000;
+  const seen = new Set<string>();
+  for (let i = 0; i < 3; i++) { assert.equal(searchBase(s, 0), true); seen.add(s.scouted!.baseId); }
+  assert.equal(seen.size, 3); // three hut-1 bases, none twice
+  assert.equal(roundLeft(s, 0), false); // the round is done
+  assert.equal(searchBase(s, 0), true); // the next search starts a new round
+  assert.equal(s.searched!.length, 1);
 });

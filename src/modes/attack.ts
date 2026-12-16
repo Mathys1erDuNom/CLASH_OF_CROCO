@@ -101,7 +101,7 @@ function reportRaid(uid: string, destroyed: number[], loot: Record<Res, number>)
 }
 
 /** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
-export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; attack: () => void; next: () => void }): Mode {
+export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; done: boolean; attack: () => void; next: () => void }): Mode {
   const battle = new Battle(base.buildings, base.loot);
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
   let acc = 0, t = 0;
@@ -158,7 +158,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
     if (visit) return `<h1>👁 ${base.name}</h1>
       <p class="status">Butin disponible : ${RESOURCES.filter(r => (base.loot?.[r] ?? 0) > 0).map(r => `<img class="i" src="${spriteUrl('i_' + r)}" alt="${LABEL[r]}"> ${base.loot![r]}`).join(' · ')}</p>
-      ${scout ? `<button data-act="scoutAttack" ${scout.canAttack ? '' : 'disabled'}>⚔️ Attaquer</button><button data-act="scoutNext" ${scout.canNext ? '' : 'disabled'}>🔎 Chercher une autre base</button>` : ''}
+      ${scout ? `<button data-act="scoutAttack" ${scout.canAttack ? '' : 'disabled'}>⚔️ Attaquer</button>${scout.done ? '<p class="hint">Vous avez cherché toutes les bases disponibles.</p>' : `<button data-act="scoutNext" ${scout.canNext ? '' : 'disabled'}>🔎 Chercher une autre base</button>`}` : ''}
       <button data-act="retreat" class="retreat">Retour au village</button>`;
     if (result) {
       return `<h1 class="result">${result.stars ? 'Victoire !' : 'Défaite…'}</h1><p class="big">${stars(result.stars)}</p>

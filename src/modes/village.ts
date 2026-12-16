@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Res, type Trainer } from '../data.ts';
 import {
   addTroopsToQueue, armyCap, armySize, campHousing, canAfford, canPlace, collect, countOf, hasBarracks, moveBuilding, pending, placeBuilding,
-  stats, tick, trainCost, trainMs, baseReady, hqLevel, searchBase, startBaseAttack, SEARCH_COST, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
+  stats, tick, trainCost, trainMs, baseReady, hqLevel, roundLeft, searchBase, startBaseAttack, SEARCH_COST, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
   currentType, storeCap, troopUnlocked, unlockTroop, rebuild, workersFree, workersTotal, maxCount, trainerOf, unlockSlot, dismissTroop, cancelTroop,
 } from '../economy.ts';
 import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile } from '../three/engine.ts';
@@ -196,7 +196,8 @@ export function villageMode(): Mode {
     const now = Date.now(), hut = hqLevel(save, now), back = () => setMode(villageMode);
     setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, back, true, {
       canAttack: Object.values(save.troops).some(n => n > 0) && baseReady(save, base.id, now),
-      canNext: canAfford(save, { gold: SEARCH_COST[hut - 1] }) && SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)),
+      canNext: canAfford(save, { gold: SEARCH_COST[hut - 1] }),
+      done: !roundLeft(save, now),
       attack: () => {
         startBaseAttack(save, base.id, Date.now());
         save.scouted = null;
@@ -422,8 +423,10 @@ export function villageMode(): Mode {
     }).join('');
     const canSearch = canAfford(save, searchCost) && SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now));
     const noBaseLeft = !SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)); // all attacked: each rests 4 h
+    const roundDone = !noBaseLeft && !roundLeft(save, now); // all found: the next search starts a new round
     const searchHtml = `<p class="hint">Hutte du Chef niveau ${hut} · recherche : ${fmtCost(searchCost)}</p>
       ${noBaseLeft ? '<div class="scroll-wrap"><div class="scroll" data-scroll="search"><p class="hint">Toutes les bases de ton niveau ont été attaquées. Elles reviennent 4 h après ton attaque : reviens plus tard.</p></div><i class="sbar"><b></b></i></div>' : ''}
+      ${roundDone ? '<p class="hint">Vous avez cherché toutes les bases disponibles.</p>' : ''}
       <button data-act="search" ${canSearch ? '' : 'disabled'}>🔎 Chercher une base</button>`;
     const attackBox = `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Attaquer</h2>
       <button data-act="tab" data-arg="goblin" class="${attackTab === 'goblin' ? 'sel' : ''}">👹 Attaquer gobelin</button>
