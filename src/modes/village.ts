@@ -189,6 +189,24 @@ export function villageMode(): Mode {
     setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid }, () => setMode(villageMode), visit));
   }
 
+  /** Shows the searched base itself, read-only, with attack and search-again under it. */
+  function openScouted() {
+    const sc = save.scouted, base = SEARCH_BASES.find(b => b.id === sc?.baseId);
+    if (!sc || !base) return;
+    const now = Date.now(), hut = hqLevel(save, now), back = () => setMode(villageMode);
+    setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, back, true, {
+      canAttack: Object.values(save.troops).some(n => n > 0) && baseReady(save, base.id, now),
+      canNext: canAfford(save, { gold: SEARCH_COST[hut - 1] }) && SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)),
+      attack: () => {
+        startBaseAttack(save, base.id, Date.now());
+        save.scouted = null;
+        persist();
+        setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, back)); // a player's base: no stars
+      },
+      next: () => { if (searchBase(save, Date.now())) { persist(); openScouted(); } },
+    }));
+  }
+
   const playersHtml = (ready: boolean) => players === null ? '<p class="hint">Chargement…</p>'
     : !players.length ? `<p class="hint">${playersErr || 'Aucun autre joueur pour l’instant.'}</p>`
     : `<div class="scroll-wrap"><div class="scroll" data-scroll="players">${players.map(p => `<div class="player"><img src="${esc(p.avatar)}" alt=""><b>${esc(p.name)}</b><button data-act="visitPlayer" data-arg="${esc(p.id)}">👁 Voir la base</button><button data-act="attackPlayer" data-arg="${esc(p.id)}" ${ready ? '' : 'disabled'}>⚔ Attaquer</button></div>`).join('')}</div><i class="sbar"><b></b></i></div>`;
@@ -274,19 +292,13 @@ export function villageMode(): Mode {
       hint = total ? `Récolté ${total} ressources.` : 'Rien à récolter.';
       persist();
     } else if (act === 'search') {
-      hint = searchBase(save, Date.now()) ? 'Une base a été trouvée.' : 'Pas assez d’or, ou aucune base libre pour ton niveau de hutte.';
+      const ok = searchBase(save, Date.now());
       persist();
+      if (ok) openScouted(); else hint = 'Pas assez d’or, ou aucune base libre pour ton niveau de hutte.';
+    } else if (act === 'viewScouted') {
+      openScouted();
     } else if (act === 'attack') {
       setMode(() => attackMode({ ...GOBLIN_BASES.find(b => b.id === arg)!, goblin: true }, () => setMode(villageMode)));
-    } else if (act === 'attackScouted') {
-      const sc = save.scouted, base = SEARCH_BASES.find(b => b.id === sc?.baseId);
-      if (!sc || !base || !baseReady(save, base.id, Date.now())) hint = 'Cette base n’est pas disponible.';
-      else {
-        startBaseAttack(save, base.id, Date.now());
-        save.scouted = null;
-        persist();
-        setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, () => setMode(villageMode))); // a player's base: no stars
-      }
     } else if (act === 'tab') {
       attackTab = attackTab === arg ? null : (arg as 'goblin' | 'player' | 'search');
       if (attackTab === 'player') loadPlayers();
@@ -411,12 +423,11 @@ export function villageMode(): Mode {
       return `<button data-act="attack" data-arg="${b.id}" ${ready ? '' : 'disabled'}><img src="${spriteUrl('g_hq')}" alt="">${b.name}<small>${'★'.repeat(s)}${'☆'.repeat(3 - s)} · butin ${b.loot.gold} or / ${b.loot.chicken} poulets${b.loot.emerald ? ` / ${b.loot.emerald} émeraudes` : ''}</small></button>`;
     }).join('');
     const canSearch = canAfford(save, searchCost) && SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now));
-    const found = save.scouted ? SEARCH_BASES.find(b => b.id === save.scouted!.baseId) : undefined;
     const noBaseLeft = !SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)); // all attacked: each rests 4 h
     const searchHtml = `<p class="hint">Hutte du Chef niveau ${hut} · recherche : ${fmtCost(searchCost)}</p>
       ${noBaseLeft ? '<div class="scroll-wrap"><div class="scroll" data-scroll="search"><p class="hint">Toutes les bases de ton niveau ont été attaquées. Elles reviennent 4 h après ton attaque : reviens plus tard.</p></div><i class="sbar"><b></b></i></div>' : ''}
       <button data-act="search" ${canSearch ? '' : 'disabled'}>🔎 Chercher une base</button>
-      ${found && save.scouted ? `<div class="sel-box"><h2>${found.name}</h2><p>Butin estimé : ${fmtCost(save.scouted.loot)}</p><button data-act="attackScouted" ${ready && baseReady(save, found.id, now) ? '' : 'disabled'}>⚔️ Attaquer</button></div>` : ''}`;
+      ${save.scouted ? '<button data-act="viewScouted">👁 Voir la base trouvée</button>' : ''}`;
     const attackBox = `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Attaquer</h2>
       <button data-act="tab" data-arg="goblin" class="${attackTab === 'goblin' ? 'sel' : ''}">👹 Attaquer gobelin</button>
       <button data-act="tab" data-arg="player" class="${attackTab === 'player' ? 'sel' : ''}">🐊 Attaquer joueur</button>

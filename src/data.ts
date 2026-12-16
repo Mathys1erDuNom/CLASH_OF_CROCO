@@ -248,11 +248,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     defense: true,
     reload: 0.7,
     levels: [
-      { cost: { gold: 150 }, sec: 30, hp: 800, dps: 50, range: 6 },
-      { cost: { gold: 650 }, sec: 300, hp: 1100, dps: 75, range: 6 },
-      { cost: { gold: 1500 }, sec: 3600, hp: 1400, dps: 105, range: 6 },
-      { cost: { gold: 4000 }, sec: 7200, hp: 1700, dps: 130, range: 6 },
-      { cost: { gold: 7000 }, sec: 14400, hp: 2000, dps: 160, range: 6 },
+      { cost: { gold: 150 }, sec: 30, hp: 800, dps: 70, range: 6 },
+      { cost: { gold: 650 }, sec: 300, hp: 1100, dps: 90, range: 6 },
+      { cost: { gold: 1500 }, sec: 3600, hp: 1400, dps: 130, range: 6 },
+      { cost: { gold: 4000 }, sec: 7200, hp: 1700, dps: 180, range: 6 },
+      { cost: { gold: 7000 }, sec: 14400, hp: 2000, dps: 240, range: 6 },
     ],
   },
 
@@ -267,11 +267,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     splash: 1.5,
     reload: 1,
     levels: [
-      { cost: { gold: 900}, sec: 600, hp: 800, dps: 60, range: 17 },
-      { cost: { gold: 1900}, sec: 3600, hp: 1100, dps: 80, range: 17 },
-      { cost: { gold: 3200}, sec: 7200, hp: 1400, dps: 100, range: 17 },
-      { cost: { gold: 8500}, sec: 14400, hp: 1700, dps: 120, range: 17 },
-      { cost: { gold: 13000}, sec: 28800, hp: 2000, dps: 140, range: 17 },
+      { cost: { gold: 900}, sec: 600, hp: 800, dps: 90, range: 17 },
+      { cost: { gold: 1900}, sec: 3600, hp: 1100, dps: 130, range: 17 },
+      { cost: { gold: 3200}, sec: 7200, hp: 1400, dps: 170, range: 17 },
+      { cost: { gold: 8500}, sec: 14400, hp: 1700, dps: 220, range: 17 },
+      { cost: { gold: 13000}, sec: 28800, hp: 2000, dps: 270, range: 17 },
     ],
   },
 
@@ -285,11 +285,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     defense: true,
     hitsAir: true,
     levels: [
-      { cost: { gold: 200}, sec: 25, hp: 600, dps: 27, range: 11 },
-      { cost: { gold: 500}, sec: 200, hp: 800, dps: 39, range: 11 },
-      { cost: { gold: 1800}, sec: 500, hp: 1050, dps: 55, range: 11 },
-      { cost: { gold: 5000}, sec: 2800, hp: 1300, dps: 70, range: 11 },
-      { cost: { gold: 10000}, sec: 5800, hp: 1600, dps: 90, range: 11 },
+      { cost: { gold: 200}, sec: 25, hp: 600, dps: 60, range: 11 },
+      { cost: { gold: 500}, sec: 200, hp: 800, dps: 80, range: 11 },
+      { cost: { gold: 1800}, sec: 500, hp: 1050, dps: 110, range: 11 },
+      { cost: { gold: 5000}, sec: 2800, hp: 1300, dps: 150, range: 11 },
+      { cost: { gold: 10000}, sec: 5800, hp: 1600, dps: 200, range: 11 },
     ],
   },
 
@@ -324,9 +324,9 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     splash: 2,
     reload: 1,
     levels: [
-      { cost: { gold: 1200, chicken: 150 }, sec: 60, hp: 900, dps: 60, range: 6 },
-      { cost: { gold: 3100, chicken: 400 }, sec: 150, hp: 1250, dps: 95, range: 6 },
-      { cost: { gold: 2600, chicken: 900 }, sec: 300, hp: 1600, dps: 130, range: 6 },
+      { cost: { gold: 1200, chicken: 150 }, sec: 60, hp: 900, dps: 90, range: 6 },
+      { cost: { gold: 3100, chicken: 400 }, sec: 150, hp: 1250, dps: 160, range: 6 },
+      { cost: { gold: 2600, chicken: 900 }, sec: 300, hp: 1600, dps: 230, range: 6 },
     ],
   },
 };
@@ -364,17 +364,17 @@ export const TROOPS: Record<string, TroopDef> = {
   croco: {
     name: 'Croco Cogneur',
     levels: [
-      { hp: 320, dps: 26, up: { cost: { chicken: 300 }, sec: 60 } },
-      { hp: 416, dps: 33.8, cost: { chicken: 100 }, up: { cost: { chicken: 900}, sec: 150 } },
-      { hp: 544, dps: 44.2, cost: { chicken: 150 }, up: { cost: { chicken: 2700}, sec: 600 } },
-      { hp: 680, dps: 56, cost: { chicken: 200 }, up: { cost: { chicken: 5100}, sec: 1800 } },
-      { hp: 840, dps: 70, cost: { chicken: 250 }, up: { cost: { chicken: 12300}, sec: 3600 } },
-      { hp: 1020, dps: 88, cost: { chicken: 300 } },
+      { hp: 130, dps: 30, up: { cost: { chicken: 300 }, sec: 60 } },
+      { hp: 160, dps: 40, cost: { chicken: 100 }, up: { cost: { chicken: 900}, sec: 150 } },
+      { hp: 200, dps: 50, cost: { chicken: 150 }, up: { cost: { chicken: 2700}, sec: 600 } },
+      { hp: 240, dps: 65, cost: { chicken: 200 }, up: { cost: { chicken: 5100}, sec: 1800 } },
+      { hp: 270, dps: 85, cost: { chicken: 250 }, up: { cost: { chicken: 12300}, sec: 3600 } },
+      { hp: 250, dps: 110, cost: { chicken: 300 } },
     ],
     range: 0.6,
     hitEvery: 1,
     speed: 1.1,
-    space: 5,
+    space: 4,
     cost: { chicken: 50 },
     trainSec: 12,
     labRequired: { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 },
@@ -383,16 +383,16 @@ export const TROOPS: Record<string, TroopDef> = {
   babyCroco: {
     name: 'Bébé Croco',
     levels: [
-      { hp: 70, dps: 12, up: { cost: { chicken: 200 }, sec: 60 } },
-      { hp: 91, dps: 16, cost: { chicken: 30 }, up: { cost: { chicken: 700}, sec: 150 } },
-      { hp: 119, dps: 22, cost: { chicken: 45 }, up: { cost: { chicken: 1700}, sec: 600 } },
-      { hp: 155, dps: 28, cost: { chicken: 60 }, up: { cost: { chicken: 4100}, sec: 1800 } },
-      { hp: 200, dps: 36, cost: { chicken: 75 }, up: { cost: { chicken: 8300}, sec: 3600 } },
-      { hp: 260, dps: 48, cost: { chicken: 90 } },
+      { hp: 55, dps: 13, up: { cost: { chicken: 200 }, sec: 60 } },
+      { hp: 91, dps: 23, cost: { chicken: 30 }, up: { cost: { chicken: 700}, sec: 150 } },
+      { hp: 119, dps: 30, cost: { chicken: 45 }, up: { cost: { chicken: 1700}, sec: 600 } },
+      { hp: 155, dps: 45, cost: { chicken: 60 }, up: { cost: { chicken: 4100}, sec: 1800 } },
+      { hp: 200, dps: 65, cost: { chicken: 75 }, up: { cost: { chicken: 8300}, sec: 3600 } },
+      { hp: 260, dps: 80, cost: { chicken: 90 } },
     ],
     range: 0.5,
-    hitEvery: 0.5,
-    speed: 2.4,
+    hitEvery: 0.3,
+    speed: 2.8,
     space: 1,
     cost: { chicken: 15 },
     trainSec: 4,
@@ -405,17 +405,17 @@ export const TROOPS: Record<string, TroopDef> = {
   crocoSarbacane: {
     name: 'Croco Sarbacane',
     levels: [
-      { hp: 90, dps: 16, up: { cost: { chicken: 350 }, sec: 60 } },
-      { hp: 117, dps: 20.8, cost: { chicken: 60 }, up: { cost: { chicken: 950}, sec: 150 } },
-      { hp: 153, dps: 27.2, cost: { chicken: 90 }, up: { cost: { chicken: 2200}, sec: 600 } },
-      { hp: 200, dps: 35.5, cost: { chicken: 120 }, up: { cost: { chicken: 5300}, sec: 1800 } },
-      { hp: 260, dps: 46, cost: { chicken: 150 }, up: { cost: { chicken: 14300}, sec: 3600 } },
-      { hp: 330, dps: 58, cost: { chicken: 180 } },
+      { hp: 90, dps: 35, up: { cost: { chicken: 350 }, sec: 60 } },
+      { hp: 117, dps: 45, cost: { chicken: 60 }, up: { cost: { chicken: 950}, sec: 150 } },
+      { hp: 153, dps: 58, cost: { chicken: 90 }, up: { cost: { chicken: 2200}, sec: 600 } },
+      { hp: 200, dps: 70, cost: { chicken: 120 }, up: { cost: { chicken: 5300}, sec: 1800 } },
+      { hp: 260, dps: 88, cost: { chicken: 150 }, up: { cost: { chicken: 14300}, sec: 3600 } },
+      { hp: 330, dps: 120, cost: { chicken: 180 } },
     ],
     range: 3,
-    hitEvery: 0.8,
+    hitEvery: 0.6,
     speed: 1.6,
-    space: 2,
+    space: 3,
     cost: { chicken: 30 },
     trainSec: 8,
     unlock: { cost: { chicken: 100 }, sec: 60 },
@@ -426,16 +426,16 @@ export const TROOPS: Record<string, TroopDef> = {
   crocoLauncher: {
     name: 'Lanceur de croco explosif',
     levels: [
-      { hp: 160, dps: 34, up: { cost: { chicken: 700 }, sec: 60 } },
-      { hp: 208, dps: 44.2, cost: { chicken: 180 }, up: { cost: { chicken: 1100}, sec: 150 } },
-      { hp: 272, dps: 57.8, cost: { chicken: 270 }, up: { cost: { chicken: 2700}, sec: 600 } },
-      { hp: 350, dps: 75, cost: { chicken: 360 }, up: { cost: { chicken: 8100}, sec: 1800 } },
-      { hp: 450, dps: 98, cost: { chicken: 450 } },
+      { hp: 160, dps: 80, up: { cost: { chicken: 700 }, sec: 60 } },
+      { hp: 208, dps: 93, cost: { chicken: 180 }, up: { cost: { chicken: 1100}, sec: 600 } },
+      { hp: 272, dps: 108, cost: { chicken: 270 }, up: { cost: { chicken: 2700}, sec: 1800 } },
+      { hp: 350, dps: 117, cost: { chicken: 360 }, up: { cost: { chicken: 8100}, sec: 3600 } },
+      { hp: 450, dps: 130, cost: { chicken: 450 } },
     ],
-    range: 4.5,
+    range: 5,
     hitEvery: 2,
     speed: 0.9,
-    space: 4,
+    space: 5,
     cost: { chicken: 90 },
     trainSec: 20,
     unlock: { cost: { chicken: 1500 }, sec: 180 },
@@ -447,18 +447,18 @@ export const TROOPS: Record<string, TroopDef> = {
   fireCroco: {
     name: 'Cracheur de feu',
     levels: [
-      { hp: 220, dps: 38, up: { cost: { chicken: 3000 }, sec: 60 } },
-      { hp: 286, dps: 49.4, cost: { chicken: 440 }, up: { cost: { chicken: 4500}, sec: 150 } },
-      { hp: 374, dps: 64.6, cost: { chicken: 660 }, up: { cost: { chicken: 8700}, sec: 600 } },
-      { hp: 480, dps: 84, cost: { chicken: 880 } },
+      { hp: 250, dps: 85, up: { cost: { chicken: 3000 }, sec: 600 } },
+      { hp: 316, dps: 130, cost: { chicken: 440 }, up: { cost: { chicken: 4500}, sec: 1700 } },
+      { hp: 374, dps: 180, cost: { chicken: 660 }, up: { cost: { chicken: 8700}, sec: 3600 } },
+      { hp: 480, dps: 260, cost: { chicken: 880 } },
     ],
     range: 3,
-    hitEvery: 0.6,
+    hitEvery: 0.5,
     speed: 1.3,
-    space: 3,
+    space: 10,
     cost: { chicken: 220 },
     trainSec: 35,
-    unlock: { cost: { chicken: 2000 }, sec: 300 },
+    unlock: { cost: { chicken: 2000 }, sec: 600 },
     labRequired: { 3: 2, 4: 3, 5: 4 },
     barracksRequired: 3,
     prefers: 'defense',
@@ -468,17 +468,17 @@ export const TROOPS: Record<string, TroopDef> = {
   colossus: {
     name: 'Croco Colosse',
     levels: [
-      { hp: 1200, dps: 30, up: { cost: { chicken: 4000 }, sec: 60 } },
-      { hp: 1560, dps: 39, cost: { chicken: 600 }, up: { cost: { chicken: 13000}, sec: 150 } },
+      { hp: 1200, dps: 30, up: { cost: { chicken: 4000 }, sec: 1060 } },
+      { hp: 1560, dps: 39, cost: { chicken: 600 }, up: { cost: { chicken: 13000}, sec: 3600 } },
       { hp: 2040, dps: 51, cost: { chicken: 900 } },
     ],
     range: 0.9,
     hitEvery: 1.2,
     speed: 0.6,
-    space: 10,
+    space: 20,
     cost: { chicken: 300 },
     trainSec: 6,
-    unlock: { cost: { chicken: 3000 }, sec: 3 },
+    unlock: { cost: { chicken: 3000 }, sec: 3600},
     labRequired: { 4: 2, 5: 3 },
     barracksRequired: 4,
     maxLevel: 3,
@@ -490,17 +490,17 @@ export const TROOPS: Record<string, TroopDef> = {
   flyingCroco: {
     name: 'Croco volant bombardier',
     levels: [
-      { hp: 500, dps: 82, up: { cost: { chicken: 3333 }, sec: 60 } },
-      { hp: 890, dps: 104.6, cost: { chicken: 320 }, up: { cost: { chicken: 6000}, sec: 150 } },
-      { hp: 1100, dps: 130.4, cost: { chicken: 480 } },
+      { hp: 500, dps: 145, up: { cost: { chicken: 3333 }, sec: 600 } },
+      { hp: 800, dps: 220, cost: { chicken: 320 }, up: { cost: { chicken: 6000}, sec: 1600 } },
+      { hp: 1100, dps: 310, cost: { chicken: 480 } },
     ],
     range: 0,
-    hitEvery: 0.7,
-    speed: 2.5,
+    hitEvery: 0.3,
+    speed: 3.5,
     space: 6,
     cost: { chicken: 160 },
     trainSec: 30,
-    unlock: { cost: { chicken: 2000 }, sec: 240 },
+    unlock: { cost: { chicken: 2000 }, sec: 1200 },
     labRequired: { 2: 4, 3: 5 },
     barracksRequired: 1,
     splash: 1,
@@ -511,8 +511,8 @@ export const TROOPS: Record<string, TroopDef> = {
   healer: {
     name: 'Guérisseuse',
     levels: [
-      { hp: 380, dps: 0, heal: 40, up: { cost: { chicken: 2200 }, sec: 60 } },
-      { hp: 734, dps: 0, heal: 52, cost: { chicken: 360 }, up: { cost: { chicken: 5000 }, sec: 150 } },
+      { hp: 380, dps: 0, heal: 40, up: { cost: { chicken: 2200 }, sec: 600 } },
+      { hp: 734, dps: 0, heal: 52, cost: { chicken: 360 }, up: { cost: { chicken: 5000 }, sec: 3600 } },
       { hp: 1206, dps: 0, heal: 68, cost: { chicken: 540 } },
     ],
     range: 4,
@@ -520,8 +520,8 @@ export const TROOPS: Record<string, TroopDef> = {
     speed: 1.8,
     space: 2,
     cost: { chicken: 180 },
-    trainSec: 5,
-    unlock: { cost: { chicken: 1700 }, sec: 10 },
+    trainSec: 18,
+    unlock: { cost: { chicken: 1700 }, sec: 600 },
     labRequired: { 2: 4, 3: 5 },
     barracksRequired: 2,
     flying: true,
@@ -531,16 +531,16 @@ export const TROOPS: Record<string, TroopDef> = {
   dragon: {
     name: 'Dragon crache-feu',
     levels: [
-      { hp: 400, dps: 105, up: { cost: { chicken: 13000 }, sec: 60 } },
-      { hp: 520, dps: 136.5, cost: { chicken: 700 } },
+      { hp: 700, dps: 250, up: { cost: { chicken: 13000 }, sec: 3600 } },
+      { hp: 120, dps: 370, cost: { chicken: 700 } },
     ],
     range: 3.5,
     hitEvery: 0.6,
     speed: 1.6,
     space: 6,
     cost: { chicken: 350 },
-    trainSec: 5,
-    unlock: { cost: { chicken: 8000 }, sec: 3 },
+    trainSec: 20,
+    unlock: { cost: { chicken: 8000 }, sec: 1700 },
     labRequired: {},
     barracksRequired: 3,
     prefers: 'defense',
@@ -552,8 +552,8 @@ export const TROOPS: Record<string, TroopDef> = {
   whirlCroco: {
     name: 'Croco Tourbillon',
     levels: [
-      { hp: 600, dps: 80, up: { cost: { emerald: 300 }, sec: 600 } },
-      { hp: 780, dps: 104, cost: { emerald: 20 } }
+      { hp: 600, dps: 170, up: { cost: { emerald: 300 }, sec: 3600 } },
+      { hp: 780, dps: 280, cost: { emerald: 20 } }
     ],
     range: 1.9,
     hitEvery: 1,
@@ -561,7 +561,7 @@ export const TROOPS: Record<string, TroopDef> = {
     space: 5,
     cost: { emerald: 10 },
     trainSec: 2,
-    unlock: { cost: { emerald: 50 }, sec: 120 },
+    unlock: { cost: { emerald: 50 }, sec: 3600 },
     labRequired: { 5: 2 },
     barracksRequired: 1,
     maxLevel: 2,
@@ -595,8 +595,8 @@ export const TROOPS: Record<string, TroopDef> = {
   skeleton: {
     name: 'Squelette',
     levels: [
-      { hp: 60, dps: 12 },
-      { hp: 90, dps: 18 }
+      { hp: 60, dps: 20 },
+      { hp: 90, dps: 35 }
     ],
     range: 0.6,
     hitEvery: 1,
@@ -666,22 +666,54 @@ export const GOBLIN_BASES: GoblinBase[] = RAW_GOBLIN_BASES.map(b => ({ ...b, bui
 
 /** Searchable bases, written like the goblin bases above: two per hut level. Their names are player villages. */
 export const SEARCH_BASES: GoblinBase[] = [
+  
   {
-    id: 's0a', hut: 1, name: 'Village du Croco Malin', loot: { gold: 300, chicken: 300 },
-    buildings: [{ type: 'hq', x: 9, y: 9 }, { type: 'goldMine', x: 5, y: 9 }, { type: 'chickenFarm', x: 13, y: 9 }, { type: 'cannon', x: 9, y: 5 }],
+    id: 's0a', hut: 1, name: 'Hameau des Marais Doux', loot: { gold: 250, chicken: 300 },
+    buildings: [{ type: 'hq', x: 22, y: 9 }, { type: 'goldMine', x: 27, y: 9 }, { type: 'chickenFarm', x: 19, y: 9 }, { type: 'sarbacaneTower', x: 23, y: 5 }],
   },
   {
-    id: 's0b', hut: 1, name: 'Hameau des Marais Doux', loot: { gold: 300, chicken: 300 },
-    buildings: [{ type: 'hq', x: 22, y: 9 }, { type: 'goldMine', x: 27, y: 9 }, { type: 'chickenFarm', x: 19, y: 9 }, { type: 'cannon', x: 23, y: 5 }],
+    id: 's0b', hut: 1, name: 'XXXXXSasukeXXXXXX', loot: { gold: 880, chicken: 1000 },
+    buildings: [{ type: 'barracks', x: 18, y: 13 },{ type: 'sarbacaneTower', x: 27, y: 13 },
+                { type: 'chickenFarm', x: 19, y: 9 },{ type: 'goldMine', x: 22, y: 9 }, { type: 'hq', x: 27, y: 9 },{ type: 'lab', x: 31, y: 9 }
+              ,{ type: 'goldStore', x: 18, y: 5 },{ type: 'cannon', x: 27, y: 5 }],
   },
   {
-    id: 's1a', hut: 2, name: 'Fort du Croco Calme', loot: { gold: 700, chicken: 600 },
-    buildings: [{ type: 'hq', x: 9, y: 9, level: 2 }, { type: 'cannon', x: 6, y: 6, level: 2 }, { type: 'cannon', x: 13, y: 13 }, { type: 'sarbacaneTower', x: 13, y: 6, level: 2 }, { type: 'goldMine', x: 6, y: 13 }, { type: 'goldMine', x: 9, y: 13 }, { type: 'chickenFarm', x: 9, y: 6 }, { type: 'barracks', x: 13, y: 9 }],
+    id: 's0c', hut: 1, name: 'Le Grand Croq', loot: { gold: 1200, chicken: 1200 },
+    buildings: [{ type: 'camp', x: 18, y: 13 },{ type: 'sarbacaneTower', x: 22, y: 13 },{ type: 'barracks', x: 27, y: 13 },{ type: 'workshop', x: 31, y: 13 },
+                { type: 'chickenFarm', x: 19, y: 9 },{ type: 'hq', x: 22, y: 9 }, { type: 'goldMine', x: 27, y: 9 },{ type: 'lab', x: 31, y: 9 }
+              ,{ type: 'goldStore', x: 18, y: 5 },{ type: 'cannon', x: 22, y: 5 },{ type: 'chickenStore', x: 27, y: 5 }],
+  },
+
+
+  {
+    id: 's1a', hut: 2, name: 'Fort du Croco Calme', loot: { gold: 5800, chicken: 5800 },
+    buildings: [{ type: 'chickenFarm', x: 9, y: 5, level: 2 }, { type: 'barracks', x: 13, y: 5, level: 2 }, { type: 'chickenFarm', x: 17, y: 5, level:2 },
+                { type: 'chickenStore', x: 9, y: 9, level: 2 }, { type: 'cannon', x: 13, y: 9, level: 2 }, { type: 'chickenStore', x: 17, y: 9, level:2 }, 
+                { type: 'sarbacaneTower', x: 9, y: 13, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'sarbacaneTower', x: 17, y: 13, level:2}, 
+                { type: 'goldStore', x: 9, y: 17, level:2 }, { type: 'cannon', x: 13, y: 17, level:2 },{ type: 'goldStore', x: 17, y: 17, level:2 },
+                { type: 'goldMine', x: 9, y: 21, level:2 }, { type: 'camp', x: 13, y: 21, level:2 },{ type: 'goldMine', x: 17, y: 21, level:2 },
+                { type: 'workshop', x: 9, y: 24, level:2 },{ type: 'lab', x: 13, y: 24, level:2 }],
   },
   {
-    id: 's1b', hut: 2, name: 'Bastide des Roseaux', loot: { gold: 700, chicken: 600 },
-    buildings: [{ type: 'hq', x: 22, y: 9, level: 2 }, { type: 'cannon', x: 26, y: 6, level: 2 }, { type: 'cannon', x: 19, y: 13 }, { type: 'sarbacaneTower', x: 19, y: 6, level: 2 }, { type: 'goldMine', x: 26, y: 13 }, { type: 'goldMine', x: 23, y: 13 }, { type: 'chickenFarm', x: 23, y: 6 }, { type: 'barracks', x: 19, y: 9 }],
+    id: 's1b', hut: 2, name: 'Mamba Le petit', loot: { gold: 4300, chicken: 5100 },
+    buildings: [{ type: 'goldMine', x: 9, y: 5, level: 2 }, { type: 'barracks', x: 13, y: 5, level: 2 }, { type: 'cannon', x: 17, y: 5, level:2 },
+                { type: 'chickenStore', x: 9, y: 9, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 9, level: 2 }, { type: 'chickenStore', x: 17, y: 9, level:2 }, 
+                { type: 'sarbacaneTower', x: 9, y: 13, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'cannon', x: 17, y: 13, level:2}, 
+                { type: 'goldStore', x: 9, y: 17, level:2 }, { type: 'chickenFarm', x: 13, y: 17, level:2 },{ type: 'goldStore', x: 17, y: 17, level:2 },
+                { type: 'workshop', x: 9, y: 21, level:2 }, { type: 'lab', x: 13, y: 21, level:2 },{ type: 'goldMine', x: 17, y: 21, level:2 },
+                { type: 'chickenFarm', x: 9, y: 24, level:2 },{ type: 'camp', x: 13, y: 24, level:2 }],
   },
+  {
+    id: 's1c', hut: 2, name: 'Prodige de la religion', loot: { gold: 2900, chicken: 2900 },
+    buildings: [
+                { type: 'chickenFarm', x: 9, y: 9, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 9, level: 2 }, { type: 'chickenStore', x: 17, y: 9, level:2 }, 
+                { type: 'cannon', x: 9, y: 13, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'cannon', x: 17, y: 13, level:2}, 
+                { type: 'goldStore', x: 9, y: 17, level:2 }, { type: 'sarbacaneTower', x: 13, y: 17, level:2 },{ type: 'goldMine', x: 17, y: 17, level:2 },
+              ],
+  },
+
+
+
   {
     id: 's2a', hut: 3, name: 'Cité du Croco Vaillant', loot: { gold: 1500, chicken: 1400 },
     buildings: [{ type: 'hq', x: 9, y: 9, level: 3 }, { type: 'cannon', x: 6, y: 9, level: 3 }, { type: 'cannon', x: 13, y: 9, level: 3 }, { type: 'cannon', x: 9, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 6, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 6, y: 13, level: 3 }, { type: 'goldMine', x: 9, y: 13, level: 3 }, { type: 'chickenFarm', x: 3, y: 9, level: 2 }, { type: 'chickenFarm', x: 16, y: 9, level: 2 }, { type: 'goldMine', x: 9, y: 3, level: 2 }, { type: 'airDefense', x: 16, y: 3, level: 2 }],
@@ -690,6 +722,10 @@ export const SEARCH_BASES: GoblinBase[] = [
     id: 's2b', hut: 3, name: 'Hameau des Joncs', loot: { gold: 1500, chicken: 1400 },
     buildings: [{ type: 'hq', x: 22, y: 9, level: 3 }, { type: 'cannon', x: 26, y: 9, level: 3 }, { type: 'cannon', x: 19, y: 9, level: 3 }, { type: 'cannon', x: 23, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 26, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 19, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 26, y: 13, level: 3 }, { type: 'goldMine', x: 23, y: 13, level: 3 }, { type: 'chickenFarm', x: 29, y: 9, level: 2 }, { type: 'chickenFarm', x: 16, y: 9, level: 2 }, { type: 'goldMine', x: 23, y: 3, level: 2 }, { type: 'airDefense', x: 16, y: 3, level: 2 }],
   },
+
+
+
+
   {
     id: 's3a', hut: 4, name: 'Domaine des Lagunes', loot: { gold: 2500, chicken: 2200 },
     buildings: [{ type: 'hq', x: 9, y: 9, level: 4 }, { type: 'cannon', x: 5, y: 5, level: 3 }, { type: 'cannon', x: 14, y: 5, level: 3 }, { type: 'cannon', x: 5, y: 14, level: 3 }, { type: 'cannon', x: 14, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 14, level: 2 }, { type: 'sarbacaneTower', x: 5, y: 9, level: 2 }, { type: 'sarbacaneTower', x: 14, y: 9, level: 3 }, { type: 'airDefense', x: 7, y: 7, level: 2 }, { type: 'airDefense', x: 12, y: 12, level: 2 }, { type: 'barracks', x: 12, y: 6, level: 3 }, { type: 'lab', x: 6, y: 12, level: 2 }, { type: 'goldMine', x: 2, y: 2, level: 3 }, { type: 'goldMine', x: 17, y: 17, level: 3 }, { type: 'chickenFarm', x: 17, y: 2, level: 3 }, { type: 'chickenFarm', x: 2, y: 17, level: 3 }],
@@ -698,6 +734,9 @@ export const SEARCH_BASES: GoblinBase[] = [
     id: 's3b', hut: 4, name: 'Manoir des Vases', loot: { gold: 2500, chicken: 2200 },
     buildings: [{ type: 'hq', x: 22, y: 9, level: 4 }, { type: 'cannon', x: 27, y: 5, level: 3 }, { type: 'cannon', x: 18, y: 5, level: 3 }, { type: 'cannon', x: 27, y: 14, level: 3 }, { type: 'cannon', x: 18, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 23, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 23, y: 14, level: 2 }, { type: 'sarbacaneTower', x: 27, y: 9, level: 2 }, { type: 'sarbacaneTower', x: 18, y: 9, level: 3 }, { type: 'airDefense', x: 25, y: 7, level: 2 }, { type: 'airDefense', x: 20, y: 12, level: 2 }, { type: 'barracks', x: 20, y: 6, level: 3 }, { type: 'lab', x: 26, y: 12, level: 2 }, { type: 'goldMine', x: 30, y: 2, level: 3 }, { type: 'goldMine', x: 15, y: 17, level: 3 }, { type: 'chickenFarm', x: 15, y: 2, level: 3 }, { type: 'chickenFarm', x: 30, y: 17, level: 3 }],
   },
+
+
+
   {
     id: 's4a', hut: 5, name: 'Palais du Croco Doré', loot: { gold: 6000, chicken: 5000 },
     buildings: [{ type: 'hq', x: 9, y: 9, level: 5 }, { type: 'cannon', x: 7, y: 7, level: 3 }, { type: 'cannon', x: 12, y: 7, level: 3 }, { type: 'cannon', x: 7, y: 12, level: 3 }, { type: 'cannon', x: 12, y: 12, level: 3 }, { type: 'sarbacaneTower', x: 4, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 14, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 4, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 14, y: 14, level: 3 }, { type: 'airDefense', x: 7, y: 9, level: 3 }, { type: 'airDefense', x: 12, y: 9, level: 3 }, { type: 'goldMine', x: 1, y: 1, level: 3 }, { type: 'goldMine', x: 17, y: 1, level: 3 }, { type: 'chickenFarm', x: 1, y: 17, level: 3 }, { type: 'chickenFarm', x: 17, y: 17, level: 3 }, { type: 'lab', x: 9, y: 17, level: 2 }, { type: 'barracks', x: 9, y: 1, level: 3 }],
@@ -706,6 +745,9 @@ export const SEARCH_BASES: GoblinBase[] = [
     id: 's4b', hut: 5, name: 'Citadelle des Brumes', loot: { gold: 6000, chicken: 5000 },
     buildings: [{ type: 'hq', x: 22, y: 9, level: 5 }, { type: 'cannon', x: 25, y: 7, level: 3 }, { type: 'cannon', x: 20, y: 7, level: 3 }, { type: 'cannon', x: 25, y: 12, level: 3 }, { type: 'cannon', x: 20, y: 12, level: 3 }, { type: 'sarbacaneTower', x: 28, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 18, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 28, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 18, y: 14, level: 3 }, { type: 'airDefense', x: 25, y: 9, level: 3 }, { type: 'airDefense', x: 20, y: 9, level: 3 }, { type: 'goldMine', x: 31, y: 1, level: 3 }, { type: 'goldMine', x: 15, y: 1, level: 3 }, { type: 'chickenFarm', x: 31, y: 17, level: 3 }, { type: 'chickenFarm', x: 15, y: 17, level: 3 }, { type: 'lab', x: 23, y: 17, level: 2 }, { type: 'barracks', x: 23, y: 1, level: 3 }],
   },
+
+
+
 ].map(b => ({ ...b, buildings: centred(b.buildings) }));
 
 export function fmtCost(c: Cost): string {

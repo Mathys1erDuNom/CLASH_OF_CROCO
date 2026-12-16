@@ -100,8 +100,8 @@ function reportRaid(uid: string, destroyed: number[], loot: Record<Res, number>)
   fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ destroyed, loot }) }).catch(() => {});
 }
 
-/** visit: read-only view of the base, no troops, no damage. */
-export function attackMode(base: Target, exit: () => void, visit = false): Mode {
+/** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
+export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; attack: () => void; next: () => void }): Mode {
   const battle = new Battle(base.buildings, base.loot);
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
   let acc = 0, t = 0;
@@ -156,7 +156,9 @@ export function attackMode(base: Target, exit: () => void, visit = false): Mode 
 
   function panelHtml(): string {
     const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
-    if (visit) return `<h1>👁 ${base.name}</h1><p class="hint">Base en lecture seule.</p><button data-act="retreat" class="retreat">Retour au village</button>`;
+    if (visit) return `<h1>👁 ${base.name}</h1><p class="hint">Base en lecture seule.</p>
+      ${scout ? `<button data-act="scoutAttack" ${scout.canAttack ? '' : 'disabled'}>⚔️ Attaquer</button><button data-act="scoutNext" ${scout.canNext ? '' : 'disabled'}>🔎 Chercher une autre base</button>` : ''}
+      <button data-act="retreat" class="retreat">Retour au village</button>`;
     if (result) {
       return `<h1 class="result">${result.stars ? 'Victoire !' : 'Défaite…'}</h1><p class="big">${stars(result.stars)}</p>
         <p>Destruction : ${battle.destruction()} %</p>
@@ -177,6 +179,8 @@ export function attackMode(base: Target, exit: () => void, visit = false): Mode 
   }
   setPanel(panelHtml, act => {
     if (act === 'retreat' && visit) exit();
+    else if (act === 'scoutAttack') scout?.attack();
+    else if (act === 'scoutNext') scout?.next();
     else if (act === 'retreat' && !result) finish();
     else if (act === 'home') exit();
     else if (act.startsWith('sel:')) selected = act.slice(4);

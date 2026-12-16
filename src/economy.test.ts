@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { TROOPS } from './data.ts';
+import { SEARCH_BASES, TROOPS } from './data.ts';
 import { searchBase, startBaseAttack } from './economy.ts';
 import assert from 'node:assert/strict';
 import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, trainMs, unlockTroop, upgradeBlock, workersFree, workersTotal, type Save } from './economy.ts';
@@ -167,10 +167,11 @@ test('each barracks has its own training line: a shadow troop does not wait for 
 test('a search costs gold and finds a base of the hut level; an attacked base rests for four hours', () => {
   const s = newSave(0);
   s.gold = 1000;
-  assert.equal(searchBase(s, 0), true); // hut 1 costs 300 gold
-  assert.equal(s.gold, 700);
-  assert.ok(['s0a', 's0b'].includes(s.scouted!.baseId));
-  for (const id of ['s0a', 's0b']) startBaseAttack(s, id, 0);
+  assert.equal(searchBase(s, 0), true); // hut 1 costs 50 gold
+  assert.equal(s.gold, 950);
+  const hut1 = SEARCH_BASES.filter(b => b.hut === 1).map(b => b.id);
+  assert.ok(hut1.includes(s.scouted!.baseId));
+  for (const id of hut1) startBaseAttack(s, id, 0);
   assert.equal(searchBase(s, 1000), false); // both hut-1 bases are resting
   assert.equal(searchBase(s, 4 * 3600_000), true); // back after four hours
 });
