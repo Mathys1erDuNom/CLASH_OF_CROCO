@@ -32,8 +32,9 @@ function start() {
   // play() must run in the tap itself: on iOS, a call made after an await (like resume().then) is refused; a failed try is retried on the next tap
   music.play().catch(() => {});
 }
-document.addEventListener('pointerdown', start);
-document.addEventListener('keydown', start);
+// capture phase: the ⚙️ button stops pointerdown from bubbling, which would skip the start on its tap
+document.addEventListener('pointerdown', start, true);
+document.addEventListener('keydown', start, true);
 
 // Music and effects go through one Web Audio context: phones let only one <audio> element play per tap, so harvesting several kinds at once lost sounds.
 function audioCtx() {
