@@ -10,8 +10,9 @@ const GAIN = 0.3; // the tracks are loud: the slider's 100% plays at 30% of the 
 let volume = saved.volume; // the slider, from 0 to 1
 let fxVolume = saved.fx; // the effects slider, from 0 to 1
 music.muted = saved.muted;
-// iOS ignores music.volume, so the slider does nothing there; the phone's own volume buttons still work
-const applyVolume = () => { music.volume = volume * GAIN; };
+// iOS ignores music.volume, so the music goes through a Web Audio gain (as the effects do) once the context exists
+let ctx: AudioContext | null = null, musicGain: GainNode | null = null;
+const applyVolume = () => { if (musicGain) musicGain.gain.value = music.muted ? 0 : volume * GAIN; else music.volume = volume * GAIN; };
 applyVolume();
 let index = 0, started = false;
 music.src = TRACKS[index];
@@ -27,21 +28,31 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: 
 function start() {
   if (started || music.muted) return;
   started = true;
+  audioCtx(); // called from a tap, so the context can start
   music.play().catch(() => { started = false; });
 }
 document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
 start(); // tries at once: browsers allow it only if the user already interacted with the site
 
-// Effects go through one Web Audio context: phones let only one <audio> element play per tap, so harvesting several kinds at once lost sounds.
-let ctx: AudioContext | null = null;
+// Music and effects go through one Web Audio context: phones let only one <audio> element play per tap, so harvesting several kinds at once lost sounds.
+function audioCtx() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    musicGain = ctx.createGain();
+    ctx.createMediaElementSource(music).connect(musicGain).connect(ctx.destination);
+    music.volume = 1; // the gain node sets the volume now
+    applyVolume();
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
 const buffers = new Map<string, Promise<AudioBuffer>>(); // each effect is downloaded and decoded once
 
 /** One short sound effect (models/audio/effects/<name>.mp3), mixed with the others; it follows the mute and volume. */
 export function playEffect(name: string) {
   if (music.muted) return;
-  ctx ??= new AudioContext();
-  if (ctx.state === 'suspended') ctx.resume(); // called from a tap, so the browser allows it
+  audioCtx();
   let buf = buffers.get(name);
   if (!buf) {
     buf = fetch(`models/audio/effects/${name}.mp3`).then(r => r.arrayBuffer()).then(b => ctx!.decodeAudioData(b));
