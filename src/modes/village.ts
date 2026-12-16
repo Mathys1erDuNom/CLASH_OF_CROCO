@@ -295,8 +295,6 @@ export function villageMode(): Mode {
       const ok = searchBase(save, Date.now());
       persist();
       if (ok) openScouted(); else hint = 'Pas assez d’or, ou aucune base libre pour ton niveau de hutte.';
-    } else if (act === 'viewScouted') {
-      openScouted();
     } else if (act === 'attack') {
       setMode(() => attackMode({ ...GOBLIN_BASES.find(b => b.id === arg)!, goblin: true }, () => setMode(villageMode)));
     } else if (act === 'tab') {
@@ -426,8 +424,7 @@ export function villageMode(): Mode {
     const noBaseLeft = !SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)); // all attacked: each rests 4 h
     const searchHtml = `<p class="hint">Hutte du Chef niveau ${hut} · recherche : ${fmtCost(searchCost)}</p>
       ${noBaseLeft ? '<div class="scroll-wrap"><div class="scroll" data-scroll="search"><p class="hint">Toutes les bases de ton niveau ont été attaquées. Elles reviennent 4 h après ton attaque : reviens plus tard.</p></div><i class="sbar"><b></b></i></div>' : ''}
-      <button data-act="search" ${canSearch ? '' : 'disabled'}>🔎 Chercher une base</button>
-      ${save.scouted ? '<button data-act="viewScouted">👁 Voir la base trouvée</button>' : ''}`;
+      <button data-act="search" ${canSearch ? '' : 'disabled'}>🔎 Chercher une base</button>`;
     const attackBox = `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Attaquer</h2>
       <button data-act="tab" data-arg="goblin" class="${attackTab === 'goblin' ? 'sel' : ''}">👹 Attaquer gobelin</button>
       <button data-act="tab" data-arg="player" class="${attackTab === 'player' ? 'sel' : ''}">🐊 Attaquer joueur</button>
