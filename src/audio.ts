@@ -34,7 +34,6 @@ function start() {
 }
 document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
-start(); // tries at once: browsers allow it only if the user already interacted with the site
 
 // Music and effects go through one Web Audio context: phones let only one <audio> element play per tap, so harvesting several kinds at once lost sounds.
 function audioCtx() {
