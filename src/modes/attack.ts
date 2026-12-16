@@ -156,7 +156,8 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
 
   function panelHtml(): string {
     const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
-    if (visit) return `<h1>👁 ${base.name}</h1><p class="hint">Base en lecture seule.</p>
+    if (visit) return `<h1>👁 ${base.name}</h1>
+      <p class="status">Butin disponible : ${RESOURCES.filter(r => (base.loot?.[r] ?? 0) > 0).map(r => `<img class="i" src="${spriteUrl('i_' + r)}" alt="${LABEL[r]}"> ${base.loot![r]}`).join(' · ')}</p>
       ${scout ? `<button data-act="scoutAttack" ${scout.canAttack ? '' : 'disabled'}>⚔️ Attaquer</button><button data-act="scoutNext" ${scout.canNext ? '' : 'disabled'}>🔎 Chercher une autre base</button>` : ''}
       <button data-act="retreat" class="retreat">Retour au village</button>`;
     if (result) {
