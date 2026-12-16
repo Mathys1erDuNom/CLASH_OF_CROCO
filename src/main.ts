@@ -23,7 +23,7 @@ function settingsMenu(u: User | null) {
   const toggle = () => { el.classList.toggle('open'); gear.setAttribute('aria-expanded', String(el.classList.contains('open'))); };
   el.addEventListener('pointerdown', async e => { // pointerdown: taps on phones react at once, and a click can be lost to the game canvas
     const t = e.target as HTMLElement;
-    if (t.classList.contains('gear')) { e.stopPropagation(); toggle(); }
+    if (t.closest('.gear')) { e.stopPropagation(); toggle(); } // closest: the "Paramètre" text is a child span, not the button
     else if (t.classList.contains('out')) { await fetch('/auth/logout', { method: 'POST' }); location.href = '/'; }
   });
   addEventListener('pointerdown', e => { if (el.classList.contains('open') && !el.contains(e.target as Node)) toggle(); }); // tap outside closes it
