@@ -14,7 +14,7 @@ music.muted = saved.muted;
 let ctx: AudioContext | null = null, musicGain: GainNode | null = null;
 const applyVolume = () => { if (musicGain) musicGain.gain.value = music.muted ? 0 : volume * GAIN; else music.volume = volume * GAIN; };
 applyVolume();
-let index = 0, started = false;
+let index = 0;
 music.src = TRACKS[index];
 music.addEventListener('ended', () => { // next track, then back to the first
   index = (index + 1) % TRACKS.length;
@@ -26,10 +26,9 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: 
 
 // browsers only let sound start after a click or tap on the page
 function start() {
-  if (started || music.muted) return;
-  started = true;
-  audioCtx(); // called from a tap, so the context can start
-  music.play().catch(() => { started = false; });
+  if (music.muted || !music.paused) return;
+  // the music is silent until the context runs, so play only once resume() has finished; a failed try is retried on the next tap
+  audioCtx().resume().then(() => music.play()).catch(() => {});
 }
 document.addEventListener('pointerdown', start);
 document.addEventListener('keydown', start);
