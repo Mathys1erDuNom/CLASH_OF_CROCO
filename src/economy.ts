@@ -19,6 +19,7 @@ export interface Save {
   ruins: Ruin[]; // buildings destroyed in a raid, waiting to be rebuilt for free
   raids: Raid[]; // attacks this village suffered, shown to the owner until dismissed
   baseCooldown?: Record<string, number>; // goblin base id -> time it can be attacked again
+  raidShieldUntil?: number; // after a player's attack, this village cannot be attacked by players until this time
   scouted?: { baseId: string; loot: Cost } | null; // the base found by the last search, with its rolled loot
   searched?: string[]; // bases already found in this round of searches; a round ends when every base of the hut level was found
 }
@@ -188,6 +189,8 @@ export const trainCost = (s: Save, kind: string): Cost => TROOPS[kind].levels[tr
 export const SEARCH_COST = [50, 100, 300, 500, 1000];
 /** An attacked goblin base is off for this long. */
 export const BASE_COOLDOWN_MS = 4 * 3600_000;
+/** A player's village attacked by another player is safe from attacks for this long. */
+export const RAID_SHIELD_MS = 6 * 3600_000;
 export const baseReady = (s: Save, id: string, now: number) => (s.baseCooldown?.[id] ?? 0) <= now;
 
 /** Pays to search: a random base of the player's hut level that is not on cooldown. Its loot is rolled within ±30% of the base's value. */

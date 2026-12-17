@@ -180,8 +180,12 @@ export function villageMode(): Mode {
   async function openBase(uid: string, visit: boolean) {
     const r = await fetch(`/api/players/${encodeURIComponent(uid)}/base`);
     if (!r.ok) throw new Error(String(r.status));
-    const { name, gold, chicken, emerald, buildings }: { name: string; gold: number; chicken: number; emerald: number; buildings: Building[] } = await r.json();
+    const { name, gold, chicken, emerald, buildings, raidShieldUntil }: { name: string; gold: number; chicken: number; emerald: number; buildings: Building[]; raidShieldUntil: number } = await r.json();
     const now = Date.now();
+    if (!visit && raidShieldUntil > now) { // attacked recently: the server would refuse the raid anyway
+      hint = `${name} a été attaqué récemment : attaquable de nouveau à ${new Date(raidShieldUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
+      return;
+    }
     // buildings still under construction are not targets; a mine or farm holds what it has produced and not collected yet
     // rename old building types first: their saves still hold names like reedTower, which the definitions no longer have
     const current = buildings.map(b => ({ ...b, type: currentType(b.type) }));
