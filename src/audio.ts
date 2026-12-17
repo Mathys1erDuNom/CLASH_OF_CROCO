@@ -83,9 +83,5 @@ export function soundControls(): HTMLElement {
   mute.addEventListener('pointerdown', () => { music.muted = !music.muted; applyVolume(); if (!music.muted) start(); show(); persist(); });
   slider.addEventListener('input', () => { volume = Number(slider.value); if (volume > 0 && music.muted) music.muted = false; applyVolume(); if (!music.muted) start(); show(); persist(); });
   show();
-  // TEMPORARY debug line (no console on the phone): remove once the sound bug is fixed
-  const dbg = document.createElement('small');
-  box.appendChild(dbg);
-  setInterval(() => { dbg.textContent = `debug: contexte ${ctx?.state ?? 'absent'}, musique ${music.paused ? 'arrêtée' : 'en cours'}, muet ${music.muted}`; }, 500);
   return box;
 }
