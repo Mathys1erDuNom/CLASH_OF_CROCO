@@ -6,6 +6,7 @@ import { BUILDING_TOP, ball, bombCroco, box, cyl } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
 import { swamp } from '../three/scenery.ts';
 import { gain, troopLevel } from '../economy.ts';
+import { setMusic } from '../audio.ts';
 import { persist, save } from '../store.ts';
 import { spriteUrl } from '../sprites.ts';
 import { refresh, secs, setPanel } from '../ui.ts';
@@ -102,6 +103,7 @@ function reportRaid(uid: string, destroyed: number[], loot: Record<Res, number>)
 
 /** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
 export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; done: boolean; attack: () => void; next: () => void }): Mode {
+  setMusic('combat');
   const battle = new Battle(base.buildings, base.loot);
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
   let acc = 0, t = 0;

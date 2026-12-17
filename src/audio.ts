@@ -1,5 +1,6 @@
-// Background music: the village tracks play one after the other. A small 🔊 button opens a panel with mute and volume.
-const TRACKS = ['models/audio/village-1.mp3', 'models/audio/village-2.mp3'];
+// Background music: the village tracks play one after the other, the combat track loops during an attack. A small 🔊 button opens a panel with mute and volume.
+const VILLAGE = ['models/audio/village-1.mp3', 'models/audio/village-2.mp3'], COMBAT = ['models/audio/combat.mp3'];
+let TRACKS = VILLAGE;
 const KEY = 'croco-sound';
 
 let saved = { muted: false, volume: 0.5, fx: 0.5 };
@@ -16,11 +17,20 @@ const applyVolume = () => { if (musicGain) musicGain.gain.value = music.muted ? 
 applyVolume();
 let index = 0;
 music.src = TRACKS[index];
-music.addEventListener('ended', () => { // next track, then back to the first
+music.addEventListener('ended', () => { // next track, then back to the first (the combat track just repeats)
   index = (index + 1) % TRACKS.length;
   music.src = TRACKS[index];
   music.play().catch(() => {});
 });
+
+/** Switches the background music to the village or the combat playlist; a no-op when it is already playing. */
+export function setMusic(kind: 'village' | 'combat') {
+  const list = kind === 'combat' ? COMBAT : VILLAGE;
+  if (list === TRACKS) return;
+  TRACKS = list; index = 0;
+  music.src = TRACKS[0];
+  music.play().catch(() => {}); // refused before the first tap: start() plays it then
+}
 
 music.play().catch(() => {}); // starts at load where the browser allows it; otherwise the first tap starts it (start() below)
 

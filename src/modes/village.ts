@@ -10,7 +10,7 @@ import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
 import { swamp } from '../three/scenery.ts';
 import { persist, save, saveError } from '../store.ts';
-import { playEffect } from '../audio.ts';
+import { playEffect, setMusic } from '../audio.ts';
 import { spriteUrl } from '../sprites.ts';
 import { esc, refresh, secs, setPanel } from '../ui.ts';
 import { attackMode, flap } from './attack.ts';
@@ -55,6 +55,7 @@ function levelInfo(type: string, level: number) {
 }
 
 export function villageMode(): Mode {
+  setMusic('village'); // back from an attack
   const views = new Map<number, View>();
   let placing: string | null = null;
   let placingLevel = 1; // level of the building being placed or moved: a defence's range depends on it
