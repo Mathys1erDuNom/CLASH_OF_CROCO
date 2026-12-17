@@ -180,8 +180,9 @@ test('a search round shows each base of the hut level once, then starts over', (
   const s = newSave(0);
   s.gold = 10000;
   const seen = new Set<string>();
-  for (let i = 0; i < 3; i++) { assert.equal(searchBase(s, 0), true); seen.add(s.scouted!.baseId); }
-  assert.equal(seen.size, 3); // three hut-1 bases, none twice
+  const n = SEARCH_BASES.filter(b => b.hut === 1).length;
+  for (let i = 0; i < n; i++) { assert.equal(searchBase(s, 0), true); seen.add(s.scouted!.baseId); }
+  assert.equal(seen.size, n); // every hut-1 base once, none twice
   assert.equal(roundLeft(s, 0), false); // the round is done
   assert.equal(searchBase(s, 0), true); // the next search starts a new round
   assert.equal(s.searched!.length, 1);

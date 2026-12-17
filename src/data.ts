@@ -668,14 +668,36 @@ export const GOBLIN_BASES: GoblinBase[] = RAW_GOBLIN_BASES.map(b => ({ ...b, bui
 export const SEARCH_BASES: GoblinBase[] = [
   
   {
-    id: 's0a', hut: 1, name: 'Hameau des Marais Doux', loot: { gold: 250, chicken: 300 },
-    buildings: [{ type: 'hq', x: 22, y: 9 }, { type: 'goldMine', x: 27, y: 9 }, { type: 'chickenFarm', x: 19, y: 9 }, { type: 'sarbacaneTower', x: 23, y: 5 }],
+    id: 'h1-0', hut: 1, name: 'Ruisseau des Roseaux', loot: { gold: 700, chicken: 900 },
+    buildings: [{ type: 'hq', x: 19, y: 26 }, { type: 'goldMine', x: 10, y: 8 }, { type: 'chickenFarm', x: 33, y: 3 }, { type: 'goldStore', x: 6, y: 32 }, { type: 'chickenStore', x: 20, y: 15 }, { type: 'barracks', x: 2, y: 11 }, { type: 'camp', x: 23, y: 4 }, { type: 'lab', x: 13, y: 26 }],
   },
   {
-    id: 's0b', hut: 1, name: 'XXXXXSasukeXXXXXX', loot: { gold: 880, chicken: 1000 },
-    buildings: [{ type: 'barracks', x: 18, y: 13 },{ type: 'sarbacaneTower', x: 27, y: 13 },
-                { type: 'chickenFarm', x: 19, y: 9 },{ type: 'goldMine', x: 22, y: 9 }, { type: 'hq', x: 27, y: 9 },{ type: 'lab', x: 31, y: 9 }
-              ,{ type: 'goldStore', x: 18, y: 5 },{ type: 'cannon', x: 27, y: 5 }],
+    id: 'h1-1', hut: 1, name: 'Marais Tranquille', loot: { gold: 500, chicken: 850 },
+    buildings: [{ type: 'hq', x: 30, y: 11 }, { type: 'goldMine', x: 25, y: 2 }, { type: 'chickenFarm', x: 13, y: 23 }, { type: 'goldStore', x: 4, y: 22 }, { type: 'barracks', x: 29, y: 8 }, { type: 'camp', x: 20, y: 22 }, { type: 'cannon', x: 9, y: 13 }],
+  },
+  {
+    id: 'h1-2', hut: 1, name: 'Nid de Joncs', loot: { gold: 700, chicken: 1050 },
+    buildings: [{ type: 'hq', x: 20, y: 18 }, { type: 'goldMine', x: 10, y: 30 }, { type: 'goldStore', x: 0, y: 1 }, { type: 'chickenStore', x: 11, y: 23 }, { type: 'barracks', x: 30, y: 10 }, { type: 'camp', x: 21, y: 11 }, { type: 'lab', x: 33, y: 19 }, { type: 'cannon', x: 23, y: 25 }],
+  },
+  {
+    id: 'h1-3', hut: 1, name: 'Bassin Vert', loot: { gold: 400, chicken: 500 },
+    buildings: [{ type: 'hq', x: 26, y: 30 }, { type: 'chickenFarm', x: 10, y: 4 }, { type: 'goldStore', x: 18, y: 28 }, { type: 'chickenStore', x: 18, y: 24 }, { type: 'barracks', x: 30, y: 18 }, { type: 'camp', x: 4, y: 18 }, { type: 'lab', x: 6, y: 5 }, { type: 'workshop', x: 7, y: 9 }, { type: 'cannon', x: 10, y: 23 }],
+  },
+  {
+    id: 'h1-4', hut: 1, name: 'Île aux Crocs', loot: { gold: 300, chicken: 250 },
+    buildings: [{ type: 'hq', x: 27, y: 30 }, { type: 'goldMine', x: 2, y: 1 }, { type: 'chickenFarm', x: 14, y: 0 }, { type: 'chickenStore', x: 12, y: 24 }, { type: 'barracks', x: 5, y: 12 }, { type: 'camp', x: 1, y: 22 }, { type: 'workshop', x: 19, y: 31 }, { type: 'cannon', x: 23, y: 7 }],
+  },
+  {
+    id: 'h1-5', hut: 1, name: 'Berge Boueuse', loot: { gold: 250, chicken: 500 },
+    buildings: [{ type: 'hq', x: 6, y: 23 }, { type: 'goldMine', x: 0, y: 24 }, { type: 'chickenFarm', x: 1, y: 21 }, { type: 'barracks', x: 31, y: 27 }, { type: 'camp', x: 18, y: 18 }, { type: 'lab', x: 1, y: 16 }, { type: 'workshop', x: 29, y: 14 }, { type: 'cannon', x: 0, y: 30 }],
+  },
+  {
+    id: 'h1-6', hut: 1, name: 'Cabane des Lianes', loot: { gold: 1100, chicken: 650 },
+    buildings: [{ type: 'hq', x: 28, y: 24 }, { type: 'goldMine', x: 29, y: 7 }, { type: 'goldStore', x: 6, y: 5 }, { type: 'chickenStore', x: 14, y: 14 }, { type: 'barracks', x: 26, y: 13 }, { type: 'camp', x: 6, y: 26 }, { type: 'lab', x: 25, y: 25 }],
+  },
+  {
+    id: 'h1-7', hut: 1, name: 'Roselière Dorée', loot: { gold: 1000, chicken: 450 },
+    buildings: [{ type: 'hq', x: 28, y: 4 }, { type: 'goldMine', x: 11, y: 10 }, { type: 'chickenFarm', x: 29, y: 15 }, { type: 'goldStore', x: 1, y: 28 }, { type: 'chickenStore', x: 11, y: 23 }, { type: 'barracks', x: 3, y: 5 }, { type: 'camp', x: 5, y: 16 }, { type: 'lab', x: 19, y: 13 }],
   },
   {
     id: 's0c', hut: 1, name: 'Le Grand Croq', loot: { gold: 1200, chicken: 1200 },
@@ -683,6 +705,7 @@ export const SEARCH_BASES: GoblinBase[] = [
                 { type: 'chickenFarm', x: 19, y: 9 },{ type: 'hq', x: 22, y: 9 }, { type: 'goldMine', x: 27, y: 9 },{ type: 'lab', x: 31, y: 9 }
               ,{ type: 'goldStore', x: 18, y: 5 },{ type: 'cannon', x: 22, y: 5 },{ type: 'chickenStore', x: 27, y: 5 }],
   },
+  
 
 
   {
