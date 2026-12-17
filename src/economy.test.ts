@@ -102,7 +102,7 @@ test('emeralds: a mine makes them, a reserve holds them, a raid takes them, old 
   assert.equal(collect(s, mine, 180_000), 4); // two emeralds a minute, for the 2 minutes after they were ready
   assert.equal(s.emerald, 4);
   applyRaid(s, [], { emerald: 3 }, 'Attaquant');
-  assert.equal(s.emerald, 1);
+  assert.equal(s.emerald, 2); // the raid takes at most half of the 4 emeralds
 });
 
 test('the shadow barracks trains necromancers with emeralds', () => {
@@ -185,4 +185,13 @@ test('a search round shows each base of the hut level once, then starts over', (
   assert.equal(roundLeft(s, 0), false); // the round is done
   assert.equal(searchBase(s, 0), true); // the next search starts a new round
   assert.equal(s.searched!.length, 1);
+});
+
+test('a raid takes at most half of each resource, even when the attacker reports more', () => {
+  const s = newSave(0);
+  s.gold = 1000; s.chicken = 0;
+  applyRaid(s, [], { gold: 5000, chicken: 300 }, 'attacker');
+  assert.equal(s.gold, 500);
+  assert.equal(s.chicken, 0);
+  assert.equal(s.raids.at(-1)?.gold, 500);
 });

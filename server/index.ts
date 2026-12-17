@@ -5,7 +5,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession } from './auth.ts';
-import { applyRaid, type Save } from '../src/economy.ts';
+import { applyRaid, RAID_MAX_SHARE, type Save } from '../src/economy.ts';
 import { RESOURCES, type Res } from '../src/data.ts';
 
 interface User { id: string; name: string; avatar: string }
@@ -172,7 +172,8 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
   const save = await store.get(saveKey(uid)) as { gold?: number; chicken?: number; emerald?: number; buildings?: { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }[] } | null;
   if (!user || !save?.buildings) return reply.code(404).send({ error: 'not found' });
   reply.header('cache-control', 'no-store');
-  return { name: user.name, gold: save.gold ?? 0, chicken: save.chicken ?? 0, emerald: save.emerald ?? 0, buildings: save.buildings.map(({ id, type, x, y, level, readyAt, collectedAt }) => ({ id, type, x, y, level, readyAt, collectedAt })) };
+  const seen = (n?: number) => Math.floor((n ?? 0) * RAID_MAX_SHARE); // the attacker sees only the share that can be stolen
+  return { name: user.name, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), buildings: save.buildings.map(({ id, type, x, y, level, readyAt, collectedAt }) => ({ id, type, x, y, level, readyAt, collectedAt })) };
 });
 
 // An attack on another player's base: their destroyed buildings become ruins and the stolen stock leaves their save.

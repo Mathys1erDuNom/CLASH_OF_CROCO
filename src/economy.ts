@@ -305,12 +305,15 @@ export function tick(s: Save, now: number): boolean {
   return changed;
 }
 
-/** A raid on this village: the destroyed buildings become ruins and the stolen stock leaves the stock. */
+/** The share of each resource an attacker can see and steal from a player's base, at most. */
+export const RAID_MAX_SHARE = 0.5;
+
+/** A raid on this village: the destroyed buildings become ruins and the stolen stock leaves the stock, at most RAID_MAX_SHARE of each resource. */
 export function applyRaid(s: Save, destroyed: number[], loot: Partial<Record<Res, number>>, by: string) {
   const hit = s.buildings.filter(b => destroyed.includes(b.id));
   s.buildings = s.buildings.filter(b => !destroyed.includes(b.id));
   s.ruins = [...(s.ruins ?? []), ...hit.map(({ type, x, y, level }) => ({ type, x, y, level }))];
-  const lost = Object.fromEntries(RESOURCES.map(r => [r, Math.min(s[r], loot[r] ?? 0)])) as Record<Res, number>; // what was really there to lose
+  const lost = Object.fromEntries(RESOURCES.map(r => [r, Math.min(s[r], loot[r] ?? 0, Math.floor(s[r] * RAID_MAX_SHARE))])) as Record<Res, number>; // what was really there to lose, capped
   for (const r of RESOURCES) s[r] -= lost[r];
   if (hit.length || RESOURCES.some(r => lost[r])) s.raids = [...(s.raids ?? []), { by, buildings: hit.length, gold: lost.gold, chicken: lost.chicken, emerald: lost.emerald }];
 }
