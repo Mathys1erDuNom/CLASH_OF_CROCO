@@ -22,6 +22,8 @@ music.addEventListener('ended', () => { // next track, then back to the first
   music.play().catch(() => {});
 });
 
+music.play().catch(() => {}); // starts at load where the browser allows it; otherwise the first tap starts it (start() below)
+
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ muted: music.muted, volume, fx: fxVolume })); } catch { /* not saved: fine */ } };
 
 // browsers only let sound start after a click or tap on the page
