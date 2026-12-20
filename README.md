@@ -132,6 +132,22 @@ sur n'importe quel appareil. Sans ces variables (en local), le jeu reste en mode
 - Attaque : choisis une troupe et clique sur la carte hors des zones rouges. 1 étoile à 50 %,
   1 pour la Hutte du Chef, 1 pour 100 %. Le butin dépend des mines/pompes/hutte détruites.
 
+## Bâtiments par niveau de Hutte du Chef
+
+Une ligne par niveau de la Hutte du Chef. Format : `N type (niveau)` = jusqu'à N exemplaires, chacun au niveau
+indiqué. `type` est la clé de `BUILDINGS` dans `src/data.ts`.
+Source : `maxByHut`, `maxLevelByHut` et `hutRequired` dans `BUILDINGS`.
+
+```
+hutte1 : 1 hq (1), 1 goldMine (1), 1 chickenFarm (1), 1 goldStore (1), 1 chickenStore (1), 1 barracks (1), 1 camp (1), 1 lab (1), 1 workshop (1), 1 cannon (1)
+
+hutte2 : 1 hq (2), 2 goldMine (2), 2 chickenFarm (2), 2 goldStore (2), 2 chickenStore (2), 1 barracks (2), 2 camp (2), 1 lab (2), 1 workshop (1), 2 cannon (2), 2 sarbacaneTower (2)
+
+hutte3 : 1 hq (3), 3 goldMine (3), 3 chickenFarm (3), 2 goldStore (3), 3 chickenStore (3), 1 barracks (3), 2 camp (3), 1 lab (3), 2 workshop (1), 3 cannon (3), 3 sarbacaneTower (3), 1 mortar (2), 1 airDefense (2), 1 bombTower (1)
+hutte4 : 1 hq (4), 4 goldMine (4), 4 chickenFarm (4), 3 goldStore (4), 4 chickenStore (4), 1 barracks (4), 1 aerialBarracks (2), 3 camp (4), 1 lab (4), 2 workshop (1), 4 cannon (4), 4 sarbacaneTower (4), 2 mortar (4), 2 airDefense (4), 2 bombTower (2)
+hutte5 : 1 hq (5), 4 goldMine (5), 4 chickenFarm (5), 1 emeraldMine (2), 3 goldStore (5), 4 chickenStore (5), 1 emeraldStore (2), 1 barracks (4), 1 aerialBarracks (3), 1 necroBarracks (2), 4 camp (5), 1 lab (5), 3 workshop (1), 4 cannon (5), 4 sarbacaneTower (5), 2 mortar (5), 2 airDefense (5), 2 bombTower (3)
+```
+
 ## Code
 
 - `src/data.ts` : bâtiments, troupes, bases gobelines (l'équilibrage se fait ici)

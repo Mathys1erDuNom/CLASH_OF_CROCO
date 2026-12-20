@@ -193,7 +193,7 @@ export const BASE_COOLDOWN_MS = 4 * 3600_000;
 export const RAID_SHIELD_MS = 6 * 3600_000;
 export const baseReady = (s: Save, id: string, now: number) => (s.baseCooldown?.[id] ?? 0) <= now;
 
-/** Pays to search: a random base of the player's hut level that is not on cooldown. Its loot is rolled within ±30% of the base's value. */
+/** Pays to search: a random base of the player's hut level that is not on cooldown. Its loot is the base's fixed value. */
 export function searchBase(s: Save, now: number): boolean {
   const hut = hqLevel(s, now), cost = { gold: SEARCH_COST[hut - 1] };
   if (!canAfford(s, cost)) return false;
@@ -202,7 +202,7 @@ export function searchBase(s: Save, now: number): boolean {
   if (!pool.length) return false;
   pay(s, cost);
   const base = pool[Math.floor(Math.random() * pool.length)];
-  const loot = Object.fromEntries(Object.entries(base.loot).map(([r, v]) => [r, Math.round(v * (0.7 + Math.random() * 0.6))])) as Cost;
+  const loot = { ...base.loot } as Cost; // fixed loot, as written in data.ts
   s.scouted = { baseId: base.id, loot };
   s.searched = [...(s.searched ?? []), base.id];
   return true;
