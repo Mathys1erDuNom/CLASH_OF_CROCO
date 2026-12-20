@@ -620,6 +620,15 @@ export interface Placement { type: string; x: number; y: number; level?: number;
 export interface GoblinBase { id: string; hut: number; name: string; loot: Partial<Record<Res, number>>; buildings: Placement[] }
 
 const RAW_GOBLIN_BASES: GoblinBase[] = [
+  // grille Campement gobelin (camp) : x colonnes, y lignes, de x13 à x22, y14 à y20
+  //    13 14 15 16 17 18 19 20 21 22
+  // 14  .  .  .  . CA CA  .  .  .  .
+  // 15  .  .  .  . CA CA  .  .  .  .
+  // 16  .  .  .  .  .  .  .  .  .  .
+  // 17  .  .  .  .  .  .  .  .  .  .
+  // 18 GM GM  .  . HQ HQ HQ  . CF CF
+  // 19 GM GM  .  . HQ HQ HQ  . CF CF
+  // 20  .  .  .  . HQ HQ HQ  .  .  .
   {
     id: 'camp', hut: 1, name: 'Campement gobelin', loot: { gold: 300, chicken: 300 },
     buildings: [
@@ -627,6 +636,17 @@ const RAW_GOBLIN_BASES: GoblinBase[] = [
       { type: 'cannon', x: 9, y: 5 }, 
     ],
   },
+  // grille Fort des Verrues (fort) : x colonnes, y lignes, de x13 à x21, y13 à y21
+  //    13 14 15 16 17 18 19 20 21
+  // 13 CA CA  . CF CF  .  . ST ST
+  // 14 CA CA  . CF CF  .  . ST ST
+  // 15  .  .  .  .  .  .  .  .  .
+  // 16  .  .  . HQ HQ HQ  . BA BA
+  // 17  .  .  . HQ HQ HQ  . BA BA
+  // 18  .  .  . HQ HQ HQ  .  .  .
+  // 19  .  .  .  .  .  .  .  .  .
+  // 20 GM GM  . GM GM  .  . CA CA
+  // 21 GM GM  . GM GM  .  . CA CA
   {
     id: 'fort', hut: 2, name: 'Fort des Verrues', loot: { gold: 700, chicken: 600 },
     buildings: [
@@ -635,6 +655,20 @@ const RAW_GOBLIN_BASES: GoblinBase[] = [
       { type: 'chickenFarm', x: 9, y: 6 }, { type: 'barracks', x: 13, y: 9 }, 
     ],
   },
+  // grille Citadelle du Roi Gobelin (citadel) : x colonnes, y lignes, de x10 à x24, y12 à y23
+  //    10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 12  .  .  .  .  .  . GM GM  .  .  .  .  . AD AD
+  // 13  .  .  .  .  .  . GM GM  .  .  .  .  . AD AD
+  // 14  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 15  .  .  . ST ST  . CA CA  .  . ST ST  .  .  .
+  // 16  .  .  . ST ST  . CA CA  .  . ST ST  .  .  .
+  // 17  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 18 CF CF  . CA CA  . HQ HQ HQ  . CA CA  . CF CF
+  // 19 CF CF  . CA CA  . HQ HQ HQ  . CA CA  . CF CF
+  // 20  .  .  .  .  .  . HQ HQ HQ  .  .  .  .  .  .
+  // 21  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 22  .  .  . ST ST  . GM GM  .  .  .  .  .  .  .
+  // 23  .  .  . ST ST  . GM GM  .  .  .  .  .  .  .
   {
     id: 'citadel', hut: 3, name: 'Citadelle du Roi Gobelin', loot: { gold: 1500, chicken: 1400 },
     buildings: [
@@ -644,10 +678,49 @@ const RAW_GOBLIN_BASES: GoblinBase[] = [
       { type: 'chickenFarm', x: 3, y: 9, level: 2 }, { type: 'chickenFarm', x: 16, y: 9, level: 2 }, { type: 'goldMine', x: 9, y: 3, level: 2 }, { type: 'airDefense', x: 16, y: 3, level: 2 },
     ],
   },
+  // grille Marais Maudit (swamp) : x colonnes, y lignes, de x9 à x25, y9 à y25
+  //     9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
+  //  9 GM GM  .  .  .  .  .  .  .  .  .  .  .  .  . CF CF
+  // 10 GM GM  .  .  .  .  .  .  .  .  .  .  .  .  . CF CF
+  // 11  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 12  .  .  . CA CA  .  . ST ST  .  .  . CA CA  .  .  .
+  // 13  .  .  . CA CA  .  . ST ST  . BA BA CA CA  .  .  .
+  // 14  .  .  .  .  . AD AD  .  .  . BA BA  .  .  .  .  .
+  // 15  .  .  .  .  . AD AD  .  .  .  .  .  .  .  .  .  .
+  // 16  .  .  . ST ST  .  . HQ HQ HQ  .  . ST ST  .  .  .
+  // 17  .  .  . ST ST  .  . HQ HQ HQ  .  . ST ST  .  .  .
+  // 18  .  .  .  .  .  .  . HQ HQ HQ  .  .  .  .  .  .  .
+  // 19  .  .  .  . LA LA  .  .  .  . AD AD  .  .  .  .  .
+  // 20  .  .  .  . LA LA  .  .  .  . AD AD  .  .  .  .  .
+  // 21  .  .  . CA CA  .  . ST ST  .  .  . CA CA  .  .  .
+  // 22  .  .  . CA CA  .  . ST ST  .  .  . CA CA  .  .  .
+  // 23  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 24 CF CF  .  .  .  .  .  .  .  .  .  .  .  .  . GM GM
+  // 25 CF CF  .  .  .  .  .  .  .  .  .  .  .  .  . GM GM
   {
     id: 'swamp', hut: 4, name: 'Marais Maudit', loot: { gold: 2500, chicken: 2200 },
     buildings: [{ type: 'hq', x: 9, y: 9, level: 4 }, { type: 'cannon', x: 5, y: 5, level: 3 }, { type: 'cannon', x: 14, y: 5, level: 3 }, { type: 'cannon', x: 5, y: 14, level: 3 }, { type: 'cannon', x: 14, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 14, level: 2 }, { type: 'sarbacaneTower', x: 5, y: 9, level: 2 }, { type: 'sarbacaneTower', x: 14, y: 9, level: 3 }, { type: 'airDefense', x: 7, y: 7, level: 2 }, { type: 'airDefense', x: 12, y: 12, level: 2 }, { type: 'barracks', x: 12, y: 6, level: 3 }, { type: 'lab', x: 6, y: 12, level: 2 }, { type: 'goldMine', x: 2, y: 2, level: 3 }, { type: 'goldMine', x: 17, y: 17, level: 3 }, { type: 'chickenFarm', x: 17, y: 2, level: 3 }, { type: 'chickenFarm', x: 2, y: 17, level: 3 }],
   },
+  // grille Trône du Roi Gobelin Suprême (throne) : x colonnes, y lignes, de x9 à x26, y9 à y26
+  //     9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26
+  //  9 GM GM  .  .  .  .  .  . BA BA  .  .  .  .  .  . GM GM
+  // 10 GM GM  .  .  .  .  .  . BA BA  .  .  .  .  .  . GM GM
+  // 11  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 12  .  .  . ST ST  .  .  .  .  .  .  .  . ST ST  .  .  .
+  // 13  .  .  . ST ST  .  .  .  .  .  .  .  . ST ST  .  .  .
+  // 14  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 15  .  .  .  .  .  . CA CA  .  .  . CA CA  .  .  .  .  .
+  // 16  .  .  .  .  .  . CA CA  .  .  . CA CA  .  .  .  .  .
+  // 17  .  .  .  .  .  . AD AD HQ HQ HQ AD AD  .  .  .  .  .
+  // 18  .  .  .  .  .  . AD AD HQ HQ HQ AD AD  .  .  .  .  .
+  // 19  .  .  .  .  .  .  .  . HQ HQ HQ  .  .  .  .  .  .  .
+  // 20  .  .  .  .  .  . CA CA  .  .  . CA CA  .  .  .  .  .
+  // 21  .  .  .  .  .  . CA CA  .  .  . CA CA  .  .  .  .  .
+  // 22  .  .  . ST ST  .  .  .  .  .  .  .  . ST ST  .  .  .
+  // 23  .  .  . ST ST  .  .  .  .  .  .  .  . ST ST  .  .  .
+  // 24  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
+  // 25 CF CF  .  .  .  .  .  . LA LA  .  .  .  .  .  . CF CF
+  // 26 CF CF  .  .  .  .  .  . LA LA  .  .  .  .  .  . CF CF
   {
     id: 'throne', hut: 5, name: 'Trône du Roi Gobelin Suprême', loot: { gold: 6000, chicken: 5000 },
     buildings: [{ type: 'hq', x: 9, y: 9, level: 5 }, { type: 'cannon', x: 7, y: 7, level: 3 }, { type: 'cannon', x: 12, y: 7, level: 3 }, { type: 'cannon', x: 7, y: 12, level: 3 }, { type: 'cannon', x: 12, y: 12, level: 3 }, { type: 'sarbacaneTower', x: 4, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 14, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 4, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 14, y: 14, level: 3 }, { type: 'airDefense', x: 7, y: 9, level: 3 }, { type: 'airDefense', x: 12, y: 9, level: 3 }, { type: 'goldMine', x: 1, y: 1, level: 3 }, { type: 'goldMine', x: 17, y: 1, level: 3 }, { type: 'chickenFarm', x: 1, y: 17, level: 3 }, { type: 'chickenFarm', x: 17, y: 17, level: 3 }, { type: 'lab', x: 9, y: 17, level: 2 }, { type: 'barracks', x: 9, y: 1, level: 3 }],
@@ -680,193 +753,206 @@ export const SEARCH_BASES: GoblinBase[] = [
     /////////////////////////////////////
     /////////////////////////////////////
   
+  // grille Ruisseau des Roseaux (h1-0) : x colonnes, y lignes, de x14 à x20, y14 à y21
+  //    14 15 16 17 18 19 20
+  // 14  .  . CF CF  .  .  .
+  // 15  .  . CF CF CP CP CP
+  // 16 BA BA GM GM CP CP CP
+  // 17 BA BA GM GM CP CP CP
+  // 18 LA LA CS CS HQ HQ HQ
+  // 19 LA LA CS CS HQ HQ HQ
+  // 20  .  . GS GS HQ HQ HQ
+  // 21  .  . GS GS  .  .  .
   {
     id: 'h1-0', hut: 1, name: 'Ruisseau des Roseaux', loot: { gold: 700, chicken: 900 },
-    // grille (ligne = y, colonne = x)
-    //      x2   x6   x10  x13  x19  x20  x23  x33
-    // y3    .    .    .    .    .    .    .    CF
-    // y4    .    .    .    .    .    .    CP   .
-    // y8    .    .    GM   .    .    .    .    .
-    // y11   BA   .    .    .    .    .    .    .
-    // y15   .    .    .    .    .    CS   .    .
-    // y26   .    .    .    LA   HQ   .    .    .
-    // y32   .    GS   .    .    .    .    .    .
     buildings: [
-                { type: 'chickenFarm', x: 33, y: 3 },
-                { type: 'camp', x: 23, y: 4 },
-                { type: 'goldMine', x: 10, y: 8 },
-                { type: 'barracks', x: 2, y: 11 },
-                { type: 'chickenStore', x: 20, y: 15 },
-                { type: 'lab', x: 13, y: 26 }, { type: 'hq', x: 19, y: 26 },
-                { type: 'goldStore', x: 6, y: 32 },
+                { type: 'chickenFarm', x: 16, y: 12 },
+                { type: 'camp', x: 18, y: 13 },
+                { type: 'goldMine', x: 16, y: 14 },
+                { type: 'barracks', x: 14, y: 14 },
+                { type: 'chickenStore', x: 16, y: 16 },
+                { type: 'lab', x: 14, y: 16 }, { type: 'hq', x: 18, y: 16 },
+                { type: 'goldStore', x: 16, y: 18 },
               ],
   },
+  // grille Marais Tranquille (h1-1) : x colonnes, y lignes, de x14 à x20, y13 à y21
+  //    14 15 16 17 18 19 20
+  // 13  .  . GM GM  .  .  .
+  // 14  .  . GM GM  .  .  .
+  // 15  .  . BA BA  .  .  .
+  // 16  .  . BA BA HQ HQ HQ
+  // 17  .  . CA CA HQ HQ HQ
+  // 18 CF CF CA CA HQ HQ HQ
+  // 19 CF CF CP CP CP  .  .
+  // 20 GS GS CP CP CP  .  .
+  // 21 GS GS CP CP CP  .  .
   {
     id: 'h1-1', hut: 1, name: 'Marais Tranquille', loot: { gold: 500, chicken: 850 },
-    // grille (ligne = y, colonne = x)
-    //      x4   x9   x13  x20  x25  x29  x30
-    // y2    .    .    .    .    GM   .    .
-    // y8    .    .    .    .    .    BA   .
-    // y11   .    .    .    .    .    .    HQ
-    // y13   .    CA   .    .    .    .    .
-    // y22   GS   .    .    CP   .    .    .
-    // y23   .    .    CF   .    .    .    .
     buildings: [
-                { type: 'goldMine', x: 25, y: 2 },
-                { type: 'barracks', x: 29, y: 8 },
-                { type: 'hq', x: 30, y: 11 },
-                { type: 'cannon', x: 9, y: 13 },
-                { type: 'goldStore', x: 4, y: 22 }, { type: 'camp', x: 20, y: 22 },
-                { type: 'chickenFarm', x: 13, y: 23 },
+                { type: 'goldMine', x: 19, y: 9 },
+                { type: 'barracks', x: 19, y: 11 },
+                { type: 'hq', x: 21, y: 12 },
+                { type: 'cannon', x: 19, y: 13 },
+                { type: 'goldStore', x: 17, y: 16 }, { type: 'camp', x: 19, y: 15 },
+                { type: 'chickenFarm', x: 17, y: 14 },
               ],
   },
+  // grille Nid de Joncs (h1-2) : x colonnes, y lignes, de x14 à x20, y14 à y21
+  //    14 15 16 17 18 19 20
+  // 14  .  . CP CP CP  .  .
+  // 15 GS GS CP CP CP BA BA
+  // 16 GS GS CP CP CP BA BA
+  // 17 CS CS HQ HQ HQ LA LA
+  // 18 CS CS HQ HQ HQ LA LA
+  // 19 GM GM HQ HQ HQ  .  .
+  // 20 GM GM CA CA  .  .  .
+  // 21  .  . CA CA  .  .  .
   {
     id: 'h1-2', hut: 1, name: 'Nid de Joncs', loot: { gold: 700, chicken: 1050 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x10  x11  x20  x21  x23  x30  x33
-    // y1    GS   .    .    .    .    .    .    .
-    // y10   .    .    .    .    .    .    BA   .
-    // y11   .    .    .    .    CP   .    .    .
-    // y18   .    .    .    HQ   .    .    .    .
-    // y19   .    .    .    .    .    .    .    LA
-    // y23   .    .    CS   .    .    .    .    .
-    // y25   .    .    .    .    .    CA   .    .
-    // y30   .    GM   .    .    .    .    .    .
     buildings: [
-                { type: 'goldStore', x: 0, y: 1 },
-                { type: 'barracks', x: 30, y: 10 },
-                { type: 'camp', x: 21, y: 11 },
-                { type: 'hq', x: 20, y: 18 },
-                { type: 'lab', x: 33, y: 19 },
-                { type: 'chickenStore', x: 11, y: 23 },
-                { type: 'cannon', x: 23, y: 25 },
-                { type: 'goldMine', x: 10, y: 30 },
+                { type: 'goldStore', x: 17, y: 15 },
+                { type: 'barracks', x: 22, y: 15 },
+                { type: 'camp', x: 19, y: 14 },
+                { type: 'hq', x: 19, y: 17 },
+                { type: 'lab', x: 22, y: 17 },
+                { type: 'chickenStore', x: 17, y: 17 },
+                { type: 'cannon', x: 19, y: 20 },
+                { type: 'goldMine', x: 17, y: 19 },
               ],
   },
+  // grille Bassin Vert (h1-3) : x colonnes, y lignes, de x13 à x21, y13 à y21
+  //    13 14 15 16 17 18 19 20 21
+  // 13  .  .  .  . CF CF  .  .  .
+  // 14  .  .  .  . CF CF  .  .  .
+  // 15  .  . LA LA WS WS  .  .  .
+  // 16  .  . LA LA WS WS  .  .  .
+  // 17 CP CP CP CA CA CS CS BA BA
+  // 18 CP CP CP CA CA CS CS BA BA
+  // 19 CP CP CP  . GS GS HQ HQ HQ
+  // 20  .  .  .  . GS GS HQ HQ HQ
+  // 21  .  .  .  .  .  . HQ HQ HQ
   {
     id: 'h1-3', hut: 1, name: 'Bassin Vert', loot: { gold: 400, chicken: 500 },
-    // grille (ligne = y, colonne = x)
-    //      x4   x6   x7   x10  x18  x26  x30
-    // y4    .    .    .    CF   .    .    .
-    // y5    .    LA   .    .    .    .    .
-    // y9    .    .    WS   .    .    .    .
-    // y18   CP   .    .    .    .    .    BA
-    // y23   .    .    .    CA   .    .    .
-    // y24   .    .    .    .    CS   .    .
-    // y28   .    .    .    .    GS   .    .
-    // y30   .    .    .    .    .    HQ   .
     buildings: [
-                { type: 'chickenFarm', x: 10, y: 4 },
-                { type: 'lab', x: 6, y: 5 },
-                { type: 'workshop', x: 7, y: 9 },
-                { type: 'camp', x: 4, y: 18 }, { type: 'barracks', x: 30, y: 18 },
-                { type: 'cannon', x: 10, y: 23 },
-                { type: 'chickenStore', x: 18, y: 24 },
-                { type: 'goldStore', x: 18, y: 28 },
-                { type: 'hq', x: 26, y: 30 },
+                { type: 'chickenFarm', x: 14, y: 14 },
+                { type: 'lab', x: 12, y: 16 },
+                { type: 'workshop', x: 14, y: 16 },
+                { type: 'camp', x: 10, y: 18 }, { type: 'barracks', x: 17, y: 18 },
+                { type: 'cannon', x: 13, y: 18 },
+                { type: 'chickenStore', x: 15, y: 18 },
+                { type: 'goldStore', x: 14, y: 20 },
+                { type: 'hq', x: 16, y: 20 },
               ],
   },
+  // grille Île aux Crocs (h1-4) : x colonnes, y lignes, de x14 à x20, y12 à y22
+  //    14 15 16 17 18 19 20
+  // 12  .  . CF CF  .  .  .
+  // 13  .  . CF CF  .  .  .
+  // 14  .  . BA BA  .  .  .
+  // 15  .  . BA BA  .  .  .
+  // 16 GM GM CS CS CA CA  .
+  // 17 GM GM CS CS CA CA  .
+  // 18  . CP CP CP WS WS  .
+  // 19  . CP CP CP WS WS  .
+  // 20  . CP CP CP HQ HQ HQ
+  // 21  .  .  .  . HQ HQ HQ
+  // 22  .  .  .  . HQ HQ HQ
   {
     id: 'h1-4', hut: 1, name: 'Île aux Crocs', loot: { gold: 300, chicken: 250 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x2   x5   x12  x14  x19  x23  x27
-    // y0    .    .    .    .    CF   .    .    .
-    // y1    .    GM   .    .    .    .    .    .
-    // y7    .    .    .    .    .    .    CA   .
-    // y12   .    .    BA   .    .    .    .    .
-    // y22   CP   .    .    .    .    .    .    .
-    // y24   .    .    .    CS   .    .    .    .
-    // y30   .    .    .    .    .    .    .    HQ
-    // y31   .    .    .    .    .    WS   .    .
     buildings: [
-                { type: 'chickenFarm', x: 14, y: 0 },
-                { type: 'goldMine', x: 2, y: 1 },
-                { type: 'cannon', x: 23, y: 7 },
-                { type: 'barracks', x: 5, y: 12 },
-                { type: 'camp', x: 1, y: 22 },
-                { type: 'chickenStore', x: 12, y: 24 },
-                { type: 'hq', x: 27, y: 30 },
-                { type: 'workshop', x: 19, y: 31 },
+                { type: 'chickenFarm', x: 13, y: 12 },
+                { type: 'goldMine', x: 11, y: 16 },
+                { type: 'cannon', x: 15, y: 16 },
+                { type: 'barracks', x: 13, y: 14 },
+                { type: 'camp', x: 12, y: 18 },
+                { type: 'chickenStore', x: 13, y: 16 },
+                { type: 'hq', x: 15, y: 20 },
+                { type: 'workshop', x: 15, y: 18 },
               ],
   },
+  // grille Berge Boueuse (h1-5) : x colonnes, y lignes, de x13 à x21, y14 à y20
+  //    13 14 15 16 17 18 19 20 21
+  // 14  .  .  .  . CP CP CP  .  .
+  // 15  .  . LA LA CP CP CP  .  .
+  // 16  .  . LA LA CP CP CP WS WS
+  // 17 CA CA CF CF HQ HQ HQ WS WS
+  // 18 CA CA CF CF HQ HQ HQ BA BA
+  // 19  .  . GM GM HQ HQ HQ BA BA
+  // 20  .  . GM GM  .  .  .  .  .
   {
     id: 'h1-5', hut: 1, name: 'Berge Boueuse', loot: { gold: 250, chicken: 500 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x1   x6   x18  x29  x31
-    // y14   .    .    .    .    WS   .
-    // y16   .    LA   .    .    .    .
-    // y18   .    .    .    CP   .    .
-    // y21   .    CF   .    .    .    .
-    // y23   .    .    HQ   .    .    .
-    // y24   GM   .    .    .    .    .
-    // y27   .    .    .    .    .    BA
-    // y30   CA   .    .    .    .    .
     buildings: [
-                { type: 'workshop', x: 29, y: 14 },
-                { type: 'lab', x: 1, y: 16 },
-                { type: 'camp', x: 18, y: 18 },
-                { type: 'chickenFarm', x: 1, y: 21 },
-                { type: 'hq', x: 6, y: 23 },
-                { type: 'goldMine', x: 0, y: 24 },
-                { type: 'barracks', x: 31, y: 27 },
-                { type: 'cannon', x: 0, y: 30 },
+                { type: 'workshop', x: 14, y: 21 },
+                { type: 'lab', x: 9, y: 20 },
+                { type: 'camp', x: 11, y: 19 },
+                { type: 'chickenFarm', x: 9, y: 22 },
+                { type: 'hq', x: 11, y: 22 },
+                { type: 'goldMine', x: 9, y: 24 },
+                { type: 'barracks', x: 14, y: 23 },
+                { type: 'cannon', x: 7, y: 22 },
               ],
   },
+  // grille Cabane des Lianes (h1-6) : x colonnes, y lignes, de x13 à x22, y15 à y20
+  //    13 14 15 16 17 18 19 20 21 22
+  // 15  . GS GS GM GM  .  .  .  .  .
+  // 16  . GS GS GM GM  .  .  .  .  .
+  // 17 CP CP CP CS CS BA BA HQ HQ HQ
+  // 18 CP CP CP CS CS BA BA HQ HQ HQ
+  // 19 CP CP CP LA LA  .  . HQ HQ HQ
+  // 20  .  .  . LA LA  .  .  .  .  .
   {
     id: 'h1-6', hut: 1, name: 'Cabane des Lianes', loot: { gold: 1100, chicken: 650 },
-    // grille (ligne = y, colonne = x)
-    //      x6   x14  x25  x26  x28  x29
-    // y5    GS   .    .    .    .    .
-    // y7    .    .    .    .    .    GM
-    // y13   .    .    .    BA   .    .
-    // y14   .    CS   .    .    .    .
-    // y24   .    .    .    .    HQ   .
-    // y25   .    .    LA   .    .    .
-    // y26   CP   .    .    .    .    .
     buildings: [
-                { type: 'goldStore', x: 6, y: 5 },
-                { type: 'goldMine', x: 29, y: 7 },
-                { type: 'barracks', x: 26, y: 13 },
-                { type: 'chickenStore', x: 14, y: 14 },
-                { type: 'hq', x: 28, y: 24 },
-                { type: 'lab', x: 25, y: 25 },
-                { type: 'camp', x: 6, y: 26 },
+                { type: 'goldStore', x: 17, y: 14 },
+                { type: 'goldMine', x: 19, y: 14 },
+                { type: 'barracks', x: 21, y: 16 },
+                { type: 'chickenStore', x: 19, y: 16 },
+                { type: 'hq', x: 23, y: 16 },
+                { type: 'lab', x: 19, y: 18 },
+                { type: 'camp', x: 16, y: 16 },
               ],
   },
+  // grille Roselière Dorée (h1-7) : x colonnes, y lignes, de x14 à x20, y13 à y22
+  //    14 15 16 17 18 19 20
+  // 13  .  .  .  . HQ HQ HQ
+  // 14  .  . BA BA HQ HQ HQ
+  // 15  .  . BA BA HQ HQ HQ
+  // 16  . GM GM LA LA CF CF
+  // 17  . GM GM LA LA CF CF
+  // 18 GS GS CP CP CP  .  .
+  // 19 GS GS CP CP CP  .  .
+  // 20  .  . CP CP CP  .  .
+  // 21  .  . CS CS  .  .  .
+  // 22  .  . CS CS  .  .  .
   {
     id: 'h1-7', hut: 1, name: 'Roselière Dorée', loot: { gold: 1000, chicken: 450 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x3   x5   x11  x19  x28  x29
-    // y4    .    .    .    .    .    HQ   .
-    // y5    .    BA   .    .    .    .    .
-    // y10   .    .    .    GM   .    .    .
-    // y13   .    .    .    .    LA   .    .
-    // y15   .    .    .    .    .    .    CF
-    // y16   .    .    CP   .    .    .    .
-    // y23   .    .    .    CS   .    .    .
-    // y28   GS   .    .    .    .    .    .
     buildings: [
-                { type: 'hq', x: 28, y: 4 },
-                { type: 'barracks', x: 3, y: 5 },
-                { type: 'goldMine', x: 11, y: 10 },
-                { type: 'lab', x: 19, y: 13 },
-                { type: 'chickenFarm', x: 29, y: 15 },
-                { type: 'camp', x: 5, y: 16 },
-                { type: 'chickenStore', x: 11, y: 23 },
-                { type: 'goldStore', x: 1, y: 28 },
+                { type: 'hq', x: 15, y: 11 },
+                { type: 'barracks', x: 13, y: 12 },
+                { type: 'goldMine', x: 12, y: 14 },
+                { type: 'lab', x: 14, y: 14 },
+                { type: 'chickenFarm', x: 16, y: 14 },
+                { type: 'camp', x: 13, y: 16 },
+                { type: 'chickenStore', x: 13, y: 19 },
+                { type: 'goldStore', x: 11, y: 16 },
               ],
   },
+  // grille Le Grand Croq (h1-8) : x colonnes, y lignes, de x13 à x21, y14 à y21
+  //    13 14 15 16 17 18 19 20 21
+  // 14 GS GS CA CA CS CS  .  .  .
+  // 15 GS GS CA CA CS CS  .  .  .
+  // 16 CF CF HQ HQ HQ GM GM LA LA
+  // 17 CF CF HQ HQ HQ GM GM LA LA
+  // 18  .  . HQ HQ HQ BA BA  .  .
+  // 19 CP CP CP ST ST BA BA  .  .
+  // 20 CP CP CP ST ST WS WS  .  .
+  // 21 CP CP CP  .  . WS WS  .  .
   {
     id: 'h1-8', hut: 1, name: 'Le Grand Croq', loot: { gold: 1200, chicken: 1200 },
-    // grille (ligne = y, colonne = x)
-    //      x18  x19  x22  x27  x31
-    // y5    GS   .    CA   CS   .
-    // y9    .    CF   HQ   GM   LA
-    // y13   CP   .    ST   BA   WS
     buildings: [
-                { type: 'goldStore', x: 18, y: 5 }, { type: 'cannon', x: 22, y: 5 }, { type: 'chickenStore', x: 27, y: 5 },
-                { type: 'chickenFarm', x: 19, y: 9 }, { type: 'hq', x: 22, y: 9 }, { type: 'goldMine', x: 27, y: 9 }, { type: 'lab', x: 31, y: 9 },
-                { type: 'camp', x: 18, y: 13 }, { type: 'sarbacaneTower', x: 22, y: 13 }, { type: 'barracks', x: 27, y: 13 }, { type: 'workshop', x: 31, y: 13 },
+                { type: 'goldStore', x: 21, y: 7 }, { type: 'cannon', x: 23, y: 7 }, { type: 'chickenStore', x: 25, y: 7 },
+                { type: 'chickenFarm', x: 21, y: 9 }, { type: 'hq', x: 23, y: 9 }, { type: 'goldMine', x: 26, y: 9 }, { type: 'lab', x: 28, y: 9 },
+                { type: 'camp', x: 21, y: 12 }, { type: 'sarbacaneTower', x: 24, y: 12 }, { type: 'barracks', x: 26, y: 11 }, { type: 'workshop', x: 26, y: 13 },
               ],
   },
   
@@ -878,191 +964,217 @@ export const SEARCH_BASES: GoblinBase[] = [
   /////////////////////////////////////
   /////////////////////////////////////
 
+  // grille Fort du Croco Calme (h2-0) : x colonnes, y lignes, de x13 à x21, y11 à y24
+  //    13 14 15 16 17 18 19 20 21
+  // 11  .  .  .  . BA BA  .  .  .
+  // 12  .  .  .  . BA BA CF CF  .
+  // 13  .  .  .  . CA CA CF CF  .
+  // 14  .  . CS CS CA CA  . CS CS
+  // 15  .  . CS CS HQ HQ HQ CS CS
+  // 16 CF CF ST ST HQ HQ HQ ST ST
+  // 17 CF CF ST ST HQ HQ HQ ST ST
+  // 18  .  . GS GS CA CA GS GS  .
+  // 19  .  . GS GS CA CA GS GS  .
+  // 20  .  . GM GM CP CP CP GM GM
+  // 21  .  . GM GM CP CP CP GM GM
+  // 22  .  . WS WS CP CP CP  .  .
+  // 23  .  . WS WS LA LA  .  .  .
+  // 24  .  .  .  . LA LA  .  .  .
   {
     id: 'h2-0', hut: 2, name: 'Fort du Croco Calme', loot: { gold: 5800, chicken: 5800 },
-    // grille (ligne = y, colonne = x)
-    //      x9   x13  x17
-    // y5    CF2  BA2  CF2
-    // y9    CS2  CA2  CS2
-    // y13   ST2  HQ   ST2
-    // y17   GS2  CA2  GS2
-    // y21   GM2  CP2  GM2
-    // y24   WS2  LA2  .
     buildings: [
-                { type: 'chickenFarm', x: 9, y: 5, level: 2 }, { type: 'barracks', x: 13, y: 5, level: 2 }, { type: 'chickenFarm', x: 17, y: 5, level: 2 },
-                { type: 'chickenStore', x: 9, y: 9, level: 2 }, { type: 'cannon', x: 13, y: 9, level: 2 }, { type: 'chickenStore', x: 17, y: 9, level: 2 },
-                { type: 'sarbacaneTower', x: 9, y: 13, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'sarbacaneTower', x: 17, y: 13, level: 2 },
-                { type: 'goldStore', x: 9, y: 17, level: 2 }, { type: 'cannon', x: 13, y: 17, level: 2 }, { type: 'goldStore', x: 17, y: 17, level: 2 },
-                { type: 'goldMine', x: 9, y: 21, level: 2 }, { type: 'camp', x: 13, y: 21, level: 2 }, { type: 'goldMine', x: 17, y: 21, level: 2 },
-                { type: 'workshop', x: 9, y: 24, level: 2 }, { type: 'lab', x: 13, y: 24, level: 2 },
+                { type: 'chickenFarm', x: 9, y: 14, level: 2 }, { type: 'barracks', x: 13, y: 9, level: 2 }, { type: 'chickenFarm', x: 15, y: 10, level: 2 },
+                { type: 'chickenStore', x: 11, y: 12, level: 2 }, { type: 'cannon', x: 13, y: 11, level: 2 }, { type: 'chickenStore', x: 16, y: 12, level: 2 },
+                { type: 'sarbacaneTower', x: 11, y: 14, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'sarbacaneTower', x: 16, y: 14, level: 2 },
+                { type: 'goldStore', x: 11, y: 16, level: 2 }, { type: 'cannon', x: 13, y: 16, level: 2 }, { type: 'goldStore', x: 15, y: 16, level: 2 },
+                { type: 'goldMine', x: 11, y: 18, level: 2 }, { type: 'camp', x: 13, y: 18, level: 2 }, { type: 'goldMine', x: 16, y: 18, level: 2 },
+                { type: 'workshop', x: 11, y: 20, level: 2 }, { type: 'lab', x: 13, y: 21, level: 2 },
               ],
   },
+  // grille Mamba Le petit (h2-1) : x colonnes, y lignes, de x13 à x21, y11 à y24
+  //    13 14 15 16 17 18 19 20 21
+  // 11  .  .  .  . BA BA  .  .  .
+  // 12  .  .  .  . BA BA CA CA  .
+  // 13  .  .  .  . ST ST CA CA  .
+  // 14  .  . CS CS ST ST  . CS CS
+  // 15  .  . CS CS HQ HQ HQ CS CS
+  // 16 GM GM ST ST HQ HQ HQ CA CA
+  // 17 GM GM ST ST HQ HQ HQ CA CA
+  // 18  .  . GS GS CF CF GS GS  .
+  // 19  .  . GS GS CF CF GS GS  .
+  // 20  .  . WS WS LA LA GM GM  .
+  // 21  .  . WS WS LA LA GM GM  .
+  // 22  .  . CF CF CP CP CP  .  .
+  // 23  .  . CF CF CP CP CP  .  .
+  // 24  .  .  .  . CP CP CP  .  .
   {
     id: 'h2-1', hut: 2, name: 'Mamba Le petit', loot: { gold: 4300, chicken: 5100 },
-    // grille (ligne = y, colonne = x)
-    //      x9   x13  x17
-    // y5    GM2  BA2  CA2
-    // y9    CS2  ST2  CS2
-    // y13   ST2  HQ   CA2
-    // y17   GS2  CF2  GS2
-    // y21   WS2  LA2  GM2
-    // y24   CF2  CP2  .
     buildings: [
-                { type: 'goldMine', x: 9, y: 5, level: 2 }, { type: 'barracks', x: 13, y: 5, level: 2 }, { type: 'cannon', x: 17, y: 5, level: 2 },
-                { type: 'chickenStore', x: 9, y: 9, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 9, level: 2 }, { type: 'chickenStore', x: 17, y: 9, level: 2 },
-                { type: 'sarbacaneTower', x: 9, y: 13, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'cannon', x: 17, y: 13, level: 2 },
-                { type: 'goldStore', x: 9, y: 17, level: 2 }, { type: 'chickenFarm', x: 13, y: 17, level: 2 }, { type: 'goldStore', x: 17, y: 17, level: 2 },
-                { type: 'workshop', x: 9, y: 21, level: 2 }, { type: 'lab', x: 13, y: 21, level: 2 }, { type: 'goldMine', x: 17, y: 21, level: 2 },
-                { type: 'chickenFarm', x: 9, y: 24, level: 2 }, { type: 'camp', x: 13, y: 24, level: 2 },
+                { type: 'goldMine', x: 9, y: 14, level: 2 }, { type: 'barracks', x: 13, y: 9, level: 2 }, { type: 'cannon', x: 15, y: 10, level: 2 },
+                { type: 'chickenStore', x: 11, y: 12, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 11, level: 2 }, { type: 'chickenStore', x: 16, y: 12, level: 2 },
+                { type: 'sarbacaneTower', x: 11, y: 14, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'cannon', x: 16, y: 14, level: 2 },
+                { type: 'goldStore', x: 11, y: 16, level: 2 }, { type: 'chickenFarm', x: 13, y: 16, level: 2 }, { type: 'goldStore', x: 15, y: 16, level: 2 },
+                { type: 'workshop', x: 11, y: 18, level: 2 }, { type: 'lab', x: 13, y: 18, level: 2 }, { type: 'goldMine', x: 15, y: 18, level: 2 },
+                { type: 'chickenFarm', x: 11, y: 20, level: 2 }, { type: 'camp', x: 13, y: 20, level: 2 },
               ],
   },
+  // grille Prodige de la religion (h2-2) : x colonnes, y lignes, de x14 à x20, y14 à y20
+  //    14 15 16 17 18 19 20
+  // 14 CF CF ST ST CS CS  .
+  // 15 CF CF ST ST CS CS  .
+  // 16 CA CA HQ HQ HQ CA CA
+  // 17 CA CA HQ HQ HQ CA CA
+  // 18 GS GS HQ HQ HQ  .  .
+  // 19 GS GS ST ST GM GM  .
+  // 20  .  . ST ST GM GM  .
   {
     id: 'h2-2', hut: 2, name: 'Prodige de la religion', loot: { gold: 2900, chicken: 2900 },
-    // grille (ligne = y, colonne = x)
-    //      x9   x13  x17
-    // y9    CF2  ST2  CS2
-    // y13   CA2  HQ   CA2
-    // y17   GS2  ST2  GM2
     buildings: [
-                { type: 'chickenFarm', x: 9, y: 9, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 9, level: 2 }, { type: 'chickenStore', x: 17, y: 9, level: 2 },
-                { type: 'cannon', x: 9, y: 13, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'cannon', x: 17, y: 13, level: 2 },
-                { type: 'goldStore', x: 9, y: 17, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 17, level: 2 }, { type: 'goldMine', x: 17, y: 17, level: 2 },
+                { type: 'chickenFarm', x: 11, y: 11, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 11, level: 2 }, { type: 'chickenStore', x: 15, y: 11, level: 2 },
+                { type: 'cannon', x: 11, y: 13, level: 2 }, { type: 'hq', x: 13, y: 13 }, { type: 'cannon', x: 16, y: 13, level: 2 },
+                { type: 'goldStore', x: 11, y: 15, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 16, level: 2 }, { type: 'goldMine', x: 15, y: 16, level: 2 },
               ],
   },
+  // grille SacréBoulard (h2-3) : x colonnes, y lignes, de x14 à x21, y12 à y23
+  //    14 15 16 17 18 19 20 21
+  // 12  .  .  . HQ HQ HQ  .  .
+  // 13  .  .  . HQ HQ HQ  .  .
+  // 14  .  .  . HQ HQ HQ  .  .
+  // 15  . CF CF GM GM ST ST  .
+  // 16  . CF CF GM GM ST ST  .
+  // 17 ST ST CF CF GM GM GS GS
+  // 18 ST ST CF CF GM GM GS GS
+  // 19  .  . CP CP CP CP CP CP
+  // 20  .  . CP CP CP CP CP CP
+  // 21  .  . CP CP CP CP CP CP
+  // 22  .  .  . GS GS CA CA  .
+  // 23  .  .  . GS GS CA CA  .
   {
     id: 'h2-3', hut: 2, name: 'SacréBoulard', loot: { gold: 4500, chicken: 2850 },
-    // grille (ligne = y, colonne = x)
-    //      x2   x6   x7   x12  x13  x15  x21  x22  x24  x28
-    // y1    CF2  .    HQ2  .    .    .    .    .    .    .
-    // y5    .    GM1  .    .    .    .    .    .    ST1  .
-    // y14   .    .    .    .    CF1  GM2  .    .    .    .
-    // y17   .    .    .    .    .    .    CP2  .    .    GS1
-    // y21   .    .    .    .    CP1  .    .    .    .    .
-    // y22   .    .    .    .    .    .    .    CA1  .    .
-    // y26   .    .    .    GS1  .    .    .    .    .    .
-    // y29   ST2  .    .    .    .    .    .    .    .    .
     buildings: [
-                { type: 'chickenFarm', x: 2, y: 1, level: 2 }, { type: 'hq', x: 7, y: 1, level: 2 },
-                { type: 'goldMine', x: 6, y: 5, level: 1 }, { type: 'sarbacaneTower', x: 24, y: 5, level: 1 },
+                { type: 'chickenFarm', x: 12, y: 12, level: 2 }, { type: 'hq', x: 14, y: 9, level: 2 },
+                { type: 'goldMine', x: 14, y: 12, level: 1 }, { type: 'sarbacaneTower', x: 16, y: 12, level: 1 },
                 { type: 'chickenFarm', x: 13, y: 14, level: 1 }, { type: 'goldMine', x: 15, y: 14, level: 2 },
-                { type: 'camp', x: 21, y: 17, level: 2 }, { type: 'goldStore', x: 28, y: 17, level: 1 },
-                { type: 'camp', x: 13, y: 21, level: 1 },
-                { type: 'cannon', x: 22, y: 22, level: 1 },
-                { type: 'goldStore', x: 12, y: 26, level: 1 },
-                { type: 'sarbacaneTower', x: 2, y: 29, level: 2 },
+                { type: 'camp', x: 16, y: 16, level: 2 }, { type: 'goldStore', x: 17, y: 14, level: 1 },
+                { type: 'camp', x: 13, y: 16, level: 1 },
+                { type: 'cannon', x: 16, y: 19, level: 1 },
+                { type: 'goldStore', x: 14, y: 19, level: 1 },
+                { type: 'sarbacaneTower', x: 11, y: 14, level: 2 },
               ],
   },
+  // grille PapyEnClaquettes (h2-4) : x colonnes, y lignes, de x10 à x24, y14 à y20
+  //    10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 14  .  .  .  .  .  .  . LA LA WS WS ST ST  .  .
+  // 15  .  .  .  .  .  .  . LA LA WS WS ST ST  .  .
+  // 16 GM GM GM GM CP CP CP BA BA CP CP CP HQ HQ HQ
+  // 17 GM GM GM GM CP CP CP BA BA CP CP CP HQ HQ HQ
+  // 18  .  .  .  . CP CP CP ST ST CP CP CP HQ HQ HQ
+  // 19  .  .  .  .  .  .  . ST ST GS GS  .  .  .  .
+  // 20  .  .  .  .  .  .  .  .  . GS GS  .  .  .  .
   {
     id: 'h2-4', hut: 2, name: 'PapyEnClaquettes', loot: { gold: 2650, chicken: 1850 },
-    // grille (ligne = y, colonne = x)
-    //      x2   x5   x10  x13  x14  x17  x23  x29
-    // y2    .    .    .    .    LA1  .    .    .
-    // y4    .    .    .    .    .    WS1  .    .
-    // y9    .    .    .    .    .    .    .    ST2
-    // y12   .    .    .    .    .    .    HQ2  .
-    // y14   GM1  GM2  .    .    .    CP1  .    .
-    // y15   .    .    CP1  .    .    .    .    .
-    // y17   .    .    .    BA2  .    .    .    .
-    // y23   .    .    .    .    .    .    .    GS2
-    // y31   .    .    .    ST2  .    .    .    .
     buildings: [
-                { type: 'lab', x: 14, y: 2, level: 1 },
-                { type: 'workshop', x: 17, y: 4, level: 1 },
-                { type: 'sarbacaneTower', x: 29, y: 9, level: 2 },
-                { type: 'hq', x: 23, y: 12, level: 2 },
-                { type: 'goldMine', x: 2, y: 14, level: 1 }, { type: 'goldMine', x: 5, y: 14, level: 2 }, { type: 'camp', x: 17, y: 14, level: 1 },
-                { type: 'camp', x: 10, y: 15, level: 1 },
-                { type: 'barracks', x: 13, y: 17, level: 2 },
-                { type: 'goldStore', x: 29, y: 23, level: 2 },
-                { type: 'sarbacaneTower', x: 13, y: 31, level: 2 },
+                { type: 'lab', x: 14, y: 12, level: 1 },
+                { type: 'workshop', x: 16, y: 12, level: 1 },
+                { type: 'sarbacaneTower', x: 18, y: 12, level: 2 },
+                { type: 'hq', x: 19, y: 14, level: 2 },
+                { type: 'goldMine', x: 7, y: 14, level: 1 }, { type: 'goldMine', x: 9, y: 14, level: 2 }, { type: 'camp', x: 16, y: 14, level: 1 },
+                { type: 'camp', x: 11, y: 14, level: 1 },
+                { type: 'barracks', x: 14, y: 14, level: 2 },
+                { type: 'goldStore', x: 16, y: 17, level: 2 },
+                { type: 'sarbacaneTower', x: 14, y: 16, level: 2 },
               ],
   },
+  // grille WiFiDuVoisin (h2-5) : x colonnes, y lignes, de x12 à x23, y13 à y21
+  //    12 13 14 15 16 17 18 19 20 21 22 23
+  // 13  .  .  .  .  . CS CS  .  .  .  .  .
+  // 14  .  .  .  .  . CS CS CP CP CP  .  .
+  // 15  .  .  . CF CF CA CA CP CP CP CA CA
+  // 16  .  .  . CF CF CA CA CP CP CP CA CA
+  // 17 CP CP CP BA BA HQ HQ HQ GM GM CS CS
+  // 18 CP CP CP BA BA HQ HQ HQ GM GM CS CS
+  // 19 CP CP CP ST ST HQ HQ HQ ST ST  .  .
+  // 20  . GM GM ST ST  .  .  . ST ST  .  .
+  // 21  . GM GM  .  .  .  .  .  .  .  .  .
   {
     id: 'h2-5', hut: 2, name: 'WiFiDuVoisin', loot: { gold: 2950, chicken: 2500 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x3   x7   x8   x15  x20  x23  x24  x25  x27  x32
-    // y4    .    .    .    .    .    .    .    .    .    CS1  .
-    // y7    .    CF1  .    .    .    .    .    .    .    .    .
-    // y10   .    .    .    .    .    .    CA1  .    .    CP2  .
-    // y12   .    .    .    .    .    .    .    .    .    .    CA2
-    // y16   CP2  .    .    .    HQ2  .    .    .    .    .    .
-    // y17   .    .    BA1  .    .    .    .    .    .    .    .
-    // y23   .    .    ST1  .    .    .    .    .    GM2  .    .
-    // y29   .    .    .    .    .    .    .    CS2  .    .    .
-    // y31   .    .    .    .    .    ST1  .    .    .    .    .
-    // y32   .    .    .    GM1  .    .    .    .    .    .    .
     buildings: [
-                { type: 'chickenStore', x: 27, y: 4, level: 1 },
-                { type: 'chickenFarm', x: 3, y: 7, level: 1 },
-                { type: 'cannon', x: 23, y: 10, level: 1 }, { type: 'camp', x: 27, y: 10, level: 2 },
-                { type: 'cannon', x: 32, y: 12, level: 2 },
-                { type: 'camp', x: 0, y: 16, level: 2 }, { type: 'hq', x: 15, y: 16, level: 2 },
-                { type: 'barracks', x: 7, y: 17, level: 1 },
-                { type: 'sarbacaneTower', x: 7, y: 23, level: 1 }, { type: 'goldMine', x: 25, y: 23, level: 2 },
-                { type: 'chickenStore', x: 24, y: 29, level: 2 },
-                { type: 'sarbacaneTower', x: 20, y: 31, level: 1 },
-                { type: 'goldMine', x: 8, y: 32, level: 1 },
+                { type: 'chickenStore', x: 17, y: 14, level: 1 },
+                { type: 'chickenFarm', x: 15, y: 16, level: 1 },
+                { type: 'cannon', x: 17, y: 16, level: 1 }, { type: 'camp', x: 19, y: 15, level: 2 },
+                { type: 'cannon', x: 22, y: 16, level: 2 },
+                { type: 'camp', x: 12, y: 18, level: 2 }, { type: 'hq', x: 17, y: 18, level: 2 },
+                { type: 'barracks', x: 15, y: 18, level: 1 },
+                { type: 'sarbacaneTower', x: 15, y: 20, level: 1 }, { type: 'goldMine', x: 20, y: 18, level: 2 },
+                { type: 'chickenStore', x: 22, y: 18, level: 2 },
+                { type: 'sarbacaneTower', x: 20, y: 20, level: 1 },
+                { type: 'goldMine', x: 13, y: 21, level: 1 },
               ],
   },
+  // grille GravierPremium (h2-6) : x colonnes, y lignes, de x14 à x20, y14 à y21
+  //    14 15 16 17 18 19 20
+  // 14  .  .  . GM GM  .  .
+  // 15 HQ HQ HQ GM GM  .  .
+  // 16 HQ HQ HQ CF CF  .  .
+  // 17 HQ HQ HQ CF CF  .  .
+  // 18  . CF CF WS WS GS GS
+  // 19  . CF CF WS WS GS GS
+  // 20  . GM GM GS GS  .  .
+  // 21  . GM GM GS GS  .  .
   {
     id: 'h2-6', hut: 2, name: 'GravierPremium', loot: { gold: 5000, chicken: 1350 },
-    // grille (ligne = y, colonne = x)
-    //      x3   x5   x8   x10  x13  x14  x25  x33
-    // y8    .    .    GM1  .    .    .    .    .
-    // y12   .    .    .    .    CF2  .    .    .
-    // y14   .    .    .    .    .    WS1  .    .
-    // y15   HQ2  .    .    .    .    .    .    .
-    // y16   .    .    .    CF2  .    .    .    .
-    // y23   .    .    .    .    .    .    GS2  .
-    // y28   .    .    .    .    .    .    .    GS2
-    // y31   .    GM1  .    .    .    .    .    .
     buildings: [
-                { type: 'goldMine', x: 8, y: 8, level: 1 },
-                { type: 'chickenFarm', x: 13, y: 12, level: 2 },
-                { type: 'workshop', x: 14, y: 14, level: 1 },
-                { type: 'hq', x: 3, y: 15, level: 2 },
-                { type: 'chickenFarm', x: 10, y: 16, level: 2 },
-                { type: 'goldStore', x: 25, y: 23, level: 2 },
-                { type: 'goldStore', x: 33, y: 28, level: 2 },
-                { type: 'goldMine', x: 5, y: 31, level: 1 },
+                { type: 'goldMine', x: 14, y: 14, level: 1 },
+                { type: 'chickenFarm', x: 14, y: 16, level: 2 },
+                { type: 'workshop', x: 14, y: 18, level: 1 },
+                { type: 'hq', x: 11, y: 15, level: 2 },
+                { type: 'chickenFarm', x: 12, y: 18, level: 2 },
+                { type: 'goldStore', x: 14, y: 20, level: 2 },
+                { type: 'goldStore', x: 16, y: 18, level: 2 },
+                { type: 'goldMine', x: 12, y: 20, level: 1 },
               ],
   },
+  // grille HeadshotAccidentel (h2-7) : x colonnes, y lignes, de x14 à x21, y13 à y22
+  //    14 15 16 17 18 19 20 21
+  // 13  .  . HQ HQ HQ  .  .  .
+  // 14  .  . HQ HQ HQ CP CP CP
+  // 15  .  . HQ HQ HQ CP CP CP
+  // 16 CS CS GS GS  . CP CP CP
+  // 17 CS CS GS GS CF CF  .  .
+  // 18 CS CS CA CA CF CF  .  .
+  // 19 CS CS CA CA  .  .  .  .
+  // 20  .  . CP CP CP  .  .  .
+  // 21  .  . CP CP CP  .  .  .
+  // 22  .  . CP CP CP  .  .  .
   {
     id: 'h2-7', hut: 2, name: 'HeadshotAccidentel', loot: { gold: 2200, chicken: 4400 },
-    // grille (ligne = y, colonne = x)
-    //      x6   x12  x13  x14  x15  x22  x29  x32
-    // y3    .    .    .    .    .    .    CP2  .
-    // y4    .    .    .    HQ2  .    .    .    .
-    // y6    .    CS2  .    .    .    .    .    .
-    // y8    .    .    GS2  .    .    .    .    .
-    // y15   CA2  .    .    .    .    .    .    CF1
-    // y27   .    .    .    .    .    CP2  .    .
-    // y30   .    .    .    .    CS2  .    .    .
     buildings: [
-                { type: 'camp', x: 29, y: 3, level: 2 },
-                { type: 'hq', x: 14, y: 4, level: 2 },
-                { type: 'chickenStore', x: 12, y: 6, level: 2 },
-                { type: 'goldStore', x: 13, y: 8, level: 2 },
-                { type: 'cannon', x: 6, y: 15, level: 2 }, { type: 'chickenFarm', x: 32, y: 15, level: 1 },
-                { type: 'camp', x: 22, y: 27, level: 2 },
-                { type: 'chickenStore', x: 15, y: 30, level: 2 },
+                { type: 'camp', x: 21, y: 11, level: 2 },
+                { type: 'hq', x: 18, y: 10, level: 2 },
+                { type: 'chickenStore', x: 16, y: 13, level: 2 },
+                { type: 'goldStore', x: 18, y: 13, level: 2 },
+                { type: 'cannon', x: 18, y: 15, level: 2 }, { type: 'chickenFarm', x: 20, y: 14, level: 1 },
+                { type: 'camp', x: 18, y: 17, level: 2 },
+                { type: 'chickenStore', x: 16, y: 15, level: 2 },
               ],
   },
+  // grille CrocoDil (h2-8) : x colonnes, y lignes, de x15 à x19, y14 à y20
+  //    15 16 17 18 19
+  // 14  .  . HQ HQ HQ
+  // 15  .  . HQ HQ HQ
+  // 16 CS CS HQ HQ HQ
+  // 17 CS CS WS WS  .
+  // 18 CA CA WS WS  .
+  // 19 CA CA GM GM  .
+  // 20  .  . GM GM  .
   {
     id: 'h2-8', hut: 2, name: 'CrocoDil', loot: { gold: 3450, chicken: 2650 },
-    // grille (ligne = y, colonne = x)
-    //      x3   x10  x17  x28  x30
-    // y0    CS1  .    .    .    .
-    // y8    .    .    .    HQ2  .
-    // y13   .    .    .    .    WS1
-    // y24   .    CA1  .    .    .
-    // y29   .    .    GM1  .    .
     buildings: [
-                { type: 'chickenStore', x: 3, y: 0, level: 1 },
-                { type: 'hq', x: 28, y: 8, level: 2 },
-                { type: 'workshop', x: 30, y: 13, level: 1 },
-                { type: 'cannon', x: 10, y: 24, level: 1 },
-                { type: 'goldMine', x: 17, y: 29, level: 1 },
+                { type: 'chickenStore', x: 16, y: 13, level: 1 },
+                { type: 'hq', x: 18, y: 11, level: 2 },
+                { type: 'workshop', x: 18, y: 14, level: 1 },
+                { type: 'cannon', x: 16, y: 15, level: 1 },
+                { type: 'goldMine', x: 18, y: 16, level: 1 },
               ],
   },
 
@@ -1077,171 +1189,172 @@ export const SEARCH_BASES: GoblinBase[] = [
 
 
 
+  // grille Cité du Croco Vaillant (h3-0) : x colonnes, y lignes, de x12 à x22, y13 à y21
+  //    12 13 14 15 16 17 18 19 20 21 22
+  // 13  .  .  .  . GM GM  .  .  .  .  .
+  // 14  .  .  .  . GM GM ST ST AD AD  .
+  // 15  .  . ST ST CA CA ST ST AD AD  .
+  // 16 CF CF ST ST CA CA  . CA CA CF CF
+  // 17 CF CF CA CA HQ HQ HQ CA CA CF CF
+  // 18  .  . CA CA HQ HQ HQ  .  .  .  .
+  // 19  .  . ST ST HQ HQ HQ  .  .  .  .
+  // 20  .  . ST ST  . GM GM  .  .  .  .
+  // 21  .  .  .  .  . GM GM  .  .  .  .
   {
     id: 'h3-0', hut: 3, name: 'Cité du Croco Vaillant', loot: { gold: 1500, chicken: 1400 },
-    // grille (ligne = y, colonne = x)
-    //      x3   x6   x9   x13  x16
-    // y3    .    .    GM2  .    AD2
-    // y6    .    ST2  CA2  ST2  .
-    // y9    CF2  CA3  HQ3  CA3  CF2
-    // y13   .    ST3  GM3  .    .
     buildings: [
-                { type: 'goldMine', x: 9, y: 3, level: 2 }, { type: 'airDefense', x: 16, y: 3, level: 2 },
-                { type: 'sarbacaneTower', x: 6, y: 6, level: 2 }, { type: 'cannon', x: 9, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 13, y: 6, level: 2 },
-                { type: 'chickenFarm', x: 3, y: 9, level: 2 }, { type: 'cannon', x: 6, y: 9, level: 3 }, { type: 'hq', x: 9, y: 9, level: 3 }, { type: 'cannon', x: 13, y: 9, level: 3 }, { type: 'chickenFarm', x: 16, y: 9, level: 2 },
-                { type: 'sarbacaneTower', x: 6, y: 13, level: 3 }, { type: 'goldMine', x: 9, y: 13, level: 3 },
+                { type: 'goldMine', x: 9, y: 5, level: 2 }, { type: 'airDefense', x: 13, y: 6, level: 2 },
+                { type: 'sarbacaneTower', x: 7, y: 7, level: 2 }, { type: 'cannon', x: 9, y: 7, level: 2 }, { type: 'sarbacaneTower', x: 11, y: 6, level: 2 },
+                { type: 'chickenFarm', x: 5, y: 8, level: 2 }, { type: 'cannon', x: 7, y: 9, level: 3 }, { type: 'hq', x: 9, y: 9, level: 3 }, { type: 'cannon', x: 12, y: 8, level: 3 }, { type: 'chickenFarm', x: 14, y: 8, level: 2 },
+                { type: 'sarbacaneTower', x: 7, y: 11, level: 3 }, { type: 'goldMine', x: 10, y: 12, level: 3 },
               ],
   },
+  // grille Hameau des Joncs (h3-1) : x colonnes, y lignes, de x12 à x22, y13 à y21
+  //    12 13 14 15 16 17 18 19 20 21 22
+  // 13  .  .  .  .  . GM GM  .  .  .  .
+  // 14  . AD AD ST ST GM GM  .  .  .  .
+  // 15  . AD AD ST ST CA CA ST ST  .  .
+  // 16 CF CF CA CA  . CA CA ST ST CF CF
+  // 17 CF CF CA CA HQ HQ HQ CA CA CF CF
+  // 18  .  .  .  . HQ HQ HQ CA CA  .  .
+  // 19  .  .  .  . HQ HQ HQ ST ST  .  .
+  // 20  .  .  .  . GM GM  . ST ST  .  .
+  // 21  .  .  .  . GM GM  .  .  .  .  .
   {
     id: 'h3-1', hut: 3, name: 'Hameau des Joncs', loot: { gold: 1500, chicken: 1400 },
-    // grille (ligne = y, colonne = x)
-    //      x16  x19  x22  x23  x26  x29
-    // y3    AD2  .    .    GM2  .    .
-    // y6    .    ST2  .    CA2  ST2  .
-    // y9    CF2  CA3  HQ3  .    CA3  CF2
-    // y13   .    .    .    GM3  ST3  .
     buildings: [
-                { type: 'airDefense', x: 16, y: 3, level: 2 }, { type: 'goldMine', x: 23, y: 3, level: 2 },
-                { type: 'sarbacaneTower', x: 19, y: 6, level: 2 }, { type: 'cannon', x: 23, y: 6, level: 2 }, { type: 'sarbacaneTower', x: 26, y: 6, level: 2 },
-                { type: 'chickenFarm', x: 16, y: 9, level: 2 }, { type: 'cannon', x: 19, y: 9, level: 3 }, { type: 'hq', x: 22, y: 9, level: 3 }, { type: 'cannon', x: 26, y: 9, level: 3 }, { type: 'chickenFarm', x: 29, y: 9, level: 2 },
-                { type: 'goldMine', x: 23, y: 13, level: 3 }, { type: 'sarbacaneTower', x: 26, y: 13, level: 3 },
+                { type: 'airDefense', x: 19, y: 6, level: 2 }, { type: 'goldMine', x: 23, y: 5, level: 2 },
+                { type: 'sarbacaneTower', x: 21, y: 6, level: 2 }, { type: 'cannon', x: 23, y: 7, level: 2 }, { type: 'sarbacaneTower', x: 25, y: 7, level: 2 },
+                { type: 'chickenFarm', x: 18, y: 8, level: 2 }, { type: 'cannon', x: 20, y: 8, level: 3 }, { type: 'hq', x: 22, y: 9, level: 3 }, { type: 'cannon', x: 25, y: 9, level: 3 }, { type: 'chickenFarm', x: 27, y: 8, level: 2 },
+                { type: 'goldMine', x: 22, y: 12, level: 3 }, { type: 'sarbacaneTower', x: 25, y: 11, level: 3 },
               ],
   },
+  // grille KevinLeDestructeur (h3-2) : x colonnes, y lignes, de x12 à x22, y13 à y22
+  //    12 13 14 15 16 17 18 19 20 21 22
+  // 13  .  .  .  . WS WS WS WS  .  .  .
+  // 14 HQ HQ HQ  . WS WS WS WS  .  .  .
+  // 15 HQ HQ HQ GM GM CF CF GS GS  .  .
+  // 16 HQ HQ HQ GM GM CF CF GS GS  .  .
+  // 17  .  . GM GM CA CA TB TB CP CP CP
+  // 18  .  . GM GM CA CA TB TB CP CP CP
+  // 19  .  .  .  . GS GS MO MO CP CP CP
+  // 20  .  .  .  . GS GS MO MO GM GM  .
+  // 21  .  .  .  . ST ST AD AD GM GM  .
+  // 22  .  .  .  . ST ST AD AD  .  .  .
   {
     id: 'h3-2', hut: 3, name: 'KevinLeDestructeur', loot: { gold: 12139, chicken: 10200 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x1   x3   x4   x5   x6   x8   x9   x10  x11  x16  x17  x19  x23  x26
-    // y2   WS1  .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y3   .    .    .    .    .    .    GM1  .    .    .    .    .    .    .    .
-    // y4   .    .    HQ3  .    .    .    .    .    WS1  .    .    .    .    .    .
-    // y9   .    .    .    .    .    CF3  .    .    .    .    .    .    .    .    CP1
-    // y11  .    .    .    .    .    .    .    .    .    TB1  .    GS3  .    .    .
-    // y14  .    .    .    GM3  .    .    .    .    .    .    .    .    .    .    .
-    // y17  .    .    .    .    .    .    .    .    .    .    .    .    .    MO2  .
-    // y18  .    .    .    .    .    .    .    CA2  .    .    .    .    .    .    .
-    // y24  .    .    .    .    .    .    .    .    .    .    .    .    AD1  .    .
-    // y25  .    GS2  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y31  .    .    .    .    ST1  .    .    .    .    .    .    .    .    .    .
-    // y32  .    .    .    .    .    .    .    .    .    .    GM1  .    .    .    .
-    buildings: [{ type: 'hq', x: 3, y: 4, level: 3 }, { type: 'goldMine', x: 4, y: 14, level: 3 }, { type: 'goldMine', x: 8, y: 3, level: 1 }, { type: 'goldMine', x: 16, y: 32, level: 1 }, { type: 'chickenFarm', x: 6, y: 9, level: 3 }, { type: 'goldStore', x: 1, y: 25, level: 2 }, { type: 'goldStore', x: 17, y: 11, level: 3 }, { type: 'camp', x: 26, y: 9, level: 1 }, { type: 'workshop', x: 0, y: 2, level: 1 }, { type: 'workshop', x: 10, y: 4, level: 1 }, { type: 'cannon', x: 9, y: 18, level: 2 }, { type: 'sarbacaneTower', x: 5, y: 31, level: 1 }, { type: 'mortar', x: 23, y: 17, level: 2 }, { type: 'airDefense', x: 19, y: 24, level: 1 }, { type: 'bombTower', x: 11, y: 11, level: 1 }],
+    buildings: [{ type: 'hq', x: 5, y: 11, level: 3 }, { type: 'goldMine', x: 7, y: 14, level: 3 }, { type: 'goldMine', x: 8, y: 12, level: 1 }, { type: 'goldMine', x: 13, y: 17, level: 1 }, { type: 'chickenFarm', x: 10, y: 12, level: 3 }, { type: 'goldStore', x: 9, y: 16, level: 2 }, { type: 'goldStore', x: 12, y: 12, level: 3 }, { type: 'camp', x: 13, y: 14, level: 1 }, { type: 'workshop', x: 9, y: 10, level: 1 }, { type: 'workshop', x: 11, y: 10, level: 1 }, { type: 'cannon', x: 9, y: 14, level: 2 }, { type: 'sarbacaneTower', x: 9, y: 18, level: 1 }, { type: 'mortar', x: 11, y: 16, level: 2 }, { type: 'airDefense', x: 11, y: 18, level: 1 }, { type: 'bombTower', x: 11, y: 14, level: 1 }],
   },
+  // grille TrouDeBalle (h3-3) : x colonnes, y lignes, de x13 à x22, y14 à y21
+  //    13 14 15 16 17 18 19 20 21 22
+  // 14  . HQ HQ HQ  .  . CF CF  .  .
+  // 15  . HQ HQ HQ BA BA CF CF  .  .
+  // 16  . HQ HQ HQ BA BA  . CF CF  .
+  // 17 CF CF WS WS CP CP CP CF CF  .
+  // 18 CF CF WS WS CP CP CP CP CP CP
+  // 19  .  . WS WS CP CP CP CP CP CP
+  // 20  .  . WS WS ST ST  . CP CP CP
+  // 21  .  .  .  . ST ST  .  .  .  .
   {
     id: 'h3-3', hut: 3, name: 'TrouDeBalle', loot: { gold: 9518, chicken: 12085 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x4   x6   x7   x14  x15  x23  x27  x28
-    // y3   .    .    HQ3  .    BA1  .    .    .    .
-    // y4   .    CF2  .    .    .    .    .    .    .
-    // y8   .    .    .    .    .    .    .    CF3  .
-    // y13  .    .    .    .    .    .    .    .    CF3
-    // y16  .    .    .    WS1  .    .    .    .    .
-    // y17  .    .    .    .    .    .    CP3  .    .
-    // y19  .    .    .    .    .    CP2  .    .    .
-    // y24  .    .    .    .    .    .    .    ST1  .
-    // y33  WS1  .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 6, y: 3, level: 3 }, { type: 'chickenFarm', x: 4, y: 4, level: 2 }, { type: 'chickenFarm', x: 28, y: 13, level: 3 }, { type: 'chickenFarm', x: 27, y: 8, level: 3 }, { type: 'barracks', x: 14, y: 3, level: 1 }, { type: 'camp', x: 15, y: 19, level: 2 }, { type: 'camp', x: 23, y: 17, level: 3 }, { type: 'workshop', x: 0, y: 33, level: 1 }, { type: 'workshop', x: 7, y: 16, level: 1 }, { type: 'sarbacaneTower', x: 27, y: 24, level: 1 }],
+    buildings: [{ type: 'hq', x: 12, y: 11, level: 3 }, { type: 'chickenFarm', x: 11, y: 14, level: 2 }, { type: 'chickenFarm', x: 18, y: 13, level: 3 }, { type: 'chickenFarm', x: 17, y: 11, level: 3 }, { type: 'barracks', x: 15, y: 12, level: 1 }, { type: 'camp', x: 15, y: 14, level: 2 }, { type: 'camp', x: 18, y: 15, level: 3 }, { type: 'workshop', x: 13, y: 16, level: 1 }, { type: 'workshop', x: 13, y: 14, level: 1 }, { type: 'sarbacaneTower', x: 15, y: 17, level: 1 }],
   },
+  // grille PousseAuCrime (h3-4) : x colonnes, y lignes, de x13 à x21, y14 à y20
+  //    13 14 15 16 17 18 19 20 21
+  // 14 HQ HQ HQ LA LA  .  .  .  .
+  // 15 HQ HQ HQ LA LA  .  .  .  .
+  // 16 HQ HQ HQ GM GM  .  .  .  .
+  // 17  . GS GS GM GM TB TB CS CS
+  // 18  . GS GS BA BA TB TB CS CS
+  // 19  .  .  . BA BA CF CF  .  .
+  // 20  .  .  .  .  . CF CF  .  .
   {
     id: 'h3-4', hut: 3, name: 'PousseAuCrime', loot: { gold: 2320, chicken: 10314 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x3   x8   x17  x25  x27  x32
-    // y5   .    .    LA1  .    .    .    .
-    // y8   .    HQ3  .    .    .    .    .
-    // y13  .    .    .    GM3  .    .    .
-    // y15  GS3  .    .    .    .    .    .
-    // y17  .    .    .    .    TB1  .    .
-    // y27  .    .    .    BA2  .    .    .
-    // y32  .    .    .    .    .    CF2  CS2
-    buildings: [{ type: 'hq', x: 3, y: 8, level: 3 }, { type: 'goldMine', x: 17, y: 13, level: 3 }, { type: 'chickenFarm', x: 27, y: 32, level: 2 }, { type: 'goldStore', x: 0, y: 15, level: 3 }, { type: 'chickenStore', x: 32, y: 32, level: 2 }, { type: 'barracks', x: 17, y: 27, level: 2 }, { type: 'lab', x: 8, y: 5, level: 1 }, { type: 'bombTower', x: 25, y: 17, level: 1 }],
+    buildings: [{ type: 'hq', x: 13, y: 16, level: 3 }, { type: 'goldMine', x: 16, y: 18, level: 3 }, { type: 'chickenFarm', x: 18, y: 21, level: 2 }, { type: 'goldStore', x: 14, y: 19, level: 3 }, { type: 'chickenStore', x: 20, y: 19, level: 2 }, { type: 'barracks', x: 16, y: 20, level: 2 }, { type: 'lab', x: 16, y: 16, level: 1 }, { type: 'bombTower', x: 18, y: 19, level: 1 }],
   },
+  // grille CtrlAltDéfaite (h3-5) : x colonnes, y lignes, de x11 à x23, y13 à y21
+  //    11 12 13 14 15 16 17 18 19 20 21 22 23
+  // 13 GM GM  .  .  .  . CP CP CP  .  .  .  .
+  // 14 GM GM ST ST GM GM CP CP CP  .  .  .  .
+  // 15 AD AD ST ST GM GM CP CP CP  .  .  .  .
+  // 16 AD AD CF CF ST ST CS CS HQ HQ HQ GM GM
+  // 17 MO MO CF CF ST ST CS CS HQ HQ HQ GM GM
+  // 18 MO MO  . WS WS CA CA  . HQ HQ HQ  .  .
+  // 19  . CA CA WS WS CA CA TB TB  .  .  .  .
+  // 20  . CA CA  . CS CS  . TB TB  .  .  .  .
+  // 21  .  .  .  . CS CS  .  .  .  .  .  .  .
   {
     id: 'h3-5', hut: 3, name: 'CtrlAltDéfaite', loot: { gold: 13185, chicken: 14115 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x6   x7   x10  x15  x16  x21  x22  x25  x26  x27  x29  x31
-    // y3   .    .    .    .    .    .    CP2  .    .    .    .    .    .
-    // y5   .    .    .    .    GM3  .    .    .    HQ3  .    .    .    .
-    // y6   .    .    .    ST2  .    .    .    .    .    .    .    .    .
-    // y8   .    .    .    .    .    .    .    .    .    .    .    .    GM3
-    // y10  GM3  .    .    .    .    .    .    .    .    .    .    .    .
-    // y14  .    AD1  .    .    .    .    .    .    .    .    .    .    .
-    // y18  .    .    .    CF1  .    .    .    .    .    .    .    .    .
-    // y19  .    .    .    .    .    ST3  .    .    .    .    .    .    .
-    // y20  .    .    MO1  .    .    .    .    .    .    .    .    .    .
-    // y21  .    .    .    WS1  .    .    .    .    .    CS3  .    .    .
-    // y23  .    .    .    .    .    .    .    CA2  .    .    .    .    .
-    // y25  .    .    .    .    .    .    .    .    .    .    .    TB1  .
-    // y26  .    .    .    CA1  .    .    .    .    .    .    .    .    .
-    // y30  .    .    .    .    .    .    .    .    .    .    CS1  .    .
-    buildings: [{ type: 'hq', x: 25, y: 5, level: 3 }, { type: 'goldMine', x: 31, y: 8, level: 3 }, { type: 'goldMine', x: 15, y: 5, level: 3 }, { type: 'goldMine', x: 0, y: 10, level: 3 }, { type: 'chickenFarm', x: 10, y: 18, level: 1 }, { type: 'chickenStore', x: 26, y: 21, level: 3 }, { type: 'chickenStore', x: 27, y: 30, level: 1 }, { type: 'camp', x: 21, y: 3, level: 2 }, { type: 'workshop', x: 10, y: 21, level: 1 }, { type: 'cannon', x: 10, y: 26, level: 1 }, { type: 'cannon', x: 22, y: 23, level: 2 }, { type: 'sarbacaneTower', x: 16, y: 19, level: 3 }, { type: 'sarbacaneTower', x: 10, y: 6, level: 2 }, { type: 'mortar', x: 7, y: 20, level: 1 }, { type: 'airDefense', x: 6, y: 14, level: 1 }, { type: 'bombTower', x: 29, y: 25, level: 1 }],
+    buildings: [{ type: 'hq', x: 21, y: 16, level: 3 }, { type: 'goldMine', x: 24, y: 16, level: 3 }, { type: 'goldMine', x: 17, y: 14, level: 3 }, { type: 'goldMine', x: 13, y: 13, level: 3 }, { type: 'chickenFarm', x: 15, y: 16, level: 1 }, { type: 'chickenStore', x: 19, y: 16, level: 3 }, { type: 'chickenStore', x: 17, y: 20, level: 1 }, { type: 'camp', x: 19, y: 13, level: 2 }, { type: 'workshop', x: 16, y: 18, level: 1 }, { type: 'cannon', x: 14, y: 19, level: 1 }, { type: 'cannon', x: 18, y: 18, level: 2 }, { type: 'sarbacaneTower', x: 17, y: 16, level: 3 }, { type: 'sarbacaneTower', x: 15, y: 14, level: 2 }, { type: 'mortar', x: 13, y: 17, level: 1 }, { type: 'airDefense', x: 13, y: 15, level: 1 }, { type: 'bombTower', x: 20, y: 19, level: 1 }],
   },
+  // grille GérardDuPMU (h3-6) : x colonnes, y lignes, de x14 à x21, y10 à y24
+  //    14 15 16 17 18 19 20 21
+  // 10  .  .  . TB TB  .  .  .
+  // 11  .  .  . TB TB  .  .  .
+  // 12  .  .  . CP CP CP  .  .
+  // 13  . GM GM CP CP CP  .  .
+  // 14  . GM GM CP CP CP  .  .
+  // 15 CA CA CA CA CS CS ST ST
+  // 16 CA CA CA CA CS CS ST ST
+  // 17  . LA LA GS GS AD AD  .
+  // 18  . LA LA GS GS AD AD  .
+  // 19 HQ HQ HQ CF CF GM GM  .
+  // 20 HQ HQ HQ CF CF GM GM  .
+  // 21 HQ HQ HQ ST ST ST ST  .
+  // 22  .  .  . ST ST ST ST  .
+  // 23  .  .  . GM GM  .  .  .
+  // 24  .  .  . GM GM  .  .  .
   {
     id: 'h3-6', hut: 3, name: 'GérardDuPMU', loot: { gold: 14174, chicken: 8110 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x2   x4   x7   x9   x11  x12  x13  x14  x20  x21  x27  x31  x33
-    // y0   GM1  .    .    .    TB1  .    .    .    .    .    .    .    .    .
-    // y5   .    .    .    .    .    .    CA1  .    .    .    .    ST3  .    .
-    // y8   .    CP3  .    .    .    .    .    .    .    CS2  .    .    .    .
-    // y13  .    .    CA2  .    .    .    .    .    .    .    .    .    AD1  .
-    // y14  .    .    .    .    .    .    .    GS3  .    .    .    .    .    .
-    // y15  .    LA3  .    .    .    .    .    .    .    .    .    .    .    .
-    // y17  .    .    .    .    .    .    .    .    .    .    .    .    .    GM3
-    // y19  .    .    .    .    .    .    .    .    CF1  .    .    .    .    .
-    // y25  .    .    .    HQ3  .    .    .    .    .    .    .    .    .    .
-    // y30  .    .    .    .    .    .    .    .    .    .    ST3  .    .    .
-    // y33  .    .    .    .    .    ST1  .    .    .    GM1  .    .    .    .
-    buildings: [{ type: 'hq', x: 7, y: 25, level: 3 }, { type: 'goldMine', x: 33, y: 17, level: 3 }, { type: 'goldMine', x: 20, y: 33, level: 1 }, { type: 'goldMine', x: 0, y: 0, level: 1 }, { type: 'chickenFarm', x: 14, y: 19, level: 1 }, { type: 'goldStore', x: 13, y: 14, level: 3 }, { type: 'chickenStore', x: 20, y: 8, level: 2 }, { type: 'camp', x: 2, y: 8, level: 3 }, { type: 'lab', x: 2, y: 15, level: 3 }, { type: 'cannon', x: 4, y: 13, level: 2 }, { type: 'cannon', x: 12, y: 5, level: 1 }, { type: 'sarbacaneTower', x: 11, y: 33, level: 1 }, { type: 'sarbacaneTower', x: 21, y: 30, level: 3 }, { type: 'sarbacaneTower', x: 27, y: 5, level: 3 }, { type: 'airDefense', x: 31, y: 13, level: 1 }, { type: 'bombTower', x: 9, y: 0, level: 1 }],
+    buildings: [{ type: 'hq', x: 11, y: 17, level: 3 }, { type: 'goldMine', x: 16, y: 17, level: 3 }, { type: 'goldMine', x: 14, y: 21, level: 1 }, { type: 'goldMine', x: 12, y: 11, level: 1 }, { type: 'chickenFarm', x: 14, y: 17, level: 1 }, { type: 'goldStore', x: 14, y: 15, level: 3 }, { type: 'chickenStore', x: 15, y: 13, level: 2 }, { type: 'camp', x: 14, y: 10, level: 3 }, { type: 'lab', x: 12, y: 15, level: 3 }, { type: 'cannon', x: 11, y: 13, level: 2 }, { type: 'cannon', x: 13, y: 13, level: 1 }, { type: 'sarbacaneTower', x: 14, y: 19, level: 1 }, { type: 'sarbacaneTower', x: 16, y: 19, level: 3 }, { type: 'sarbacaneTower', x: 17, y: 13, level: 3 }, { type: 'airDefense', x: 16, y: 15, level: 1 }, { type: 'bombTower', x: 14, y: 8, level: 1 }],
   },
+  // grille AimDeMoule (h3-7) : x colonnes, y lignes, de x13 à x22, y13 à y22
+  //    13 14 15 16 17 18 19 20 21 22
+  // 13  .  .  .  . HQ HQ HQ  .  .  .
+  // 14  .  . LA LA HQ HQ HQ CS CS  .
+  // 15  .  . LA LA HQ HQ HQ CS CS  .
+  // 16  .  . AD AD  .  . ST ST  .  .
+  // 17 CA CA AD AD GM GM ST ST CA CA
+  // 18 CA CA CF CF GM GM ST ST CA CA
+  // 19  .  . CF CF ST ST ST ST MO MO
+  // 20  .  . CF CF ST ST GM GM MO MO
+  // 21  .  . CF CF CA CA GM GM  .  .
+  // 22  .  .  .  . CA CA  .  .  .  .
   {
     id: 'h3-7', hut: 3, name: 'AimDeMoule', loot: { gold: 7454, chicken: 4588 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x1   x2   x4   x10  x16  x20  x22  x24  x25  x29  x31
-    // y4   .    .    .    .    .    HQ3  .    .    .    .    .    .
-    // y7   .    .    .    .    .    .    CS2  .    .    .    .    .
-    // y8   .    .    .    .    .    .    .    .    .    CA3  .    .
-    // y9   .    .    .    .    AD2  .    .    .    .    .    .    .
-    // y12  LA3  .    .    .    .    .    .    .    .    .    .    .
-    // y13  .    .    .    .    .    .    .    .    ST2  .    .    .
-    // y16  .    .    CA2  .    .    .    .    .    .    .    .    .
-    // y17  .    .    .    .    .    GM2  .    .    .    .    .    .
-    // y18  .    CF1  .    .    .    .    .    .    .    .    ST1  .
-    // y21  .    .    .    .    .    .    .    .    .    .    .    GM2
-    // y23  .    .    .    CF3  .    .    .    .    .    .    .    .
-    // y25  .    .    .    .    .    ST3  .    .    .    .    .    .
-    // y33  .    .    .    .    .    .    .    CA2  .    .    MO2  .
-    buildings: [{ type: 'hq', x: 16, y: 4, level: 3 }, { type: 'goldMine', x: 31, y: 21, level: 2 }, { type: 'goldMine', x: 16, y: 17, level: 2 }, { type: 'chickenFarm', x: 1, y: 18, level: 1 }, { type: 'chickenFarm', x: 4, y: 23, level: 3 }, { type: 'chickenStore', x: 20, y: 7, level: 2 }, { type: 'lab', x: 0, y: 12, level: 3 }, { type: 'cannon', x: 25, y: 8, level: 3 }, { type: 'cannon', x: 2, y: 16, level: 2 }, { type: 'cannon', x: 22, y: 33, level: 2 }, { type: 'sarbacaneTower', x: 16, y: 25, level: 3 }, { type: 'sarbacaneTower', x: 24, y: 13, level: 2 }, { type: 'sarbacaneTower', x: 29, y: 18, level: 1 }, { type: 'mortar', x: 29, y: 33, level: 2 }, { type: 'airDefense', x: 10, y: 9, level: 2 }],
+    buildings: [{ type: 'hq', x: 16, y: 13, level: 3 }, { type: 'goldMine', x: 18, y: 20, level: 2 }, { type: 'goldMine', x: 16, y: 17, level: 2 }, { type: 'chickenFarm', x: 14, y: 18, level: 1 }, { type: 'chickenFarm', x: 14, y: 20, level: 3 }, { type: 'chickenStore', x: 19, y: 14, level: 2 }, { type: 'lab', x: 14, y: 14, level: 3 }, { type: 'cannon', x: 20, y: 17, level: 3 }, { type: 'cannon', x: 12, y: 17, level: 2 }, { type: 'cannon', x: 16, y: 21, level: 2 }, { type: 'sarbacaneTower', x: 16, y: 19, level: 3 }, { type: 'sarbacaneTower', x: 18, y: 16, level: 2 }, { type: 'sarbacaneTower', x: 18, y: 18, level: 1 }, { type: 'mortar', x: 20, y: 19, level: 2 }, { type: 'airDefense', x: 14, y: 16, level: 2 }],
   },
+  // grille JambonBeurre (h3-8) : x colonnes, y lignes, de x12 à x23, y13 à y21
+  //    12 13 14 15 16 17 18 19 20 21 22 23
+  // 13  .  .  .  .  .  .  .  .  . HQ HQ HQ
+  // 14  .  .  . CS CS AD AD CS CS HQ HQ HQ
+  // 15  .  .  . CS CS AD AD CS CS HQ HQ HQ
+  // 16 WS WS ST ST CF CF ST ST TB TB CF CF
+  // 17 WS WS ST ST CF CF ST ST TB TB CF CF
+  // 18  .  .  . LA LA CS CS CA CA  .  .  .
+  // 19  .  .  . LA LA CS CS CA CA  .  .  .
+  // 20  .  .  .  .  . MO MO  .  .  .  .  .
+  // 21  .  .  .  .  . MO MO  .  .  .  .  .
   {
     id: 'h3-8', hut: 3, name: 'JambonBeurre', loot: { gold: 10823, chicken: 2729 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x3   x4   x8   x11  x14  x18  x20  x22  x26  x29  x32
-    // y5   .    .    .    .    .    .    .    .    CS3  HQ3  .    .
-    // y9   .    .    .    .    .    .    .    AD1  .    .    .    .
-    // y13  .    CS2  .    .    .    .    ST1  .    .    CF3  .    .
-    // y16  .    .    .    .    .    .    .    .    TB1  .    .    .
-    // y19  .    .    .    .    .    CF1  .    .    .    .    .    .
-    // y22  .    .    WS1  .    .    .    .    .    .    .    CA1  .
-    // y25  .    .    .    ST2  .    .    .    .    .    .    .    .
-    // y26  LA1  .    .    .    CS2  .    .    .    .    .    .    .
-    // y29  .    .    .    .    .    .    .    .    .    .    .    MO1
-    buildings: [{ type: 'hq', x: 26, y: 5, level: 3 }, { type: 'chickenFarm', x: 14, y: 19, level: 1 }, { type: 'chickenFarm', x: 26, y: 13, level: 3 }, { type: 'chickenStore', x: 3, y: 13, level: 2 }, { type: 'chickenStore', x: 11, y: 26, level: 2 }, { type: 'chickenStore', x: 22, y: 5, level: 3 }, { type: 'lab', x: 1, y: 26, level: 1 }, { type: 'workshop', x: 4, y: 22, level: 1 }, { type: 'cannon', x: 29, y: 22, level: 1 }, { type: 'sarbacaneTower', x: 18, y: 13, level: 1 }, { type: 'sarbacaneTower', x: 8, y: 25, level: 2 }, { type: 'mortar', x: 32, y: 29, level: 1 }, { type: 'airDefense', x: 20, y: 9, level: 1 }, { type: 'bombTower', x: 22, y: 16, level: 1 }],
+    buildings: [{ type: 'hq', x: 21, y: 14, level: 3 }, { type: 'chickenFarm', x: 16, y: 17, level: 1 }, { type: 'chickenFarm', x: 22, y: 17, level: 3 }, { type: 'chickenStore', x: 15, y: 15, level: 2 }, { type: 'chickenStore', x: 17, y: 19, level: 2 }, { type: 'chickenStore', x: 19, y: 15, level: 3 }, { type: 'lab', x: 15, y: 19, level: 1 }, { type: 'workshop', x: 12, y: 17, level: 1 }, { type: 'cannon', x: 19, y: 19, level: 1 }, { type: 'sarbacaneTower', x: 18, y: 17, level: 1 }, { type: 'sarbacaneTower', x: 14, y: 17, level: 2 }, { type: 'mortar', x: 17, y: 21, level: 1 }, { type: 'airDefense', x: 17, y: 15, level: 1 }, { type: 'bombTower', x: 20, y: 17, level: 1 }],
   },
+  // grille PetitMaisToxique (h3-9) : x colonnes, y lignes, de x12 à x23, y12 à y22
+  //    12 13 14 15 16 17 18 19 20 21 22 23
+  // 12  .  .  .  .  .  . CS CS  .  .  .  .
+  // 13  .  .  .  .  .  . CS CS  . CA CA  .
+  // 14  .  .  . AD AD WS WS GS GS CA CA  .
+  // 15  .  .  . AD AD WS WS GS GS HQ HQ HQ
+  // 16 TB TB CA CA CP CP CP CF CF HQ HQ HQ
+  // 17 TB TB CA CA CP CP CP CF CF HQ HQ HQ
+  // 18  .  . CF CF CP CP CP CS CS ST ST  .
+  // 19  .  . CF CF  . GS GS CS CS ST ST  .
+  // 20  .  . CP CP CP GS GS  .  .  .  .  .
+  // 21  .  . CP CP CP  .  .  .  .  .  .  .
+  // 22  .  . CP CP CP  .  .  .  .  .  .  .
   {
     id: 'h3-9', hut: 3, name: 'PetitMaisToxique', loot: { gold: 6939, chicken: 3431 },
-    // grille (ligne = y, colonne = x)
-    //      x3   x4   x5   x7   x9   x10  x17  x19  x20  x21  x24  x28  x31
-    // y1   .    .    .    .    .    .    .    CS3  .    .    .    .    .
-    // y2   .    .    .    .    .    .    .    .    .    .    .    .    CA2
-    // y3   AD2  .    .    .    .    .    .    .    .    .    .    .    .
-    // y4   .    .    .    .    WS1  .    .    .    .    .    .    .    .
-    // y6   .    .    .    .    .    .    .    .    GS2  .    .    .    .
-    // y7   .    .    .    .    .    .    .    .    .    .    HQ3  .    .
-    // y9   .    .    .    CP1  .    .    CF3  .    .    .    .    .    .
-    // y10  .    CA3  .    .    .    .    .    .    .    .    .    .    .
-    // y13  .    .    .    .    .    .    .    .    .    CS3  .    ST3  .
-    // y20  TB1  .    .    .    .    .    .    .    .    .    .    .    .
-    // y21  .    .    CF1  .    .    .    .    .    .    .    .    .    .
-    // y24  .    .    .    .    .    GS3  .    .    .    .    .    .    .
-    // y30  .    .    .    .    CP1  .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 24, y: 7, level: 3 }, { type: 'chickenFarm', x: 17, y: 9, level: 3 }, { type: 'chickenFarm', x: 5, y: 21, level: 1 }, { type: 'goldStore', x: 10, y: 24, level: 3 }, { type: 'goldStore', x: 20, y: 6, level: 2 }, { type: 'chickenStore', x: 21, y: 13, level: 3 }, { type: 'chickenStore', x: 19, y: 1, level: 3 }, { type: 'camp', x: 9, y: 30, level: 1 }, { type: 'camp', x: 7, y: 9, level: 1 }, { type: 'workshop', x: 9, y: 4, level: 1 }, { type: 'cannon', x: 31, y: 2, level: 2 }, { type: 'cannon', x: 4, y: 10, level: 3 }, { type: 'sarbacaneTower', x: 28, y: 13, level: 3 }, { type: 'airDefense', x: 3, y: 3, level: 2 }, { type: 'bombTower', x: 3, y: 20, level: 1 }],
+    buildings: [{ type: 'hq', x: 17, y: 10, level: 3 }, { type: 'chickenFarm', x: 15, y: 11, level: 3 }, { type: 'chickenFarm', x: 10, y: 13, level: 1 }, { type: 'goldStore', x: 13, y: 14, level: 3 }, { type: 'goldStore', x: 15, y: 9, level: 2 }, { type: 'chickenStore', x: 15, y: 13, level: 3 }, { type: 'chickenStore', x: 14, y: 7, level: 3 }, { type: 'camp', x: 10, y: 15, level: 1 }, { type: 'camp', x: 12, y: 11, level: 1 }, { type: 'workshop', x: 13, y: 9, level: 1 }, { type: 'cannon', x: 17, y: 8, level: 2 }, { type: 'cannon', x: 10, y: 11, level: 3 }, { type: 'sarbacaneTower', x: 17, y: 13, level: 3 }, { type: 'airDefense', x: 11, y: 9, level: 2 }, { type: 'bombTower', x: 8, y: 11, level: 1 }],
   },
 
 
@@ -1255,206 +1368,193 @@ export const SEARCH_BASES: GoblinBase[] = [
     /////////////////////////////////////
     /////////////////////////////////////
 
+  // grille MasterDuLobby (h4-0) : x colonnes, y lignes, de x11 à x24, y10 à y24
+  //    11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 10  .  .  .  .  . CS CS  .  .  .  .  .  .  .
+  // 11  .  .  .  .  . CS CS HQ HQ HQ  .  .  .  .
+  // 12  .  .  .  .  . AD AD HQ HQ HQ BR BR ST ST
+  // 13  .  .  .  .  . AD AD HQ HQ HQ BR BR ST ST
+  // 14  .  .  .  . MO MO GS GS GM GM GS GS ST ST
+  // 15  .  .  .  . MO MO GS GS GM GM GS GS ST ST
+  // 16 BA BA CP CP CP TB TB CP CP CP GM GM ST ST
+  // 17 BA BA CP CP CP TB TB CP CP CP GM GM ST ST
+  // 18  .  . CP CP CP TB TB CP CP CP ST ST  .  .
+  // 19  .  .  . AD AD TB TB MO MO  . ST ST  .  .
+  // 20  .  .  . AD AD CS CS MO MO  .  .  .  .  .
+  // 21  .  .  .  .  . CS CS GS GS  .  .  .  .  .
+  // 22  .  .  .  .  .  .  . GS GS  .  .  .  .  .
+  // 23  .  .  .  .  .  .  . CS CS  .  .  .  .  .
+  // 24  .  .  .  .  .  .  . CS CS  .  .  .  .  .
   {
     id: 'h4-0', hut: 4, name: 'MasterDuLobby', loot: { gold: 8912, chicken: 23750 },
-    // grille (ligne = y, colonne = x)
-    //      x3   x6   x7   x8   x9   x11  x15  x17  x18  x19  x22  x25  x26  x28  x32  x33
-    // y0   .    .    .    .    .    CS3  .    .    .    .    .    .    .    .    .    .
-    // y2   .    .    .    .    .    .    .    .    .    .    .    .    .    .    ST3  .
-    // y5   .    .    .    .    AD2  .    .    .    .    .    .    HQ4  .    .    .    .
-    // y7   .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    BR1
-    // y10  .    .    MO1  .    .    .    .    .    .    GM2  .    .    .    .    .    .
-    // y11  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    ST2
-    // y12  .    .    .    .    .    .    GS4  .    .    .    .    .    .    GS3  .    .
-    // y16  .    .    .    .    .    .    .    .    .    CP4  GM1  .    ST2  .    .    .
-    // y19  .    .    .    TB1  .    .    .    .    .    MO4  .    .    .    .    .    .
-    // y21  BA1  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y22  .    .    .    CP3  .    .    .    .    .    .    .    .    .    .    .    .
-    // y23  .    .    .    .    .    .    .    .    .    .    .    .    .    ST3  .    .
-    // y25  .    AD4  .    .    .    .    .    GS2  .    .    .    .    .    .    .    .
-    // y28  .    .    .    .    .    CS1  .    .    .    .    .    .    .    .    .    .
-    // y29  .    .    .    .    .    .    TB1  .    .    .    .    .    .    .    .    .
-    // y31  .    .    .    .    .    .    .    .    CS2  .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 25, y: 5, level: 4 }, { type: 'goldMine', x: 19, y: 10, level: 2 }, { type: 'goldMine', x: 22, y: 16, level: 1 }, { type: 'goldStore', x: 15, y: 12, level: 4 }, { type: 'goldStore', x: 17, y: 25, level: 2 }, { type: 'goldStore', x: 28, y: 12, level: 3 }, { type: 'chickenStore', x: 11, y: 28, level: 1 }, { type: 'chickenStore', x: 18, y: 31, level: 2 }, { type: 'chickenStore', x: 11, y: 0, level: 3 }, { type: 'barracks', x: 3, y: 21, level: 1 }, { type: 'aerialBarracks', x: 33, y: 7, level: 1 }, { type: 'camp', x: 8, y: 22, level: 3 }, { type: 'camp', x: 19, y: 16, level: 4 }, { type: 'sarbacaneTower', x: 32, y: 2, level: 3 }, { type: 'sarbacaneTower', x: 28, y: 23, level: 3 }, { type: 'sarbacaneTower', x: 26, y: 16, level: 2 }, { type: 'sarbacaneTower', x: 33, y: 11, level: 2 }, { type: 'mortar', x: 7, y: 10, level: 1 }, { type: 'mortar', x: 19, y: 19, level: 4 }, { type: 'airDefense', x: 6, y: 25, level: 4 }, { type: 'airDefense', x: 9, y: 5, level: 2 }, { type: 'bombTower', x: 8, y: 19, level: 1 }, { type: 'bombTower', x: 15, y: 29, level: 1 }],
+    buildings: [{ type: 'hq', x: 18, y: 11, level: 4 }, { type: 'goldMine', x: 19, y: 14, level: 2 }, { type: 'goldMine', x: 21, y: 16, level: 1 }, { type: 'goldStore', x: 17, y: 14, level: 4 }, { type: 'goldStore', x: 18, y: 21, level: 2 }, { type: 'goldStore', x: 21, y: 14, level: 3 }, { type: 'chickenStore', x: 16, y: 20, level: 1 }, { type: 'chickenStore', x: 18, y: 23, level: 2 }, { type: 'chickenStore', x: 16, y: 10, level: 3 }, { type: 'barracks', x: 11, y: 16, level: 1 }, { type: 'aerialBarracks', x: 21, y: 12, level: 1 }, { type: 'camp', x: 13, y: 16, level: 3 }, { type: 'camp', x: 18, y: 16, level: 4 }, { type: 'sarbacaneTower', x: 23, y: 12, level: 3 }, { type: 'sarbacaneTower', x: 21, y: 18, level: 3 }, { type: 'sarbacaneTower', x: 23, y: 16, level: 2 }, { type: 'sarbacaneTower', x: 23, y: 14, level: 2 }, { type: 'mortar', x: 15, y: 14, level: 1 }, { type: 'mortar', x: 18, y: 19, level: 4 }, { type: 'airDefense', x: 14, y: 19, level: 4 }, { type: 'airDefense', x: 16, y: 12, level: 2 }, { type: 'bombTower', x: 16, y: 16, level: 1 }, { type: 'bombTower', x: 16, y: 18, level: 1 }],
   },
+  // grille Raclette.exe (h4-1) : x colonnes, y lignes, de x10 à x24, y12 à y22
+  //    10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 12  .  .  .  . TB TB  .  .  .  . CS CS  .  .  .
+  // 13  .  . GS GS TB TB CA CA CF CF CS CS  .  .  .
+  // 14  .  . GS GS MO MO CA CA CF CF TB TB CA CA  .
+  // 15 GM GM CF CF MO MO CS CS AD AD TB TB CA CA  .
+  // 16 GM GM CF CF CA CA CS CS AD AD  . MO MO BR BR
+  // 17  .  . CS CS CA CA  . GS GS CF CF MO MO BR BR
+  // 18  .  . CS CS HQ HQ HQ GS GS CF CF CF CF  .  .
+  // 19  .  .  .  . HQ HQ HQ GM GM GS GS CF CF  .  .
+  // 20  .  .  .  . HQ HQ HQ GM GM GS GS  .  .  .  .
+  // 21  .  .  .  .  .  .  . BA BA  .  .  .  .  .  .
+  // 22  .  .  .  .  .  .  . BA BA  .  .  .  .  .  .
   {
     id: 'h4-1', hut: 4, name: 'Raclette.exe', loot: { gold: 24513, chicken: 18323 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x3   x5   x6   x7   x10  x12  x14  x15  x19  x20  x22  x24  x25  x26  x27  x29  x32
-    // y0   .    .    .    .    .    .    .    .    .    .    .    .    .    CS1  .    .    .    .
-    // y4   .    .    .    .    .    TB1  .    .    .    .    .    .    .    .    .    .    .    .
-    // y5   .    .    GS2  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y6   .    .    .    .    .    .    MO2  .    .    .    .    .    .    .    .    CA1  .    .
-    // y7   .    .    .    .    .    .    .    CA4  .    .    .    .    .    TB1  .    .    .    .
-    // y11  .    .    .    CF3  .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y13  .    .    .    .    .    .    .    .    CS2  AD2  .    .    .    .    .    .    .    .
-    // y14  .    .    .    .    .    .    .    .    .    .    .    .    .    .    CF3  .    .    .
-    // y15  GM2  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y17  CA4  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y18  .    .    .    .    .    .    .    .    .    .    .    GS2  .    .    .    .    .    .
-    // y20  .    .    .    .    .    .    .    .    .    .    .    .    CF4  .    .    .    .    .
-    // y21  .    HQ4  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y23  .    .    .    .    .    .    .    .    .    .    .    .    .    GS1  .    .    .    .
-    // y25  .    .    .    .    .    .    .    .    .    .    GM3  .    .    .    MO3  .    .    .
-    // y30  .    .    .    .    .    .    .    .    .    .    BA2  .    .    .    .    .    .    .
-    // y31  .    .    .    .    CS1  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y32  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    BR2
-    // y33  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    CF4  .
-    buildings: [{ type: 'hq', x: 3, y: 21, level: 4 }, { type: 'goldMine', x: 20, y: 25, level: 3 }, { type: 'goldMine', x: 1, y: 15, level: 2 }, { type: 'chickenFarm', x: 24, y: 20, level: 4 }, { type: 'chickenFarm', x: 26, y: 14, level: 3 }, { type: 'chickenFarm', x: 29, y: 33, level: 4 }, { type: 'chickenFarm', x: 6, y: 11, level: 3 }, { type: 'goldStore', x: 22, y: 18, level: 2 }, { type: 'goldStore', x: 5, y: 5, level: 2 }, { type: 'goldStore', x: 25, y: 23, level: 1 }, { type: 'chickenStore', x: 25, y: 0, level: 1 }, { type: 'chickenStore', x: 15, y: 13, level: 2 }, { type: 'chickenStore', x: 7, y: 31, level: 1 }, { type: 'barracks', x: 20, y: 30, level: 2 }, { type: 'aerialBarracks', x: 32, y: 32, level: 2 }, { type: 'cannon', x: 1, y: 17, level: 4 }, { type: 'cannon', x: 14, y: 7, level: 4 }, { type: 'cannon', x: 27, y: 6, level: 1 }, { type: 'mortar', x: 12, y: 6, level: 2 }, { type: 'mortar', x: 26, y: 25, level: 3 }, { type: 'airDefense', x: 19, y: 13, level: 2 }, { type: 'bombTower', x: 25, y: 7, level: 1 }, { type: 'bombTower', x: 10, y: 4, level: 1 }],
+    buildings: [{ type: 'hq', x: 14, y: 19, level: 4 }, { type: 'goldMine', x: 17, y: 20, level: 3 }, { type: 'goldMine', x: 10, y: 16, level: 2 }, { type: 'chickenFarm', x: 19, y: 18, level: 4 }, { type: 'chickenFarm', x: 18, y: 14, level: 3 }, { type: 'chickenFarm', x: 21, y: 19, level: 4 }, { type: 'chickenFarm', x: 12, y: 16, level: 3 }, { type: 'goldStore', x: 17, y: 18, level: 2 }, { type: 'goldStore', x: 12, y: 14, level: 2 }, { type: 'goldStore', x: 19, y: 20, level: 1 }, { type: 'chickenStore', x: 20, y: 13, level: 1 }, { type: 'chickenStore', x: 16, y: 16, level: 2 }, { type: 'chickenStore', x: 12, y: 18, level: 1 }, { type: 'barracks', x: 17, y: 22, level: 2 }, { type: 'aerialBarracks', x: 23, y: 17, level: 2 }, { type: 'cannon', x: 14, y: 17, level: 4 }, { type: 'cannon', x: 16, y: 14, level: 4 }, { type: 'cannon', x: 22, y: 15, level: 1 }, { type: 'mortar', x: 14, y: 15, level: 2 }, { type: 'mortar', x: 21, y: 17, level: 3 }, { type: 'airDefense', x: 18, y: 16, level: 2 }, { type: 'bombTower', x: 20, y: 15, level: 1 }, { type: 'bombTower', x: 14, y: 13, level: 1 }],
   },
+  // grille NoScopeMaMère (h4-2) : x colonnes, y lignes, de x11 à x24, y11 à y24
+  //    11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 11  .  .  .  .  .  .  . CF CF  .  .  .  .  .
+  // 12  .  .  .  .  .  .  . CF CF  .  . CS CS  .
+  // 13  .  .  .  .  .  .  . CA CA ST ST CS CS  .
+  // 14  .  .  .  .  .  .  . CA CA ST ST HQ HQ HQ
+  // 15  .  .  .  .  . CA CA GS GS CS CS HQ HQ HQ
+  // 16  .  .  .  .  . CA CA GS GS CS CS HQ HQ HQ
+  // 17 BR BR LA LA CP CP CP ST ST CA CA CA CA  .
+  // 18 BR BR LA LA CP CP CP ST ST CA CA CA CA  .
+  // 19  . BA BA  . CP CP CP AD AD WS WS  .  .  .
+  // 20  . BA BA CF CF CS CS AD AD WS WS  .  .  .
+  // 21  .  .  . CF CF CS CS GM GM  .  .  .  .  .
+  // 22  .  .  . CS CS AD AD GM GM  .  .  .  .  .
+  // 23  .  .  . CS CS AD AD GM GM  .  .  .  .  .
+  // 24  .  .  .  .  .  .  . GM GM  .  .  .  .  .
   {
     id: 'h4-2', hut: 4, name: 'NoScopeMaMère', loot: { gold: 22680, chicken: 25729 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x5   x6   x8   x11  x14  x17  x18  x20  x21  x22  x24  x25  x26  x27  x29  x31  x32
-    // y1   .    CA4  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y4   .    .    .    .    .    .    .    CF4  .    .    .    .    .    .    .    .    .    .
-    // y5   .    .    .    .    .    .    .    .    .    .    ST2  .    .    .    .    .    .    CS4
-    // y8   .    .    .    .    .    .    .    .    .    .    .    .    HQ4  .    .    .    .    .
-    // y10  .    .    .    .    .    .    .    .    CA1  .    .    .    .    .    .    .    .    .
-    // y15  .    .    .    .    .    .    .    .    .    .    .    GS3  .    .    .    .    .    .
-    // y16  .    .    .    .    CP1  .    .    .    .    .    .    .    .    .    .    .    .    CS4
-    // y19  .    .    .    .    .    .    .    .    ST2  .    .    .    .    .    .    .    .    .
-    // y21  LA4  .    .    .    .    .    .    .    .    .    .    .    .    CA1  .    .    .    .
-    // y23  .    .    .    .    .    .    .    .    .    .    .    .    .    .    WS1  .    .    .
-    // y24  .    .    .    .    .    .    .    .    .    AD2  .    .    .    .    .    CA2  .    .
-    // y25  BR2  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y26  .    .    BA4  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y27  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    GM1  .
-    // y30  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    GM2  .
-    // y31  .    .    .    AD2  .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y32  .    CS3  .    .    .    CF2  .    .    .    .    .    .    .    .    .    .    .    .
-    // y33  .    .    .    .    .    .    CS3  .    .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 25, y: 8, level: 4 }, { type: 'goldMine', x: 31, y: 30, level: 2 }, { type: 'goldMine', x: 31, y: 27, level: 1 }, { type: 'chickenFarm', x: 14, y: 32, level: 2 }, { type: 'chickenFarm', x: 18, y: 4, level: 4 }, { type: 'goldStore', x: 24, y: 15, level: 3 }, { type: 'chickenStore', x: 5, y: 32, level: 3 }, { type: 'chickenStore', x: 32, y: 5, level: 4 }, { type: 'chickenStore', x: 32, y: 16, level: 4 }, { type: 'chickenStore', x: 17, y: 33, level: 3 }, { type: 'barracks', x: 6, y: 26, level: 4 }, { type: 'aerialBarracks', x: 1, y: 25, level: 2 }, { type: 'camp', x: 11, y: 16, level: 1 }, { type: 'lab', x: 1, y: 21, level: 4 }, { type: 'workshop', x: 27, y: 23, level: 1 }, { type: 'cannon', x: 20, y: 10, level: 1 }, { type: 'cannon', x: 5, y: 1, level: 4 }, { type: 'cannon', x: 26, y: 21, level: 1 }, { type: 'cannon', x: 29, y: 24, level: 2 }, { type: 'sarbacaneTower', x: 22, y: 5, level: 2 }, { type: 'sarbacaneTower', x: 20, y: 19, level: 2 }, { type: 'airDefense', x: 21, y: 24, level: 2 }, { type: 'airDefense', x: 8, y: 31, level: 2 }],
+    buildings: [{ type: 'hq', x: 23, y: 16, level: 4 }, { type: 'goldMine', x: 19, y: 25, level: 2 }, { type: 'goldMine', x: 19, y: 23, level: 1 }, { type: 'chickenFarm', x: 15, y: 22, level: 2 }, { type: 'chickenFarm', x: 19, y: 13, level: 4 }, { type: 'goldStore', x: 19, y: 17, level: 3 }, { type: 'chickenStore', x: 15, y: 24, level: 3 }, { type: 'chickenStore', x: 23, y: 14, level: 4 }, { type: 'chickenStore', x: 21, y: 17, level: 4 }, { type: 'chickenStore', x: 17, y: 22, level: 3 }, { type: 'barracks', x: 13, y: 21, level: 4 }, { type: 'aerialBarracks', x: 12, y: 19, level: 2 }, { type: 'camp', x: 16, y: 19, level: 1 }, { type: 'lab', x: 14, y: 19, level: 4 }, { type: 'workshop', x: 21, y: 21, level: 1 }, { type: 'cannon', x: 19, y: 15, level: 1 }, { type: 'cannon', x: 17, y: 17, level: 4 }, { type: 'cannon', x: 21, y: 19, level: 1 }, { type: 'cannon', x: 23, y: 19, level: 2 }, { type: 'sarbacaneTower', x: 21, y: 15, level: 2 }, { type: 'sarbacaneTower', x: 19, y: 19, level: 2 }, { type: 'airDefense', x: 19, y: 21, level: 2 }, { type: 'airDefense', x: 17, y: 24, level: 2 }],
   },
+  // grille 0KDA1Cerveau (h4-3) : x colonnes, y lignes, de x11 à x23, y10 à y25
+  //    11 12 13 14 15 16 17 18 19 20 21 22 23
+  // 10  .  .  .  . GS GS  .  .  .  .  .  .  .
+  // 11  .  .  .  . GS GS  . CP CP CP  .  .  .
+  // 12  .  .  .  . CP CP CP CP CP CP ST ST  .
+  // 13 CS CS CA CA CP CP CP CP CP CP ST ST  .
+  // 14 CS CS CA CA CP CP CP  . HQ HQ HQ  .  .
+  // 15 CA CA MO MO BA BA CF CF HQ HQ HQ TB TB
+  // 16 CA CA MO MO BA BA CF CF HQ HQ HQ TB TB
+  // 17 CF CF CS CS GS GS CS CS AD AD  .  .  .
+  // 18 CF CF CS CS GS GS CS CS AD AD  .  .  .
+  // 19  .  .  .  . CP CP CP  .  .  .  .  .  .
+  // 20  .  .  .  . CP CP CP  .  .  .  .  .  .
+  // 21  .  .  .  . CP CP CP  .  .  .  .  .  .
+  // 22  .  .  .  . MO MO  .  .  .  .  .  .  .
+  // 23  .  .  .  . MO MO  .  .  .  .  .  .  .
+  // 24  .  .  .  . CS CS  .  .  .  .  .  .  .
+  // 25  .  .  .  . CS CS  .  .  .  .  .  .  .
   {
     id: 'h4-3', hut: 4, name: '0KDA1Cerveau', loot: { gold: 5969, chicken: 14470 },
-    // grille (ligne = y, colonne = x)
-    //      x2   x5   x8   x9   x11  x14  x15  x17  x19  x21  x23  x25  x30  x33
-    // y0   .    .    .    .    .    .    .    .    .    .    .    CP4  .    .
-    // y1   .    .    .    CA4  .    .    .    .    .    .    .    .    ST3  .
-    // y2   CS1  .    .    .    .    GS4  .    .    .    .    .    .    .    .
-    // y3   .    .    .    .    .    .    .    .    .    .    HQ4  .    .    TB2
-    // y4   .    .    .    .    .    .    CP4  .    .    CF3  .    .    .    .
-    // y10  .    CA1  .    .    .    .    .    .    .    .    .    .    .    .
-    // y11  .    .    .    .    .    .    .    BA4  .    .    .    .    .    .
-    // y13  .    .    .    .    MO1  .    .    .    .    .    .    .    .    .
-    // y14  .    .    CS1  .    .    .    .    .    .    .    .    .    .    .
-    // y16  .    .    .    .    .    .    .    .    .    .    .    .    AD4  .
-    // y19  .    .    .    .    .    .    GS1  .    .    .    .    .    .    .
-    // y22  .    .    .    CP1  .    .    .    .    .    .    .    .    .    .
-    // y25  .    .    .    MO1  .    .    .    .    .    .    .    .    .    .
-    // y26  .    .    .    .    .    .    .    .    CS1  .    .    .    .    .
-    // y27  .    .    .    CS1  .    .    .    .    .    .    .    .    .    .
-    // y30  .    .    CF4  .    .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 23, y: 3, level: 4 }, { type: 'chickenFarm', x: 21, y: 4, level: 3 }, { type: 'chickenFarm', x: 8, y: 30, level: 4 }, { type: 'goldStore', x: 15, y: 19, level: 1 }, { type: 'goldStore', x: 14, y: 2, level: 4 }, { type: 'chickenStore', x: 9, y: 27, level: 1 }, { type: 'chickenStore', x: 2, y: 2, level: 1 }, { type: 'chickenStore', x: 19, y: 26, level: 1 }, { type: 'chickenStore', x: 8, y: 14, level: 1 }, { type: 'barracks', x: 17, y: 11, level: 4 }, { type: 'camp', x: 15, y: 4, level: 4 }, { type: 'camp', x: 25, y: 0, level: 4 }, { type: 'camp', x: 9, y: 22, level: 1 }, { type: 'cannon', x: 5, y: 10, level: 1 }, { type: 'cannon', x: 9, y: 1, level: 4 }, { type: 'sarbacaneTower', x: 30, y: 1, level: 3 }, { type: 'mortar', x: 9, y: 25, level: 1 }, { type: 'mortar', x: 11, y: 13, level: 1 }, { type: 'airDefense', x: 30, y: 16, level: 4 }, { type: 'bombTower', x: 33, y: 3, level: 2 }],
+    buildings: [{ type: 'hq', x: 20, y: 11, level: 4 }, { type: 'chickenFarm', x: 18, y: 12, level: 3 }, { type: 'chickenFarm', x: 12, y: 14, level: 4 }, { type: 'goldStore', x: 16, y: 14, level: 1 }, { type: 'goldStore', x: 16, y: 7, level: 4 }, { type: 'chickenStore', x: 16, y: 21, level: 1 }, { type: 'chickenStore', x: 12, y: 10, level: 1 }, { type: 'chickenStore', x: 18, y: 14, level: 1 }, { type: 'chickenStore', x: 14, y: 14, level: 1 }, { type: 'barracks', x: 16, y: 12, level: 4 }, { type: 'camp', x: 16, y: 9, level: 4 }, { type: 'camp', x: 19, y: 8, level: 4 }, { type: 'camp', x: 16, y: 16, level: 1 }, { type: 'cannon', x: 14, y: 10, level: 1 }, { type: 'cannon', x: 12, y: 12, level: 4 }, { type: 'sarbacaneTower', x: 22, y: 9, level: 3 }, { type: 'mortar', x: 16, y: 19, level: 1 }, { type: 'mortar', x: 14, y: 12, level: 1 }, { type: 'airDefense', x: 20, y: 14, level: 4 }, { type: 'bombTower', x: 23, y: 12, level: 2 }],
   },
+  // grille Domaine des Lagunes (h4-4) : x colonnes, y lignes, de x13 à x22, y13 à y22
+  //    13 14 15 16 17 18 19 20 21 22
+  // 13  .  . GM GM CA CA CF CF  .  .
+  // 14  .  . GM GM CA CA CF CF  .  .
+  // 15  .  . AD AD ST ST BA BA CA CA
+  // 16  .  . AD AD ST ST BA BA CA CA
+  // 17 CF CF ST ST HQ HQ HQ ST ST  .
+  // 18 CF CF ST ST HQ HQ HQ ST ST  .
+  // 19  .  . LA LA HQ HQ HQ  . CA CA
+  // 20  .  . LA LA ST ST AD AD CA CA
+  // 21  .  . CA CA ST ST AD AD GM GM
+  // 22  .  . CA CA  .  .  .  . GM GM
   {
     id: 'h4-4', hut: 4, name: 'Domaine des Lagunes', loot: { gold: 2500, chicken: 2200 },
-    // grille (ligne = y, colonne = x)
-    //      x2   x5   x6   x7   x9   x12  x14  x17
-    // y2    GM3  .    .    .    .    .    .    CF3
-    // y5    .    CA3  .    .    ST3  .    CA3  .
-    // y6    .    .    .    .    .    BA3  .    .
-    // y7    .    .    .    AD2  .    .    .    .
-    // y9    .    ST2  .    .    HQ4  .    ST3  .
-    // y12   .    .    LA2  .    .    AD2  .    .
-    // y14   .    CA3  .    .    ST2  .    CA3  .
-    // y17   CF3  .    .    .    .    .    .    GM3
     buildings: [
-                { type: 'goldMine', x: 2, y: 2, level: 3 }, { type: 'chickenFarm', x: 17, y: 2, level: 3 },
-                { type: 'cannon', x: 5, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 5, level: 3 }, { type: 'cannon', x: 14, y: 5, level: 3 },
-                { type: 'barracks', x: 12, y: 6, level: 3 },
+                { type: 'goldMine', x: 7, y: 5, level: 3 }, { type: 'chickenFarm', x: 11, y: 5, level: 3 },
+                { type: 'cannon', x: 9, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 7, level: 3 }, { type: 'cannon', x: 13, y: 7, level: 3 },
+                { type: 'barracks', x: 11, y: 7, level: 3 },
                 { type: 'airDefense', x: 7, y: 7, level: 2 },
-                { type: 'sarbacaneTower', x: 5, y: 9, level: 2 }, { type: 'hq', x: 9, y: 9, level: 4 }, { type: 'sarbacaneTower', x: 14, y: 9, level: 3 },
-                { type: 'lab', x: 6, y: 12, level: 2 }, { type: 'airDefense', x: 12, y: 12, level: 2 },
-                { type: 'cannon', x: 5, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 14, level: 2 }, { type: 'cannon', x: 14, y: 14, level: 3 },
-                { type: 'chickenFarm', x: 2, y: 17, level: 3 }, { type: 'goldMine', x: 17, y: 17, level: 3 },
+                { type: 'sarbacaneTower', x: 7, y: 9, level: 2 }, { type: 'hq', x: 9, y: 9, level: 4 }, { type: 'sarbacaneTower', x: 12, y: 9, level: 3 },
+                { type: 'lab', x: 7, y: 11, level: 2 }, { type: 'airDefense', x: 11, y: 12, level: 2 },
+                { type: 'cannon', x: 7, y: 13, level: 3 }, { type: 'sarbacaneTower', x: 9, y: 12, level: 2 }, { type: 'cannon', x: 13, y: 11, level: 3 },
+                { type: 'chickenFarm', x: 5, y: 9, level: 3 }, { type: 'goldMine', x: 13, y: 13, level: 3 },
               ],
   },
+  // grille Manoir des Vases (h4-5) : x colonnes, y lignes, de x13 à x22, y12 à y22
+  //    13 14 15 16 17 18 19 20 21 22
+  // 12  .  .  .  . CA CA GM GM  .  .
+  // 13 CF CF  .  . CA CA GM GM  .  .
+  // 14 CF CF BA BA ST ST AD AD  .  .
+  // 15 CA CA BA BA ST ST AD AD  .  .
+  // 16 CA CA ST ST HQ HQ HQ ST ST  .
+  // 17 CA CA ST ST HQ HQ HQ ST ST  .
+  // 18 CA CA AD AD HQ HQ HQ  . CF CF
+  // 19 GM GM AD AD ST ST LA LA CF CF
+  // 20 GM GM  .  . ST ST LA LA  .  .
+  // 21  .  .  .  . CA CA  .  .  .  .
+  // 22  .  .  .  . CA CA  .  .  .  .
   {
     id: 'h4-5', hut: 4, name: 'Manoir des Vases', loot: { gold: 2500, chicken: 2200 },
-    // grille (ligne = y, colonne = x)
-    //      x15  x18  x20  x22  x23  x25  x26  x27  x30
-    // y2    CF3  .    .    .    .    .    .    .    GM3
-    // y5    .    CA3  .    .    ST3  .    .    CA3  .
-    // y6    .    .    BA3  .    .    .    .    .    .
-    // y7    .    .    .    .    .    AD2  .    .    .
-    // y9    .    ST3  .    HQ4  .    .    .    ST2  .
-    // y12   .    .    AD2  .    .    .    LA2  .    .
-    // y14   .    CA3  .    .    ST2  .    .    CA3  .
-    // y17   GM3  .    .    .    .    .    .    .    CF3
     buildings: [
-                { type: 'chickenFarm', x: 15, y: 2, level: 3 }, { type: 'goldMine', x: 30, y: 2, level: 3 },
-                { type: 'cannon', x: 18, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 23, y: 5, level: 3 }, { type: 'cannon', x: 27, y: 5, level: 3 },
-                { type: 'barracks', x: 20, y: 6, level: 3 },
+                { type: 'chickenFarm', x: 19, y: 6, level: 3 }, { type: 'goldMine', x: 25, y: 5, level: 3 },
+                { type: 'cannon', x: 19, y: 8, level: 3 }, { type: 'sarbacaneTower', x: 23, y: 7, level: 3 }, { type: 'cannon', x: 23, y: 5, level: 3 },
+                { type: 'barracks', x: 21, y: 7, level: 3 },
                 { type: 'airDefense', x: 25, y: 7, level: 2 },
-                { type: 'sarbacaneTower', x: 18, y: 9, level: 3 }, { type: 'hq', x: 22, y: 9, level: 4 }, { type: 'sarbacaneTower', x: 27, y: 9, level: 2 },
-                { type: 'airDefense', x: 20, y: 12, level: 2 }, { type: 'lab', x: 26, y: 12, level: 2 },
-                { type: 'cannon', x: 18, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 23, y: 14, level: 2 }, { type: 'cannon', x: 27, y: 14, level: 3 },
-                { type: 'goldMine', x: 15, y: 17, level: 3 }, { type: 'chickenFarm', x: 30, y: 17, level: 3 },
+                { type: 'sarbacaneTower', x: 21, y: 9, level: 3 }, { type: 'hq', x: 23, y: 9, level: 4 }, { type: 'sarbacaneTower', x: 26, y: 9, level: 2 },
+                { type: 'airDefense', x: 21, y: 11, level: 2 }, { type: 'lab', x: 25, y: 12, level: 2 },
+                { type: 'cannon', x: 19, y: 10, level: 3 }, { type: 'sarbacaneTower', x: 23, y: 12, level: 2 }, { type: 'cannon', x: 23, y: 14, level: 3 },
+                { type: 'goldMine', x: 19, y: 12, level: 3 }, { type: 'chickenFarm', x: 27, y: 11, level: 3 },
               ],
   },
+  // grille PigeonDiplomate (h4-6) : x colonnes, y lignes, de x10 à x24, y11 à y24
+  //    10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 11  .  .  .  . TB TB  .  .  .  .  .  .  .  .  .
+  // 12  .  .  .  . TB TB  .  .  .  .  .  .  .  .  .
+  // 13  .  . HQ HQ HQ  .  .  .  .  .  .  .  .  .  .
+  // 14  .  . HQ HQ HQ  .  .  .  .  .  .  .  .  .  .
+  // 15  .  . HQ HQ HQ CA CA  .  .  .  .  .  .  .  .
+  // 16  .  . GM GM  . CA CA  .  .  .  .  .  .  .  .
+  // 17  .  . GM GM CA CA GM GM  .  .  .  .  .  .  .
+  // 18 ST ST GM GM CA CA GM GM CP CP CP GS GS CA CA
+  // 19 ST ST GM GM GM GM GS GS CP CP CP GS GS CA CA
+  // 20  .  . ST ST GM GM GS GS CP CP CP  .  .  .  .
+  // 21  .  . ST ST ST ST BA BA  .  .  .  .  .  .  .
+  // 22  .  . WS WS ST ST BA BA  .  .  .  .  .  .  .
+  // 23  .  . WS WS CA CA  .  .  .  .  .  .  .  .  .
+  // 24  .  .  .  . CA CA  .  .  .  .  .  .  .  .  .
   {
     id: 'h4-6', hut: 4, name: 'PigeonDiplomate', loot: { gold: 19566, chicken: 8517 },
-    // grille (ligne = y, colonne = x)
-    //      x6   x7   x9   x13  x14  x15  x16  x17  x18  x21  x26  x29  x30  x31  x33
-    // y2   TB1  .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y4   .    HQ4  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y8   .    .    .    .    .    .    .    .    .    .    CP3  .    .    .    .
-    // y10  .    .    .    .    .    .    .    .    .    .    .    GS4  .    .    .
-    // y11  .    .    .    .    .    .    .    .    .    .    .    .    .    CA1  .
-    // y13  .    .    .    .    .    .    .    .    .    .    .    .    .    .    CA1
-    // y14  .    GM3  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y16  .    .    .    .    .    .    .    CA1  .    .    GM3  .    .    .    .
-    // y19  .    .    .    .    .    GM1  .    .    .    .    .    .    .    .    .
-    // y21  .    .    .    .    .    .    .    .    .    .    GS2  .    .    .    .
-    // y22  .    .    ST4  .    .    .    .    .    .    .    .    .    BA1  .    .
-    // y24  .    .    .    .    GM4  .    .    .    ST2  .    .    .    .    .    .
-    // y31  .    .    .    .    .    .    ST4  .    .    .    .    .    .    .    .
-    // y33  .    .    .    WS1  .    .    .    .    .    CA4  .    .    .    .    .
-    buildings: [{ type: 'hq', x: 7, y: 4, level: 4 }, { type: 'goldMine', x: 7, y: 14, level: 3 }, { type: 'goldMine', x: 26, y: 16, level: 3 }, { type: 'goldMine', x: 15, y: 19, level: 1 }, { type: 'goldMine', x: 14, y: 24, level: 4 }, { type: 'goldStore', x: 26, y: 21, level: 2 }, { type: 'goldStore', x: 29, y: 10, level: 4 }, { type: 'barracks', x: 30, y: 22, level: 1 }, { type: 'camp', x: 26, y: 8, level: 3 }, { type: 'workshop', x: 13, y: 33, level: 1 }, { type: 'cannon', x: 21, y: 33, level: 4 }, { type: 'cannon', x: 33, y: 13, level: 1 }, { type: 'cannon', x: 31, y: 11, level: 1 }, { type: 'cannon', x: 17, y: 16, level: 1 }, { type: 'sarbacaneTower', x: 9, y: 22, level: 4 }, { type: 'sarbacaneTower', x: 16, y: 31, level: 4 }, { type: 'sarbacaneTower', x: 18, y: 24, level: 2 }, { type: 'bombTower', x: 6, y: 2, level: 1 }],
+    buildings: [{ type: 'hq', x: 17, y: 13, level: 4 }, { type: 'goldMine', x: 17, y: 16, level: 3 }, { type: 'goldMine', x: 21, y: 17, level: 3 }, { type: 'goldMine', x: 19, y: 19, level: 1 }, { type: 'goldMine', x: 17, y: 18, level: 4 }, { type: 'goldStore', x: 21, y: 19, level: 2 }, { type: 'goldStore', x: 26, y: 18, level: 4 }, { type: 'barracks', x: 21, y: 21, level: 1 }, { type: 'camp', x: 23, y: 18, level: 3 }, { type: 'workshop', x: 17, y: 22, level: 1 }, { type: 'cannon', x: 19, y: 23, level: 4 }, { type: 'cannon', x: 28, y: 18, level: 1 }, { type: 'cannon', x: 20, y: 15, level: 1 }, { type: 'cannon', x: 19, y: 17, level: 1 }, { type: 'sarbacaneTower', x: 15, y: 18, level: 4 }, { type: 'sarbacaneTower', x: 17, y: 20, level: 4 }, { type: 'sarbacaneTower', x: 19, y: 21, level: 2 }, { type: 'bombTower', x: 19, y: 11, level: 1 }],
   },
+  // grille JaiGlisséChef (h4-7) : x colonnes, y lignes, de x12 à x22, y12 à y23
+  //    12 13 14 15 16 17 18 19 20 21 22
+  // 12  .  .  .  .  .  .  .  . CP CP CP
+  // 13  .  .  . TB TB  .  .  . CP CP CP
+  // 14  .  .  . TB TB CP CP CP CP CP CP
+  // 15  . CA CA AD AD CP CP CP CA CA  .
+  // 16  . CA CA AD AD CP CP CP CA CA  .
+  // 17 LA LA CF CF HQ HQ HQ GM GM  .  .
+  // 18 LA LA CF CF HQ HQ HQ GM GM  .  .
+  // 19  .  . GM GM HQ HQ HQ  .  .  .  .
+  // 20  .  . GM GM MO MO GM GM  .  .  .
+  // 21  . CP CP CP MO MO GM GM  .  .  .
+  // 22  . CP CP CP CS CS  .  .  .  .  .
+  // 23  . CP CP CP CS CS  .  .  .  .  .
   {
     id: 'h4-7', hut: 4, name: 'JaiGlisséChef', loot: { gold: 25862, chicken: 14859 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x2   x3   x5   x6   x8   x9   x10  x15  x17  x19  x25  x26  x28
-    // y0   .    TB2  .    .    .    .    .    .    .    .    .    .    .    .
-    // y4   .    .    .    .    .    .    .    AD2  CP3  .    .    .    .    .
-    // y7   CA3  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y8   .    .    .    .    .    .    .    .    .    .    .    .    CP2  .
-    // y14  .    .    .    .    .    .    .    .    .    .    .    .    .    CA2
-    // y15  .    .    .    .    .    .    HQ4  .    .    .    .    .    .    .
-    // y18  .    .    .    .    CF4  .    .    .    .    .    .    .    .    .
-    // y20  .    .    .    .    .    .    .    .    .    .    .    GM2  .    .
-    // y21  .    .    .    .    .    .    .    .    .    .    GM3  .    .    .
-    // y22  .    .    .    .    .    .    .    .    .    MO1  .    .    .    .
-    // y24  .    .    CP3  .    .    GM3  .    .    .    .    .    .    .    .
-    // y28  .    .    .    CS2  .    .    .    .    .    .    .    .    .    .
-    // y32  LA3  .    .    .    .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 9, y: 15, level: 4 }, { type: 'goldMine', x: 8, y: 24, level: 3 }, { type: 'goldMine', x: 19, y: 21, level: 3 }, { type: 'goldMine', x: 25, y: 20, level: 2 }, { type: 'chickenFarm', x: 6, y: 18, level: 4 }, { type: 'chickenStore', x: 5, y: 28, level: 2 }, { type: 'camp', x: 3, y: 24, level: 3 }, { type: 'camp', x: 26, y: 8, level: 2 }, { type: 'camp', x: 15, y: 4, level: 3 }, { type: 'lab', x: 0, y: 32, level: 3 }, { type: 'cannon', x: 0, y: 7, level: 3 }, { type: 'cannon', x: 28, y: 14, level: 2 }, { type: 'mortar', x: 17, y: 22, level: 1 }, { type: 'airDefense', x: 10, y: 4, level: 2 }, { type: 'bombTower', x: 2, y: 0, level: 2 }],
+    buildings: [{ type: 'hq', x: 12, y: 16, level: 4 }, { type: 'goldMine', x: 10, y: 18, level: 3 }, { type: 'goldMine', x: 15, y: 16, level: 3 }, { type: 'goldMine', x: 14, y: 19, level: 2 }, { type: 'chickenFarm', x: 10, y: 16, level: 4 }, { type: 'chickenStore', x: 12, y: 21, level: 2 }, { type: 'camp', x: 9, y: 20, level: 3 }, { type: 'camp', x: 16, y: 11, level: 2 }, { type: 'camp', x: 13, y: 13, level: 3 }, { type: 'lab', x: 8, y: 16, level: 3 }, { type: 'cannon', x: 9, y: 14, level: 3 }, { type: 'cannon', x: 16, y: 14, level: 2 }, { type: 'mortar', x: 12, y: 19, level: 1 }, { type: 'airDefense', x: 11, y: 14, level: 2 }, { type: 'bombTower', x: 11, y: 12, level: 2 }],
   },
+  // grille ClavierEnGrève (h4-8) : x colonnes, y lignes, de x11 à x23, y11 à y23
+  //    11 12 13 14 15 16 17 18 19 20 21 22 23
+  // 11  .  .  .  .  . TB TB  .  .  .  .  .  .
+  // 12  .  .  .  .  . TB TB  .  .  .  .  .  .
+  // 13  .  .  .  .  . ST ST BR BR  .  .  .  .
+  // 14  . WS WS  .  . ST ST BR BR  .  .  .  .
+  // 15  . WS WS CF CF MO MO  . CP CP CP  .  .
+  // 16 ST ST  . CF CF MO MO  . CP CP CP CF CF
+  // 17 ST ST ST ST  .  . GM GM CP CP CP CF CF
+  // 18 ST ST ST ST AD AD GM GM AD AD HQ HQ HQ
+  // 19 ST ST TB TB AD AD GM GM AD AD HQ HQ HQ
+  // 20 GS GS TB TB WS WS GM GM  .  . HQ HQ HQ
+  // 21 GS GS CS CS WS WS  . CP CP CP CP CP CP
+  // 22 GM GM CS CS  . GM GM CP CP CP CP CP CP
+  // 23 GM GM  .  .  . GM GM CP CP CP CP CP CP
   {
     id: 'h4-8', hut: 4, name: 'ClavierEnGrève', loot: { gold: 6372, chicken: 23954 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x3   x4   x6   x7   x8   x9   x10  x13  x14  x20  x21  x22  x23  x24  x27  x28  x29  x31
-    // y0   .    .    .    .    .    .    .    .    .    .    .    .    .    .    BR2  .    .    .    .
-    // y3   .    .    .    .    .    .    .    .    .    .    .    .    TB2  .    .    .    .    .    .
-    // y5   .    .    .    .    .    .    .    .    .    .    .    .    ST3  .    .    .    .    .    CF4
-    // y6   .    .    .    .    .    .    CF4  .    .    .    .    .    .    .    .    .    .    .    .
-    // y8   .    .    .    .    .    .    .    .    .    .    .    .    .    MO1  .    .    CP2  .    .
-    // y10  WS1  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y11  .    ST2  .    .    .    .    .    .    AD4  .    .    GM2  .    .    .    .    .    .    .
-    // y14  .    .    ST2  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y16  .    ST4  .    .    .    .    .    .    .    .    .    .    .    .    .    HQ4  .    .    .
-    // y18  .    .    .    .    TB2  .    .    .    .    .    .    .    .    AD2  .    .    .    .    .
-    // y19  .    .    .    .    .    .    .    .    .    .    GM3  .    .    .    .    .    .    .    .
-    // y20  .    .    .    .    .    GS3  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y22  .    .    .    .    .    .    .    CS2  .    .    .    .    .    .    .    .    .    .    .
-    // y24  .    .    .    .    .    .    .    .    .    WS1  .    .    .    .    .    .    .    .    .
-    // y26  .    .    .    .    .    .    .    .    .    .    .    .    CP1  .    .    .    .    .    .
-    // y28  .    .    .    GM3  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y29  .    .    .    .    .    .    .    .    .    GM3  .    .    .    .    .    .    .    CP4  .
-    buildings: [{ type: 'hq', x: 27, y: 16, level: 4 }, { type: 'goldMine', x: 14, y: 29, level: 3 }, { type: 'goldMine', x: 20, y: 19, level: 3 }, { type: 'goldMine', x: 21, y: 11, level: 2 }, { type: 'goldMine', x: 6, y: 28, level: 3 }, { type: 'chickenFarm', x: 31, y: 5, level: 4 }, { type: 'chickenFarm', x: 9, y: 6, level: 4 }, { type: 'goldStore', x: 8, y: 20, level: 3 }, { type: 'chickenStore', x: 10, y: 22, level: 2 }, { type: 'aerialBarracks', x: 24, y: 0, level: 2 }, { type: 'camp', x: 22, y: 26, level: 1 }, { type: 'camp', x: 29, y: 29, level: 4 }, { type: 'camp', x: 28, y: 8, level: 2 }, { type: 'workshop', x: 14, y: 24, level: 1 }, { type: 'workshop', x: 0, y: 10, level: 1 }, { type: 'sarbacaneTower', x: 4, y: 14, level: 2 }, { type: 'sarbacaneTower', x: 22, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 3, y: 11, level: 2 }, { type: 'sarbacaneTower', x: 3, y: 16, level: 4 }, { type: 'mortar', x: 23, y: 8, level: 1 }, { type: 'airDefense', x: 13, y: 11, level: 4 }, { type: 'airDefense', x: 23, y: 18, level: 2 }, { type: 'bombTower', x: 7, y: 18, level: 2 }, { type: 'bombTower', x: 22, y: 3, level: 2 }],
+    buildings: [{ type: 'hq', x: 21, y: 15, level: 4 }, { type: 'goldMine', x: 16, y: 19, level: 3 }, { type: 'goldMine', x: 17, y: 16, level: 3 }, { type: 'goldMine', x: 17, y: 14, level: 2 }, { type: 'goldMine', x: 11, y: 19, level: 3 }, { type: 'chickenFarm', x: 22, y: 13, level: 4 }, { type: 'chickenFarm', x: 14, y: 12, level: 4 }, { type: 'goldStore', x: 11, y: 17, level: 3 }, { type: 'chickenStore', x: 13, y: 18, level: 2 }, { type: 'aerialBarracks', x: 18, y: 10, level: 2 }, { type: 'camp', x: 18, y: 18, level: 1 }, { type: 'camp', x: 21, y: 18, level: 4 }, { type: 'camp', x: 19, y: 12, level: 2 }, { type: 'workshop', x: 15, y: 17, level: 1 }, { type: 'workshop', x: 12, y: 11, level: 1 }, { type: 'sarbacaneTower', x: 13, y: 14, level: 2 }, { type: 'sarbacaneTower', x: 16, y: 10, level: 3 }, { type: 'sarbacaneTower', x: 11, y: 13, level: 2 }, { type: 'sarbacaneTower', x: 11, y: 15, level: 4 }, { type: 'mortar', x: 16, y: 12, level: 1 }, { type: 'airDefense', x: 15, y: 15, level: 4 }, { type: 'airDefense', x: 19, y: 15, level: 2 }, { type: 'bombTower', x: 13, y: 16, level: 2 }, { type: 'bombTower', x: 16, y: 8, level: 2 }],
   },
 
 
@@ -1468,193 +1568,180 @@ export const SEARCH_BASES: GoblinBase[] = [
 
 
 
+  // grille Palais du Croco Doré (h5-0) : x colonnes, y lignes, de x13 à x22, y13 à y22
+  //    13 14 15 16 17 18 19 20 21 22
+  // 13  .  . GM GM BA BA GM GM  .  .
+  // 14  .  . GM GM BA BA GM GM  .  .
+  // 15  . ST ST CA CA CA CA ST ST  .
+  // 16  . ST ST CA CA CA CA ST ST  .
+  // 17 CF CF AD AD HQ HQ HQ AD AD  .
+  // 18 CF CF AD AD HQ HQ HQ AD AD  .
+  // 19  .  . CA CA HQ HQ HQ CA CA  .
+  // 20  .  . CA CA LA LA  . CA CA  .
+  // 21  .  . ST ST LA LA ST ST CF CF
+  // 22  .  . ST ST  .  . ST ST CF CF
   {
     id: 'h5-0', hut: 5, name: 'Palais du Croco Doré', loot: { gold: 6000, chicken: 5000 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x4   x7   x9   x12  x14  x17
-    // y1    GM3  .    .    BA3  .    .    GM3
-    // y4    .    ST3  .    .    .    ST3  .
-    // y7    .    .    CA3  .    CA3  .    .
-    // y9    .    .    AD3  HQ5  AD3  .    .
-    // y12   .    .    CA3  .    CA3  .    .
-    // y14   .    ST3  .    .    .    ST3  .
-    // y17   CF3  .    .    LA2  .    .    CF3
     buildings: [
-                { type: 'goldMine', x: 1, y: 1, level: 3 }, { type: 'barracks', x: 9, y: 1, level: 3 }, { type: 'goldMine', x: 17, y: 1, level: 3 },
-                { type: 'sarbacaneTower', x: 4, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 14, y: 4, level: 3 },
-                { type: 'cannon', x: 7, y: 7, level: 3 }, { type: 'cannon', x: 12, y: 7, level: 3 },
+                { type: 'goldMine', x: 7, y: 5, level: 3 }, { type: 'barracks', x: 9, y: 5, level: 3 }, { type: 'goldMine', x: 11, y: 5, level: 3 },
+                { type: 'sarbacaneTower', x: 6, y: 7, level: 3 }, { type: 'sarbacaneTower', x: 12, y: 7, level: 3 },
+                { type: 'cannon', x: 8, y: 7, level: 3 }, { type: 'cannon', x: 10, y: 7, level: 3 },
                 { type: 'airDefense', x: 7, y: 9, level: 3 }, { type: 'hq', x: 9, y: 9, level: 5 }, { type: 'airDefense', x: 12, y: 9, level: 3 },
-                { type: 'cannon', x: 7, y: 12, level: 3 }, { type: 'cannon', x: 12, y: 12, level: 3 },
-                { type: 'sarbacaneTower', x: 4, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 14, y: 14, level: 3 },
-                { type: 'chickenFarm', x: 1, y: 17, level: 3 }, { type: 'lab', x: 9, y: 17, level: 2 }, { type: 'chickenFarm', x: 17, y: 17, level: 3 },
+                { type: 'cannon', x: 7, y: 11, level: 3 }, { type: 'cannon', x: 12, y: 11, level: 3 },
+                { type: 'sarbacaneTower', x: 7, y: 13, level: 3 }, { type: 'sarbacaneTower', x: 11, y: 13, level: 3 },
+                { type: 'chickenFarm', x: 5, y: 9, level: 3 }, { type: 'lab', x: 9, y: 12, level: 2 }, { type: 'chickenFarm', x: 13, y: 13, level: 3 },
               ],
   },
+  // grille Citadelle des Brumes (h5-1) : x colonnes, y lignes, de x13 à x22, y13 à y22
+  //    13 14 15 16 17 18 19 20 21 22
+  // 13  .  . GM GM BA BA GM GM  .  .
+  // 14  .  . GM GM BA BA GM GM  .  .
+  // 15  . ST ST CA CA CA CA ST ST  .
+  // 16  . ST ST CA CA CA CA ST ST  .
+  // 17  . AD AD HQ HQ HQ AD AD CF CF
+  // 18  . AD AD HQ HQ HQ AD AD CF CF
+  // 19  . CA CA HQ HQ HQ CA CA  .  .
+  // 20  . CA CA  . LA LA CA CA  .  .
+  // 21 CF CF ST ST LA LA ST ST  .  .
+  // 22 CF CF ST ST  .  . ST ST  .  .
   {
     id: 'h5-1', hut: 5, name: 'Citadelle des Brumes', loot: { gold: 6000, chicken: 5000 },
-    // grille (ligne = y, colonne = x)
-    //      x15  x18  x20  x22  x23  x25  x28  x31
-    // y1    GM3  .    .    .    BA3  .    .    GM3
-    // y4    .    ST3  .    .    .    .    ST3  .
-    // y7    .    .    CA3  .    .    CA3  .    .
-    // y9    .    .    AD3  HQ5  .    AD3  .    .
-    // y12   .    .    CA3  .    .    CA3  .    .
-    // y14   .    ST3  .    .    .    .    ST3  .
-    // y17   CF3  .    .    .    LA2  .    .    CF3
     buildings: [
-                { type: 'goldMine', x: 15, y: 1, level: 3 }, { type: 'barracks', x: 23, y: 1, level: 3 }, { type: 'goldMine', x: 31, y: 1, level: 3 },
-                { type: 'sarbacaneTower', x: 18, y: 4, level: 3 }, { type: 'sarbacaneTower', x: 28, y: 4, level: 3 },
-                { type: 'cannon', x: 20, y: 7, level: 3 }, { type: 'cannon', x: 25, y: 7, level: 3 },
+                { type: 'goldMine', x: 21, y: 5, level: 3 }, { type: 'barracks', x: 23, y: 5, level: 3 }, { type: 'goldMine', x: 25, y: 5, level: 3 },
+                { type: 'sarbacaneTower', x: 20, y: 7, level: 3 }, { type: 'sarbacaneTower', x: 26, y: 7, level: 3 },
+                { type: 'cannon', x: 22, y: 7, level: 3 }, { type: 'cannon', x: 24, y: 7, level: 3 },
                 { type: 'airDefense', x: 20, y: 9, level: 3 }, { type: 'hq', x: 22, y: 9, level: 5 }, { type: 'airDefense', x: 25, y: 9, level: 3 },
-                { type: 'cannon', x: 20, y: 12, level: 3 }, { type: 'cannon', x: 25, y: 12, level: 3 },
-                { type: 'sarbacaneTower', x: 18, y: 14, level: 3 }, { type: 'sarbacaneTower', x: 28, y: 14, level: 3 },
-                { type: 'chickenFarm', x: 15, y: 17, level: 3 }, { type: 'lab', x: 23, y: 17, level: 2 }, { type: 'chickenFarm', x: 31, y: 17, level: 3 },
+                { type: 'cannon', x: 20, y: 11, level: 3 }, { type: 'cannon', x: 25, y: 11, level: 3 },
+                { type: 'sarbacaneTower', x: 21, y: 13, level: 3 }, { type: 'sarbacaneTower', x: 25, y: 13, level: 3 },
+                { type: 'chickenFarm', x: 19, y: 13, level: 3 }, { type: 'lab', x: 23, y: 12, level: 2 }, { type: 'chickenFarm', x: 27, y: 9, level: 3 },
               ],
   },
+  // grille LaMainDroite (h5-2) : x colonnes, y lignes, de x11 à x24, y10 à y24
+  //    11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 10  .  .  .  .  .  . GM GM  .  .  .  .  .  .
+  // 11  .  .  .  .  .  . GM GM  .  .  .  .  .  .
+  // 12  .  .  .  . CF CF WS WS  .  .  .  .  .  .
+  // 13  .  .  .  . CF CF WS WS  .  . CP CP CP  .
+  // 14 HQ HQ HQ CP CP CP ST ST CF CF CP CP CP  .
+  // 15 HQ HQ HQ CP CP CP ST ST CF CF CP CP CP  .
+  // 16 HQ HQ HQ CP CP CP CS CS ST ST ST ST  .  .
+  // 17 GS GS CP CP CP  . CS CS ST ST ST ST AD AD
+  // 18 GS GS CP CP CP AD AD TB TB CF CF  . AD AD
+  // 19  .  . CP CP CP AD AD TB TB CF CF EM EM  .
+  // 20  .  . CA CA WS WS CA CA ST ST  . EM EM  .
+  // 21  .  . CA CA WS WS CA CA ST ST  .  .  .  .
+  // 22  . CP CP CP CF CF WS WS  .  .  .  .  .  .
+  // 23  . CP CP CP CF CF WS WS  .  .  .  .  .  .
+  // 24  . CP CP CP  .  .  .  .  .  .  .  .  .  .
    {
     id: 'h5-2', hut: 5, name: 'LaMainDroite', loot: { gold: 40504, chicken: 54869 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x2   x6   x7   x9   x10  x11  x13  x15  x16  x18  x19  x24  x26  x27  x30  x31  x33
-    // y2   .    .    .    .    .    .    .    .    .    .    .    .    GM1  .    .    .    CP5  .
-    // y5   .    .    .    .    .    CF1  .    .    .    .    .    WS1  .    .    .    .    .    .
-    // y6   .    .    .    .    .    .    .    .    .    .    .    .    .    CF1  .    .    .    .
-    // y7   .    .    .    .    .    HQ5  .    .    .    .    .    .    .    .    .    ST2  .    .
-    // y8   .    .    .    .    .    .    .    CP3  .    .    .    .    .    .    .    .    .    AD2
-    // y9   .    .    .    .    .    .    .    .    .    .    .    ST1  .    .    .    .    .    .
-    // y12  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    ST2  .
-    // y14  .    .    .    GS5  .    .    .    .    .    .    CS1  .    .    .    .    .    .    .
-    // y16  .    .    .    .    CP2  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y17  .    .    .    .    .    .    .    .    AD1  .    .    .    .    .    .    .    .    .
-    // y20  .    .    WS1  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y21  .    .    .    .    .    .    .    .    .    .    .    TB2  .    .    .    .    .    .
-    // y23  CA5  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y24  .    .    .    .    .    .    .    CA1  .    .    .    .    .    .    .    .    .    .
-    // y25  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    EM2
-    // y27  .    CP2  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y28  .    .    .    .    .    .    .    .    .    WS1  .    .    .    CF4  .    .    .    .
-    // y30  .    .    .    .    .    .    .    .    .    .    .    .    .    .    ST4  .    .    .
-    // y33  .    .    .    .    .    .    CF4  .    .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 10, y: 7, level: 5 }, { type: 'emeraldMine', x: 33, y: 25, level: 2 }, { type: 'goldMine', x: 24, y: 2, level: 1 }, { type: 'chickenFarm', x: 26, y: 28, level: 4 }, { type: 'chickenFarm', x: 26, y: 6, level: 1 }, { type: 'chickenFarm', x: 10, y: 5, level: 1 }, { type: 'chickenFarm', x: 11, y: 33, level: 4 }, { type: 'goldStore', x: 7, y: 14, level: 5 }, { type: 'chickenStore', x: 18, y: 14, level: 1 }, { type: 'camp', x: 9, y: 16, level: 2 }, { type: 'camp', x: 2, y: 27, level: 2 }, { type: 'camp', x: 13, y: 8, level: 3 }, { type: 'camp', x: 31, y: 2, level: 5 }, { type: 'workshop', x: 16, y: 28, level: 1 }, { type: 'workshop', x: 19, y: 5, level: 1 }, { type: 'workshop', x: 6, y: 20, level: 1 }, { type: 'cannon', x: 1, y: 23, level: 5 }, { type: 'cannon', x: 13, y: 24, level: 1 }, { type: 'sarbacaneTower', x: 31, y: 12, level: 2 }, { type: 'sarbacaneTower', x: 19, y: 9, level: 1 }, { type: 'sarbacaneTower', x: 27, y: 30, level: 4 }, { type: 'sarbacaneTower', x: 30, y: 7, level: 2 }, { type: 'airDefense', x: 15, y: 17, level: 1 }, { type: 'airDefense', x: 33, y: 8, level: 2 }, { type: 'bombTower', x: 19, y: 21, level: 2 }],
+    buildings: [{ type: 'hq', x: 12, y: 13, level: 5 }, { type: 'emeraldMine', x: 23, y: 18, level: 2 }, { type: 'goldMine', x: 18, y: 9, level: 1 }, { type: 'chickenFarm', x: 21, y: 17, level: 4 }, { type: 'chickenFarm', x: 20, y: 13, level: 1 }, { type: 'chickenFarm', x: 16, y: 11, level: 1 }, { type: 'chickenFarm', x: 16, y: 21, level: 4 }, { type: 'goldStore', x: 12, y: 16, level: 5 }, { type: 'chickenStore', x: 18, y: 15, level: 1 }, { type: 'camp', x: 14, y: 16, level: 2 }, { type: 'camp', x: 13, y: 21, level: 2 }, { type: 'camp', x: 15, y: 13, level: 3 }, { type: 'camp', x: 22, y: 12, level: 5 }, { type: 'workshop', x: 18, y: 21, level: 1 }, { type: 'workshop', x: 18, y: 11, level: 1 }, { type: 'workshop', x: 16, y: 19, level: 1 }, { type: 'cannon', x: 14, y: 19, level: 5 }, { type: 'cannon', x: 18, y: 19, level: 1 }, { type: 'sarbacaneTower', x: 20, y: 15, level: 2 }, { type: 'sarbacaneTower', x: 18, y: 13, level: 1 }, { type: 'sarbacaneTower', x: 20, y: 19, level: 4 }, { type: 'sarbacaneTower', x: 22, y: 15, level: 2 }, { type: 'airDefense', x: 17, y: 17, level: 1 }, { type: 'airDefense', x: 24, y: 16, level: 2 }, { type: 'bombTower', x: 19, y: 17, level: 2 }],
   },
+  // grille PastèqueArmée (h5-3) : x colonnes, y lignes, de x12 à x22, y13 à y22
+  //    12 13 14 15 16 17 18 19 20 21 22
+  // 13  .  .  .  . EM EM  .  .  .  .  .
+  // 14  .  .  .  . EM EM  .  . HQ HQ HQ
+  // 15  .  .  .  . TB TB CF CF HQ HQ HQ
+  // 16  .  .  .  . TB TB CF CF HQ HQ HQ
+  // 17 MO MO CF CF MO MO CA CA ES ES  .
+  // 18 MO MO CF CF MO MO CA CA ES ES  .
+  // 19  .  . GS GS CA CA BA BA  .  .  .
+  // 20  .  . GS GS CA CA BA BA  .  .  .
+  // 21  .  . GS GS TB TB  .  .  .  .  .
+  // 22  .  . GS GS TB TB  .  .  .  .  .
   {
     id: 'h5-3', hut: 5, name: 'PastèqueArmée', loot: { gold: 13258, chicken: 36641 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x2   x7   x10  x15  x16  x17  x18  x19  x21  x24  x32
-    // y3   .    .    .    .    .    .    .    .    .    .    .    HQ5
-    // y6   .    .    .    .    .    .    EM2  .    .    .    .    .
-    // y9   .    .    .    .    .    .    .    .    TB3  .    .    .
-    // y14  .    .    .    .    .    .    .    .    .    .    ES2  .
-    // y18  .    .    .    .    .    .    .    .    .    .    .    CF4
-    // y19  .    .    .    .    .    MO2  .    .    .    .    .    .
-    // y20  .    .    .    .    .    .    .    .    .    CA2  .    .
-    // y21  .    .    CF1  .    .    .    .    .    .    .    .    .
-    // y25  MO1  .    .    .    CA1  .    .    .    .    .    .    .
-    // y26  .    .    .    .    .    .    .    BA3  .    .    .    .
-    // y29  .    .    .    .    TB3  .    .    .    .    .    .    .
-    // y31  .    .    .    GS3  .    .    .    .    .    .    .    .
-    // y32  .    GS4  .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 32, y: 3, level: 5 }, { type: 'emeraldMine', x: 17, y: 6, level: 2 }, { type: 'emeraldStore', x: 24, y: 14, level: 2 }, { type: 'chickenFarm', x: 7, y: 21, level: 1 }, { type: 'chickenFarm', x: 32, y: 18, level: 4 }, { type: 'goldStore', x: 10, y: 31, level: 3 }, { type: 'goldStore', x: 2, y: 32, level: 4 }, { type: 'barracks', x: 18, y: 26, level: 3 }, { type: 'cannon', x: 15, y: 25, level: 1 }, { type: 'cannon', x: 21, y: 20, level: 2 }, { type: 'mortar', x: 1, y: 25, level: 1 }, { type: 'mortar', x: 16, y: 19, level: 2 }, { type: 'bombTower', x: 19, y: 9, level: 3 }, { type: 'bombTower', x: 15, y: 29, level: 3 }],
+    buildings: [{ type: 'hq', x: 20, y: 17, level: 5 }, { type: 'emeraldMine', x: 16, y: 16, level: 2 }, { type: 'emeraldStore', x: 20, y: 20, level: 2 }, { type: 'chickenFarm', x: 14, y: 20, level: 1 }, { type: 'chickenFarm', x: 18, y: 18, level: 4 }, { type: 'goldStore', x: 14, y: 22, level: 3 }, { type: 'goldStore', x: 14, y: 24, level: 4 }, { type: 'barracks', x: 18, y: 22, level: 3 }, { type: 'cannon', x: 16, y: 22, level: 1 }, { type: 'cannon', x: 18, y: 20, level: 2 }, { type: 'mortar', x: 12, y: 20, level: 1 }, { type: 'mortar', x: 16, y: 20, level: 2 }, { type: 'bombTower', x: 16, y: 18, level: 3 }, { type: 'bombTower', x: 16, y: 24, level: 3 }],
   },
+  // grille MamieSniper (h5-4) : x colonnes, y lignes, de x12 à x23, y12 à y23
+  //    12 13 14 15 16 17 18 19 20 21 22 23
+  // 12  .  .  .  . GM GM  .  .  .  .  .  .
+  // 13  .  .  .  . GM GM  .  .  .  .  .  .
+  // 14  .  .  .  . CA CA CA CA  .  .  .  .
+  // 15  .  .  .  . CA CA CA CA  .  .  .  .
+  // 16 CF CF TB TB MO MO GS GS LA LA CA CA
+  // 17 CF CF TB TB MO MO GS GS LA LA CA CA
+  // 18 CF CF CF CF ST ST CA CA HQ HQ HQ  .
+  // 19 CF CF CF CF ST ST CA CA HQ HQ HQ  .
+  // 20 MO MO TB TB BN BN BR BR HQ HQ HQ  .
+  // 21 MO MO TB TB BN BN BR BR GM GM  .  .
+  // 22 CF CF AD AD AD AD ST ST GM GM  .  .
+  // 23 CF CF AD AD AD AD ST ST  .  .  .  .
   {
     id: 'h5-4', hut: 5, name: 'MamieSniper', loot: { gold: 20660, chicken: 48579 },
-    // grille (ligne = y, colonne = x)
-    //      x0   x1   x3   x5   x6   x10  x11  x12  x15  x18  x19  x20  x22  x27  x28  x29  x31
-    // y2   .    .    .    .    .    .    .    .    .    .    GS1  .    .    .    GM2  .    .
-    // y3   CF5  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y4   .    .    .    .    CA2  .    .    .    .    .    .    .    .    CA5  .    .    .
-    // y5   .    .    .    .    .    .    .    .    .    .    .    .    LA3  .    .    .    .
-    // y9   .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    CA2  .
-    // y11  .    TB1  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y12  .    .    MO4  .    .    .    CF4  .    .    .    .    .    .    .    .    .    .
-    // y16  .    .    .    .    .    .    .    .    ST2  .    .    .    .    HQ5  .    .    .
-    // y17  .    .    .    .    .    .    .    .    .    .    .    CA4  .    .    .    .    .
-    // y18  .    .    CF4  .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y22  .    .    .    .    .    .    .    .    BN1  .    .    .    .    .    .    .    .
-    // y24  .    .    .    .    .    .    .    TB2  .    .    .    .    .    .    .    .    .
-    // y26  .    .    .    AD5  .    AD5  .    .    .    .    .    .    .    .    .    .    .
-    // y27  .    .    .    .    .    .    .    .    .    BR2  .    .    .    .    .    .    GM5
-    // y30  .    .    .    .    .    .    .    .    .    .    .    ST4  .    .    .    .    .
-    // y32  .    .    .    .    MO4  .    .    .    .    .    .    .    .    .    .    .    .
-    // y33  .    .    CF1  .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 27, y: 16, level: 5 }, { type: 'goldMine', x: 31, y: 27, level: 5 }, { type: 'goldMine', x: 28, y: 2, level: 2 }, { type: 'chickenFarm', x: 3, y: 18, level: 4 }, { type: 'chickenFarm', x: 11, y: 12, level: 4 }, { type: 'chickenFarm', x: 3, y: 33, level: 1 }, { type: 'chickenFarm', x: 0, y: 3, level: 5 }, { type: 'goldStore', x: 19, y: 2, level: 1 }, { type: 'aerialBarracks', x: 18, y: 27, level: 2 }, { type: 'necroBarracks', x: 15, y: 22, level: 1 }, { type: 'lab', x: 22, y: 5, level: 3 }, { type: 'cannon', x: 6, y: 4, level: 2 }, { type: 'cannon', x: 27, y: 4, level: 5 }, { type: 'cannon', x: 29, y: 9, level: 2 }, { type: 'cannon', x: 20, y: 17, level: 4 }, { type: 'sarbacaneTower', x: 15, y: 16, level: 2 }, { type: 'sarbacaneTower', x: 20, y: 30, level: 4 }, { type: 'mortar', x: 3, y: 12, level: 4 }, { type: 'mortar', x: 6, y: 32, level: 4 }, { type: 'airDefense', x: 10, y: 26, level: 5 }, { type: 'airDefense', x: 5, y: 26, level: 5 }, { type: 'bombTower', x: 12, y: 24, level: 2 }, { type: 'bombTower', x: 1, y: 11, level: 1 }],
+    buildings: [{ type: 'hq', x: 18, y: 16, level: 5 }, { type: 'goldMine', x: 18, y: 19, level: 5 }, { type: 'goldMine', x: 14, y: 10, level: 2 }, { type: 'chickenFarm', x: 10, y: 16, level: 4 }, { type: 'chickenFarm', x: 12, y: 16, level: 4 }, { type: 'chickenFarm', x: 10, y: 20, level: 1 }, { type: 'chickenFarm', x: 10, y: 14, level: 5 }, { type: 'goldStore', x: 16, y: 14, level: 1 }, { type: 'aerialBarracks', x: 16, y: 18, level: 2 }, { type: 'necroBarracks', x: 14, y: 18, level: 1 }, { type: 'lab', x: 18, y: 14, level: 3 }, { type: 'cannon', x: 14, y: 12, level: 2 }, { type: 'cannon', x: 16, y: 12, level: 5 }, { type: 'cannon', x: 20, y: 14, level: 2 }, { type: 'cannon', x: 16, y: 16, level: 4 }, { type: 'sarbacaneTower', x: 14, y: 16, level: 2 }, { type: 'sarbacaneTower', x: 16, y: 20, level: 4 }, { type: 'mortar', x: 14, y: 14, level: 4 }, { type: 'mortar', x: 10, y: 18, level: 4 }, { type: 'airDefense', x: 14, y: 20, level: 5 }, { type: 'airDefense', x: 12, y: 20, level: 5 }, { type: 'bombTower', x: 12, y: 18, level: 2 }, { type: 'bombTower', x: 12, y: 14, level: 1 }],
   },
+  // grille JeanMichelCrit (h5-5) : x colonnes, y lignes, de x11 à x24, y12 à y23
+  //    11 12 13 14 15 16 17 18 19 20 21 22 23 24
+  // 12  .  .  .  .  .  . EM EM MO MO  .  .  .  .
+  // 13  .  . BR BR CA CA EM EM MO MO GM GM  .  .
+  // 14  .  . BR BR CA CA  . HQ HQ HQ GM GM  .  .
+  // 15  . WS WS CA CA CS CS HQ HQ HQ ST ST CS CS
+  // 16  . WS WS CA CA CS CS HQ HQ HQ ST ST CS CS
+  // 17 CA CA CA CA LA LA ST ST MO MO CS CS CF CF
+  // 18 CA CA CA CA LA LA ST ST MO MO CS CS CF CF
+  // 19  .  . CF CF ST ST ST ST GM GM WS WS  .  .
+  // 20  .  . CF CF ST ST ST ST GM GM WS WS  .  .
+  // 21  . CP CP CP AD AD ES ES  .  .  .  .  .  .
+  // 22  . CP CP CP AD AD ES ES  .  .  .  .  .  .
+  // 23  . CP CP CP  .  .  .  .  .  .  .  .  .  .
   {
     id: 'h5-5', hut: 5, name: 'JeanMichelCrit', loot: { gold: 40607, chicken: 42988 },
-    // grille (ligne = y, colonne = x)
-    //      x3   x4   x5   x6   x7   x9   x11  x14  x16  x20  x21  x23  x24  x26  x27  x29  x32
-    // y2   .    .    .    BR2  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y4   WS1  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y5   .    .    .    .    CA2  .    .    .    .    .    .    .    .    .    .    .    .
-    // y6   .    .    .    .    .    .    .    .    CS1  .    .    .    .    GM2  .    .    MO4
-    // y9   .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    CS1
-    // y11  .    .    .    .    .    .    .    .    .    .    .    EM1  .    .    .    .    .
-    // y15  .    .    .    .    CA1  .    .    .    .    .    .    .    .    HQ5  .    .    ST4
-    // y16  CA3  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y20  .    .    .    .    .    LA2  .    .    .    .    .    .    MO5  .    .    .    .
-    // y21  .    CF1  .    .    .    .    .    ST5  .    .    .    .    .    .    .    CS3  .
-    // y22  .    .    .    .    .    .    .    .    .    .    .    .    GM1  .    .    .    .
-    // y23  .    .    .    .    .    .    .    .    .    .    ST4  .    .    .    .    .    .
-    // y25  .    .    .    .    .    .    ST4  .    .    ES2  .    .    .    .    .    .    .
-    // y28  .    .    .    .    .    .    .    .    .    .    .    .    .    .    CF1  .    .
-    // y29  .    .    CP2  .    .    .    AD3  .    .    .    .    .    .    .    .    .    .
-    // y30  .    .    .    .    .    .    .    .    .    .    .    .    WS1  .    .    .    .
-    // y33  CA5  .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 26, y: 15, level: 5 }, { type: 'emeraldMine', x: 23, y: 11, level: 1 }, { type: 'emeraldStore', x: 20, y: 25, level: 2 }, { type: 'goldMine', x: 24, y: 22, level: 1 }, { type: 'goldMine', x: 26, y: 6, level: 2 }, { type: 'chickenFarm', x: 4, y: 21, level: 1 }, { type: 'chickenFarm', x: 27, y: 28, level: 1 }, { type: 'chickenStore', x: 32, y: 9, level: 1 }, { type: 'chickenStore', x: 16, y: 6, level: 1 }, { type: 'chickenStore', x: 29, y: 21, level: 3 }, { type: 'aerialBarracks', x: 6, y: 2, level: 2 }, { type: 'camp', x: 5, y: 29, level: 2 }, { type: 'lab', x: 9, y: 20, level: 2 }, { type: 'workshop', x: 3, y: 4, level: 1 }, { type: 'workshop', x: 24, y: 30, level: 1 }, { type: 'cannon', x: 3, y: 33, level: 5 }, { type: 'cannon', x: 7, y: 15, level: 1 }, { type: 'cannon', x: 3, y: 16, level: 3 }, { type: 'cannon', x: 7, y: 5, level: 2 }, { type: 'sarbacaneTower', x: 11, y: 25, level: 4 }, { type: 'sarbacaneTower', x: 14, y: 21, level: 5 }, { type: 'sarbacaneTower', x: 21, y: 23, level: 4 }, { type: 'sarbacaneTower', x: 32, y: 15, level: 4 }, { type: 'mortar', x: 24, y: 20, level: 5 }, { type: 'mortar', x: 32, y: 6, level: 4 }, { type: 'airDefense', x: 11, y: 29, level: 3 }],
+    buildings: [{ type: 'hq', x: 18, y: 15, level: 5 }, { type: 'emeraldMine', x: 17, y: 13, level: 1 }, { type: 'emeraldStore', x: 17, y: 22, level: 2 }, { type: 'goldMine', x: 19, y: 20, level: 1 }, { type: 'goldMine', x: 21, y: 14, level: 2 }, { type: 'chickenFarm', x: 13, y: 20, level: 1 }, { type: 'chickenFarm', x: 23, y: 18, level: 1 }, { type: 'chickenStore', x: 23, y: 16, level: 1 }, { type: 'chickenStore', x: 16, y: 16, level: 1 }, { type: 'chickenStore', x: 21, y: 18, level: 3 }, { type: 'aerialBarracks', x: 13, y: 14, level: 2 }, { type: 'camp', x: 12, y: 22, level: 2 }, { type: 'lab', x: 15, y: 18, level: 2 }, { type: 'workshop', x: 12, y: 16, level: 1 }, { type: 'workshop', x: 21, y: 20, level: 1 }, { type: 'cannon', x: 11, y: 18, level: 5 }, { type: 'cannon', x: 14, y: 16, level: 1 }, { type: 'cannon', x: 13, y: 18, level: 3 }, { type: 'cannon', x: 15, y: 14, level: 2 }, { type: 'sarbacaneTower', x: 15, y: 20, level: 4 }, { type: 'sarbacaneTower', x: 17, y: 18, level: 5 }, { type: 'sarbacaneTower', x: 17, y: 20, level: 4 }, { type: 'sarbacaneTower', x: 21, y: 16, level: 4 }, { type: 'mortar', x: 19, y: 18, level: 5 }, { type: 'mortar', x: 19, y: 13, level: 4 }, { type: 'airDefense', x: 15, y: 22, level: 3 }],
   },
+  // grille RageQuitPro (h5-6) : x colonnes, y lignes, de x12 à x22, y12 à y23
+  //    12 13 14 15 16 17 18 19 20 21 22
+  // 12  .  .  .  .  . ES ES  .  .  .  .
+  // 13  .  .  .  .  . ES ES  .  .  .  .
+  // 14  .  .  .  .  . CA CA  .  .  .  .
+  // 15  .  .  .  .  . CA CA  .  .  .  .
+  // 16  .  .  . GS GS TB TB TB TB  .  .
+  // 17  .  .  . GS GS TB TB TB TB AD AD
+  // 18 CF CF WS WS GS GS ST ST  . AD AD
+  // 19 CF CF WS WS GS GS ST ST CA CA  .
+  // 20  .  .  . AD AD GM GM  . CA CA  .
+  // 21  .  .  . AD AD GM GM HQ HQ HQ  .
+  // 22  .  .  .  .  . CS CS HQ HQ HQ  .
+  // 23  .  .  .  .  . CS CS HQ HQ HQ  .
   {
     id: 'h5-6', hut: 5, name: 'RageQuitPro', loot: { gold: 11348, chicken: 28795 },
-    // grille (ligne = y, colonne = x)
-    //      x1   x8   x9   x13  x14  x15  x18  x23  x26  x27  x28  x29
-    // y1   .    GS2  .    .    .    .    .    .    .    .    .    .
-    // y8   .    .    .    .    .    .    .    .    ES2  .    .    .
-    // y10  .    .    .    .    .    TB3  .    .    .    .    .    .
-    // y11  .    .    .    WS1  .    .    .    .    .    .    .    .
-    // y12  .    .    .    .    .    .    .    TB2  .    .    .    CA2
-    // y15  .    .    .    GS2  .    .    .    .    .    AD3  .    .
-    // y17  CF1  .    .    .    .    .    .    .    .    .    CA5  .
-    // y21  .    .    .    .    .    .    ST2  .    .    .    .    .
-    // y24  .    .    .    .    .    .    .    .    HQ5  .    .    .
-    // y26  .    .    AD2  .    .    .    .    .    .    .    .    .
-    // y27  .    .    .    .    GM2  .    .    .    .    .    .    .
-    // y28  CS3  .    .    .    .    .    .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 26, y: 24, level: 5 }, { type: 'emeraldStore', x: 26, y: 8, level: 2 }, { type: 'goldMine', x: 14, y: 27, level: 2 }, { type: 'chickenFarm', x: 1, y: 17, level: 1 }, { type: 'goldStore', x: 8, y: 1, level: 2 }, { type: 'goldStore', x: 13, y: 15, level: 2 }, { type: 'chickenStore', x: 1, y: 28, level: 3 }, { type: 'workshop', x: 13, y: 11, level: 1 }, { type: 'cannon', x: 28, y: 17, level: 5 }, { type: 'cannon', x: 29, y: 12, level: 2 }, { type: 'sarbacaneTower', x: 18, y: 21, level: 2 }, { type: 'airDefense', x: 27, y: 15, level: 3 }, { type: 'airDefense', x: 9, y: 26, level: 2 }, { type: 'bombTower', x: 15, y: 10, level: 3 }, { type: 'bombTower', x: 23, y: 12, level: 2 }],
+    buildings: [{ type: 'hq', x: 19, y: 19, level: 5 }, { type: 'emeraldStore', x: 17, y: 10, level: 2 }, { type: 'goldMine', x: 17, y: 18, level: 2 }, { type: 'chickenFarm', x: 12, y: 16, level: 1 }, { type: 'goldStore', x: 15, y: 14, level: 2 }, { type: 'goldStore', x: 16, y: 16, level: 2 }, { type: 'chickenStore', x: 17, y: 20, level: 3 }, { type: 'workshop', x: 14, y: 16, level: 1 }, { type: 'cannon', x: 20, y: 17, level: 5 }, { type: 'cannon', x: 17, y: 12, level: 2 }, { type: 'sarbacaneTower', x: 18, y: 16, level: 2 }, { type: 'airDefense', x: 21, y: 15, level: 3 }, { type: 'airDefense', x: 15, y: 18, level: 2 }, { type: 'bombTower', x: 17, y: 14, level: 3 }, { type: 'bombTower', x: 19, y: 14, level: 2 }],
   },
+  // grille PlatineEnRêve (h5-7) : x colonnes, y lignes, de x12 à x23, y12 à y23
+  //    12 13 14 15 16 17 18 19 20 21 22 23
+  // 12  .  .  .  .  .  . BR BR CS CS  .  .
+  // 13  .  .  .  .  .  . BR BR CS CS  .  .
+  // 14  .  .  .  .  . GM GM HQ HQ HQ ST ST
+  // 15  .  .  .  .  . GM GM HQ HQ HQ ST ST
+  // 16 CP CP CP ES ES ST ST HQ HQ HQ CF CF
+  // 17 CP CP CP ES ES ST ST BA BA  . CF CF
+  // 18 CP CP CP  . BN BN  . BA BA GS GS  .
+  // 19  .  . GS GS BN BN CP CP CP GS GS  .
+  // 20  .  . GS GS CF CF CP CP CP  .  .  .
+  // 21  .  .  .  . CF CF CP CP CP  .  .  .
+  // 22  .  .  .  .  .  . MO MO  .  .  .  .
+  // 23  .  .  .  .  .  . MO MO  .  .  .  .
   {
     id: 'h5-7', hut: 5, name: 'PlatineEnRêve', loot: { gold: 13943, chicken: 49992 },
-    // grille (ligne = y, colonne = x)
-    //      x6   x8   x9   x11  x12  x14  x15  x17  x19  x22  x23  x24  x27  x30  x33
-    // y1   .    .    .    .    .    .    GM4  .    .    .    .    .    .    .    CS3
-    // y5   .    CP3  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y6   .    .    .    .    .    .    .    .    .    .    .    .    .    ST2  .
-    // y9   .    .    .    .    .    .    .    .    .    BR2  .    .    .    .    .
-    // y14  .    .    .    .    .    .    .    .    .    .    .    HQ5  .    .    .
-    // y15  .    .    .    .    .    .    .    .    .    .    .    .    CF3  .    .
-    // y18  .    .    .    .    .    .    .    .    .    .    .    BA2  .    .    .
-    // y19  .    .    .    .    ES2  .    .    .    .    .    .    .    .    .    .
-    // y20  .    .    .    .    .    ST3  .    .    .    .    .    .    .    .    .
-    // y22  .    .    BN1  .    .    .    .    .    .    .    .    .    .    .    .
-    // y23  .    .    .    .    .    .    .    CP3  .    .    .    .    .    .    .
-    // y26  .    .    .    CF5  .    .    .    .    .    .    .    .    .    .    .
-    // y27  .    .    .    .    .    .    .    .    .    .    GS4  .    .    .    .
-    // y29  GS1  .    .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y32  .    .    .    .    .    .    .    .    MO2  .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 24, y: 14, level: 5 }, { type: 'emeraldStore', x: 12, y: 19, level: 2 }, { type: 'goldMine', x: 15, y: 1, level: 4 }, { type: 'chickenFarm', x: 11, y: 26, level: 5 }, { type: 'chickenFarm', x: 27, y: 15, level: 3 }, { type: 'goldStore', x: 23, y: 27, level: 4 }, { type: 'goldStore', x: 6, y: 29, level: 1 }, { type: 'chickenStore', x: 33, y: 1, level: 3 }, { type: 'barracks', x: 24, y: 18, level: 2 }, { type: 'aerialBarracks', x: 22, y: 9, level: 2 }, { type: 'necroBarracks', x: 9, y: 22, level: 1 }, { type: 'camp', x: 17, y: 23, level: 3 }, { type: 'camp', x: 8, y: 5, level: 3 }, { type: 'sarbacaneTower', x: 14, y: 20, level: 3 }, { type: 'sarbacaneTower', x: 30, y: 6, level: 2 }, { type: 'mortar', x: 19, y: 32, level: 2 }],
+    buildings: [{ type: 'hq', x: 19, y: 15, level: 5 }, { type: 'emeraldStore', x: 15, y: 17, level: 2 }, { type: 'goldMine', x: 17, y: 15, level: 4 }, { type: 'chickenFarm', x: 16, y: 21, level: 5 }, { type: 'chickenFarm', x: 22, y: 17, level: 3 }, { type: 'goldStore', x: 21, y: 19, level: 4 }, { type: 'goldStore', x: 14, y: 20, level: 1 }, { type: 'chickenStore', x: 20, y: 13, level: 3 }, { type: 'barracks', x: 19, y: 18, level: 2 }, { type: 'aerialBarracks', x: 18, y: 13, level: 2 }, { type: 'necroBarracks', x: 16, y: 19, level: 1 }, { type: 'camp', x: 18, y: 20, level: 3 }, { type: 'camp', x: 12, y: 17, level: 3 }, { type: 'sarbacaneTower', x: 17, y: 17, level: 3 }, { type: 'sarbacaneTower', x: 22, y: 15, level: 2 }, { type: 'mortar', x: 18, y: 23, level: 2 }],
   },
+  // grille DurAuMal (h5-8) : x colonnes, y lignes, de x12 à x22, y12 à y23
+  //    12 13 14 15 16 17 18 19 20 21 22
+  // 12  .  .  .  .  .  .  . BA BA  .  .
+  // 13  .  .  . GM GM WS WS BA BA  .  .
+  // 14 HQ HQ HQ GM GM WS WS CP CP CP  .
+  // 15 HQ HQ HQ BR BR ST ST CP CP CP  .
+  // 16 HQ HQ HQ BR BR ST ST CP CP CP  .
+  // 17  . ES ES CP CP CP GM GM CP CP CP
+  // 18  . ES ES CP CP CP GM GM CP CP CP
+  // 19  . GS GS CP CP CP LA LA CP CP CP
+  // 20  . GS GS  . GM GM LA LA GM GM  .
+  // 21  .  . MO MO GM GM  .  . GM GM  .
+  // 22  .  . MO MO  . AD AD WS WS CA CA
+  // 23  .  .  .  .  . AD AD WS WS CA CA
   {
     id: 'h5-8', hut: 5, name: 'DurAuMal', loot: { gold: 48684, chicken: 32282 },
-    // grille (ligne = y, colonne = x)
-    //      x2   x3   x5   x6   x7   x9   x10  x11  x15  x16  x17  x18  x19  x24  x30  x31
-    // y1   .    .    .    .    .    .    .    .    .    .    .    .    CP5  .    .    .
-    // y6   .    HQ5  .    .    GM4  .    .    WS1  .    .    .    .    .    .    .    BA2
-    // y12  BR1  .    .    .    ST5  .    .    .    .    .    .    .    .    .    .    .
-    // y13  .    .    ES1  .    .    .    .    .    .    .    .    .    .    .    .    .
-    // y14  .    .    .    .    .    .    CP2  .    .    .    .    .    .    .    .    .
-    // y16  .    .    .    .    .    .    .    .    .    .    .    GM4  .    .    .    .
-    // y17  .    .    .    .    .    .    .    .    .    .    .    .    .    CP5  .    .
-    // y25  .    .    .    GM2  .    .    .    .    LA1  .    .    .    .    .    .    .
-    // y27  .    GS2  .    .    AD5  .    .    .    .    .    .    .    .    .    .    .
-    // y29  .    .    .    .    .    .    .    .    .    .    GM5  .    .    .    CA3  .
-    // y33  .    .    .    .    .    MO2  .    .    .    WS1  .    .    .    .    .    .
-    buildings: [{ type: 'hq', x: 3, y: 6, level: 5 }, { type: 'emeraldStore', x: 5, y: 13, level: 1 }, { type: 'goldMine', x: 18, y: 16, level: 4 }, { type: 'goldMine', x: 6, y: 25, level: 2 }, { type: 'goldMine', x: 17, y: 29, level: 5 }, { type: 'goldMine', x: 7, y: 6, level: 4 }, { type: 'goldStore', x: 3, y: 27, level: 2 }, { type: 'barracks', x: 31, y: 6, level: 2 }, { type: 'aerialBarracks', x: 2, y: 12, level: 1 }, { type: 'camp', x: 24, y: 17, level: 5 }, { type: 'camp', x: 19, y: 1, level: 5 }, { type: 'camp', x: 10, y: 14, level: 2 }, { type: 'lab', x: 15, y: 25, level: 1 }, { type: 'workshop', x: 11, y: 6, level: 1 }, { type: 'workshop', x: 16, y: 33, level: 1 }, { type: 'cannon', x: 30, y: 29, level: 3 }, { type: 'sarbacaneTower', x: 7, y: 12, level: 5 }, { type: 'mortar', x: 9, y: 33, level: 2 }, { type: 'airDefense', x: 7, y: 27, level: 5 }],
+    buildings: [{ type: 'hq', x: 8, y: 15, level: 5 }, { type: 'emeraldStore', x: 9, y: 18, level: 1 }, { type: 'goldMine', x: 14, y: 18, level: 4 }, { type: 'goldMine', x: 12, y: 21, level: 2 }, { type: 'goldMine', x: 16, y: 21, level: 5 }, { type: 'goldMine', x: 11, y: 14, level: 4 }, { type: 'goldStore', x: 9, y: 20, level: 2 }, { type: 'barracks', x: 15, y: 13, level: 2 }, { type: 'aerialBarracks', x: 11, y: 16, level: 1 }, { type: 'camp', x: 16, y: 18, level: 5 }, { type: 'camp', x: 15, y: 15, level: 5 }, { type: 'camp', x: 11, y: 18, level: 2 }, { type: 'lab', x: 14, y: 20, level: 1 }, { type: 'workshop', x: 13, y: 14, level: 1 }, { type: 'workshop', x: 15, y: 23, level: 1 }, { type: 'cannon', x: 17, y: 23, level: 3 }, { type: 'sarbacaneTower', x: 13, y: 16, level: 5 }, { type: 'mortar', x: 10, y: 22, level: 2 }, { type: 'airDefense', x: 13, y: 23, level: 5 }],
   },
 
 
