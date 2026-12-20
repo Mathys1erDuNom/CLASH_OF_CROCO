@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Battle, edgeDist } from './combat.ts';
-import { BUILDINGS, GOBLIN_BASES, GRID, TROOPS } from './data.ts';
+import { BUILDINGS, GOBLIN_BASES, GRID, SEARCH_BASES, TROOPS } from './data.ts';
 import { canPlace, placeBuilding, addTroopsToQueue, armyCap, applyRaid, countOf, hqLevel, collect, migrate, rebuild, storeCap, moveBuilding, newSave, tick, trainMs, troopLevel, upgrade, upgradeBlock, upgradeTroop } from './economy.ts';
 
 test('troop research needs the lab level set in labRequired, takes time, then gives more hp', () => {
@@ -247,8 +247,8 @@ test('troops hit once per hitEvery seconds for dps * hitEvery damage', () => {
   assert.equal(mine.maxHp - mine.hp, 52); // second hit at 1 s
 });
 
-test('every goblin base fits the grid without overlapping buildings', () => {
-  for (const base of GOBLIN_BASES) {
+test('every base fits the grid, with one free tile between buildings', () => {
+  for (const base of [...GOBLIN_BASES, ...SEARCH_BASES]) {
     const s = newSave(0);
     s.buildings = [];
     for (const p of base.buildings) {

@@ -108,7 +108,7 @@ export function canPlace(s: Save, type: string, x: number, y: number, ignoreId?:
   return s.buildings.every(b => {
     if (b.id === ignoreId) return true;
     const m = BUILDINGS[b.type].size;
-    return x + n <= b.x || b.x + m <= x || y + n <= b.y || b.y + m <= y;
+    return x + n + 1 <= b.x || b.x + m + 1 <= x || y + n + 1 <= b.y || b.y + m + 1 <= y; // one free tile between buildings
   });
 }
 
