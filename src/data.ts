@@ -83,8 +83,8 @@ export const BUILDINGS: Record<string, BuildingDef> = {
       { cost: { gold: 60 }, sec: 30, hp: 400, perMin: 3, cap: 200 },
       { cost: { gold: 200 }, sec: 600, hp: 550, perMin: 6, cap: 400 },
       { cost: { gold: 1000 }, sec: 3600, hp: 750, perMin: 12, cap: 800 },
-      { cost: { gold: 2500, chicken: 300 }, sec: 7200, hp: 950, perMin: 24, cap: 1600 },
-      { cost: { gold: 4000, chicken: 1000 }, sec: 14400, hp: 1200, perMin: 48 , cap: 3200 },
+      { cost: { gold: 2500 }, sec: 7200, hp: 950, perMin: 24, cap: 1600 },
+      { cost: { gold: 4000 }, sec: 14400, hp: 1200, perMin: 48 , cap: 3200 },
     ],
   },
 
@@ -326,7 +326,7 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     levels: [
       { cost: { gold: 1200}, sec: 60, hp: 900, dps: 90, range: 6 },
       { cost: { gold: 3100}, sec: 150, hp: 1250, dps: 160, range: 6 },
-      { cost: { gold: 2600}, sec: 300, hp: 1600, dps: 230, range: 6 },
+      { cost: { gold: 5200}, sec: 300, hp: 1600, dps: 230, range: 6 },
     ],
   },
 };
