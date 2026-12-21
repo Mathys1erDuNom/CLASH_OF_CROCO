@@ -1,0 +1,29 @@
+// Checks a save before it is stored. A bad save would break other players (their base view, raids) or create resources that were never earned.
+import { BUILDINGS, GRID, TROOPS } from '../src/data.ts';
+import { currentType } from '../src/economy.ts';
+
+const int = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
+const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const MAX_RES = 1e9; // same bound as the raid loot
+const MAX_TIME = 1e15; // ms timestamps
+// Fields added after older saves were written are missing there; the client fills them in, so absent is fine, wrong is not.
+const opt = (x: unknown, ok: (v: unknown) => boolean) => x === undefined || ok(x);
+
+/** shortcut: checks the fields that break other players or give resources; the queue and research entries are not checked one by one, the body size limit bounds them. */
+export function isValidSave(b: unknown): boolean {
+  if (!obj(b) || b.v !== 1) return false;
+  if (!['gold', 'chicken'].every(r => int(b[r], 0, MAX_RES))) return false;
+  if (!opt(b.emerald, v => int(v, 0, MAX_RES))) return false;
+  if (!['queue', 'ruins', 'raids', 'unlockedTroops'].every(k => opt(b[k], Array.isArray))) return false;
+  if (!obj(b.troops) || !Object.entries(b.troops).every(([k, v]) => k in TROOPS && int(v, 0, 1e4))) return false;
+  if (!Array.isArray(b.buildings) || b.buildings.length > 500) return false;
+  const ids = new Set<number>();
+  for (const x of b.buildings) {
+    if (!obj(x) || !int(x.id, 1, 1e9) || ids.has(x.id as number)) return false;
+    ids.add(x.id as number);
+    if (typeof x.type !== 'string' || !(currentType(x.type) in BUILDINGS)) return false;
+    if (!int(x.x, 0, GRID - 1) || !int(x.y, 0, GRID - 1) || !int(x.level, 1, 99)) return false;
+    if (!int(x.readyAt, 0, MAX_TIME) || !int(x.collectedAt, 0, MAX_TIME)) return false;
+  }
+  return int(b.nextId, 1, 1e9) && [...ids].every(id => id < (b.nextId as number));
+}

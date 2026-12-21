@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession } from './auth.ts';
 import { applyRaid, RAID_MAX_SHARE, RAID_SHIELD_MS, type Save } from '../src/economy.ts';
 import { RESOURCES, type Res } from '../src/data.ts';
+import { isValidSave } from './saveSchema.ts';
 
 interface User { id: string; name: string; avatar: string }
 interface Store {
@@ -85,7 +86,7 @@ if (!url) console.warn('DATABASE_URL absent : sauvegardes dans .data/ (perdues Ã
 const app = Fastify({ logger: true, bodyLimit: 256 * 1024 });
 const ID = /^[A-Za-z0-9-]{8,64}$/; // ids are client-generated UUIDs; this also blocks path traversal in fileStore
 // Attacks in progress, by victim id. shortcut: in memory, so a restart ends them early and several server instances would not share them; the raid report or the timeout ends them too.
-const attacks = new Map<string, { by: string; until: number }>();
+const attacks = new Map<string, { by: string; byUid: string; until: number }>();
 const ATTACK_MS = 120_000; // a battle lasts 90 s; the margin covers a slow connection
 
 app.get('/api/health', async () => ({ ok: true, storage: url ? 'postgres' : 'file', discord: !!discord }));
@@ -139,8 +140,6 @@ app.get('/api/me', async (req, reply) => {
   return { authEnabled: true, loginHost: new URL(discord.redirect).host, user: s ? await store.getUser(s.uid) : null };
 });
 
-const isSave = (b: unknown) => !!b && typeof b === 'object' && !Array.isArray(b);
-
 // Save of the logged-in Discord account
 app.get('/api/save', async (req, reply) => {
   const s = sessionOf(req);
@@ -152,7 +151,7 @@ app.get('/api/save', async (req, reply) => {
 app.put('/api/save', async (req, reply) => {
   const s = sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
-  if (!isSave(req.body)) return reply.code(400).send({ error: 'bad body' });
+  if (!isValidSave(req.body)) return reply.code(400).send({ error: 'bad body' });
   await store.put(saveKey(s.uid), req.body);
   return { ok: true };
 });
@@ -173,7 +172,7 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
   const user = await store.getUser(uid);
   const save = await store.get(saveKey(uid)) as { gold?: number; chicken?: number; emerald?: number; raidShieldUntil?: number; buildings?: { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }[] } | null;
-  if (!user || !save?.buildings) return reply.code(404).send({ error: 'not found' });
+  if (!user || !Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
   reply.header('cache-control', 'no-store');
   const seen = (n?: number) => Math.floor((n ?? 0) * RAID_MAX_SHARE); // the attacker sees only the share that can be stolen
   return { name: user.name, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), buildings: save.buildings.map(({ id, type, x, y, level, readyAt, collectedAt }) => ({ id, type, x, y, level, readyAt, collectedAt })) };
@@ -186,13 +185,18 @@ app.post<{ Params: { uid: string }; Body: { destroyed?: unknown; loot?: unknown 
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
+  // only the player who started the attack (see /attack) may report its result, once, within the attack window
+  const a = attacks.get(uid);
+  if (!a || a.byUid !== s.uid || a.until < Date.now()) return reply.code(403).send({ error: 'no attack in progress' });
   const { destroyed, loot } = req.body ?? {};
   const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 1e9;
   const l = (loot ?? {}) as Partial<Record<Res, unknown>>;
   if (!Array.isArray(destroyed) || !destroyed.every(count) || !RESOURCES.every(r => count(l[r] ?? 0))) return reply.code(400).send({ error: 'bad body' });
   const save = await store.get(saveKey(uid)) as Save | null;
-  if (!save?.buildings) return reply.code(404).send({ error: 'not found' });
+  if (!Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
   if ((save.raidShieldUntil ?? 0) > Date.now()) return reply.code(409).send({ error: 'protected' }); // attacked recently
+  const have = new Set(save.buildings.map(b => b.id));
+  if (!destroyed.every(id => have.has(id as number))) return reply.code(400).send({ error: 'unknown building' });
   const attacker = (await store.getUser(s.uid))?.name ?? 'Un joueur'; // the name comes from the session, not from the request
   applyRaid(save, destroyed as number[], Object.fromEntries(RESOURCES.map(r => [r, (l[r] ?? 0) as number])), attacker);
   save.raidShieldUntil = Date.now() + RAID_SHIELD_MS;
@@ -207,8 +211,10 @@ app.post<{ Params: { uid: string } }>('/api/players/:uid/attack', async (req, re
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
-  if (!(await store.get(saveKey(uid)))) return reply.code(404).send({ error: 'not found' });
-  attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', until: Date.now() + ATTACK_MS });
+  const save = await store.get(saveKey(uid)) as Save | null;
+  if (!save) return reply.code(404).send({ error: 'not found' });
+  if ((save.raidShieldUntil ?? 0) > Date.now()) return reply.code(409).send({ error: 'protected' });
+  attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', byUid: s.uid, until: Date.now() + ATTACK_MS });
   return { ok: true };
 });
 
@@ -230,6 +236,7 @@ app.post<{ Body: { guestId?: string } }>('/api/save/claim', async (req, reply) =
   if (await store.get(saveKey(s.uid))) return reply.code(409).send({ error: 'account already has a save' });
   const guest = await store.get(guestId);
   if (!guest) return reply.code(404).send({ error: 'no guest save' });
+  if (!isValidSave(guest)) return reply.code(400).send({ error: 'bad guest save' });
   await store.put(saveKey(s.uid), guest);
   return { ok: true };
 });
@@ -246,7 +253,7 @@ app.put<{ Params: { id: string } }>('/api/save/:id', async (req, reply) => {
   if (discord) return reply.code(403).send({ error: 'login required' });
   if (!ID.test(req.params.id) || req.params.id.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
   const body = req.body;
-  if (!isSave(body)) return reply.code(400).send({ error: 'bad body' });
+  if (!isValidSave(body)) return reply.code(400).send({ error: 'bad body' });
   await store.put(req.params.id, body);
   return { ok: true };
 });
