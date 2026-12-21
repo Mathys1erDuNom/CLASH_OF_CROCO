@@ -112,11 +112,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     store: 'gold',
     loot: true,
     levels: [
-      { cost: { gold: 150 }, sec: 30, hp: 900, store: 1000 },
-      { cost: { gold: 600 }, sec: 90, hp: 1400, store: 2500 },
-      { cost: { gold: 1800 }, sec: 180, hp: 2000, store: 5000 },
-      { cost: { gold: 4000 }, sec: 360, hp: 2600, store: 10000 },
-      { cost: { gold: 10000 }, sec: 720, hp: 3300, store: 20000 },
+      { cost: { chicken: 150 }, sec: 30, hp: 900, store: 1000 },
+      { cost: { chicken: 600 }, sec: 90, hp: 1400, store: 2500 },
+      { cost: { chicken: 1800 }, sec: 180, hp: 2000, store: 5000 },
+      { cost: { chicken: 4000 }, sec: 360, hp: 2600, store: 10000 },
+      { cost: { chicken: 10000 }, sec: 720, hp: 3300, store: 20000 },
     ],
   },
 
@@ -129,11 +129,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     store: 'chicken',
     loot: true,
     levels: [
-      { cost: { chicken: 150 }, sec: 30, hp: 900, store: 1000 },
-      { cost: { chicken: 600 }, sec: 90, hp: 1400, store: 2500 },
-      { cost: { chicken: 1800 }, sec: 180, hp: 2000, store: 5000 },
-      { cost: { chicken: 4000 }, sec: 360, hp: 2600, store: 10000 },
-      { cost: { chicken: 10000 }, sec: 720, hp: 3300, store: 20000 },
+      { cost: { gold: 150 }, sec: 30, hp: 900, store: 1000 },
+      { cost: { gold: 600 }, sec: 90, hp: 1400, store: 2500 },
+      { cost: { gold: 1800 }, sec: 180, hp: 2000, store: 5000 },
+      { cost: { gold: 4000 }, sec: 360, hp: 2600, store: 10000 },
+      { cost: { gold: 10000 }, sec: 720, hp: 3300, store: 20000 },
     ],
   },
 
@@ -305,11 +305,11 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     airOnly: true,
     reload: 0.7,
     levels: [
-      { cost: { gold: 1000, chicken: 100 }, sec: 300, hp: 650, dps: 130, range: 10 },
-      { cost: { gold: 1500, chicken: 300 }, sec: 900, hp: 900, dps: 190, range: 10 },
-      { cost: { gold: 2500, chicken: 700 }, sec: 3600, hp: 1150, dps: 270, range: 10 },
-      { cost: { gold: 5000, chicken: 1200 }, sec: 7200, hp: 1400, dps: 340, range: 10 },
-      { cost: { gold: 11000, chicken: 2000 }, sec: 14400, hp: 1700, dps: 420, range: 10 },
+      { cost: { gold: 1000 }, sec: 300, hp: 650, dps: 130, range: 10 },
+      { cost: { gold: 1500}, sec: 900, hp: 900, dps: 190, range: 10 },
+      { cost: { gold: 2500}, sec: 3600, hp: 1150, dps: 270, range: 10 },
+      { cost: { gold: 5000}, sec: 7200, hp: 1400, dps: 340, range: 10 },
+      { cost: { gold: 11000}, sec: 14400, hp: 1700, dps: 420, range: 10 },
     ],
   },
 
@@ -324,9 +324,9 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     splash: 2,
     reload: 1,
     levels: [
-      { cost: { gold: 1200, chicken: 150 }, sec: 60, hp: 900, dps: 90, range: 6 },
-      { cost: { gold: 3100, chicken: 400 }, sec: 150, hp: 1250, dps: 160, range: 6 },
-      { cost: { gold: 2600, chicken: 900 }, sec: 300, hp: 1600, dps: 230, range: 6 },
+      { cost: { gold: 1200}, sec: 60, hp: 900, dps: 90, range: 6 },
+      { cost: { gold: 3100}, sec: 150, hp: 1250, dps: 160, range: 6 },
+      { cost: { gold: 2600}, sec: 300, hp: 1600, dps: 230, range: 6 },
     ],
   },
 };
