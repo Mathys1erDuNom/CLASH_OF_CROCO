@@ -10,8 +10,9 @@ export function setPanel(r: () => string, a: (act: string, arg: string) => void)
 
 /** Re-renders only when the HTML changed, so buttons are not rebuilt every frame. */
 let touching = false; // a finger on the panel: rebuilding it now would cancel the scroll
+let scrollUntil = 0; // a list still moving after the finger lifted (momentum): a rebuild would jump it back to the top
 export function refresh() {
-  if (touching) return; // the next refresh after the finger lifts catches up
+  if (touching || Date.now() < scrollUntil) return; // the next refresh after the scroll settles catches up
   const html = render();
   if (html === last) return;
   // keep the scroll position of scrollable lists (data-scroll="name") across re-renders
@@ -41,7 +42,7 @@ const release = () => { touching = false; refresh(); };
 panel.addEventListener('touchstart', () => { touching = true; }, { passive: true });
 panel.addEventListener('touchend', release);
 panel.addEventListener('touchcancel', release);
-panel.addEventListener('scroll', () => { press = null; updateBars(); }, true);
+panel.addEventListener('scroll', () => { press = null; scrollUntil = Date.now() + 250; updateBars(); }, true);
 addEventListener('resize', updateBars);
 
 /** Draws our own scrollbar next to each list (phones hide native scrollbars until you scroll). */
