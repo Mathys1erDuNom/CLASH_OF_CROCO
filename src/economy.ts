@@ -20,6 +20,7 @@ export interface Save {
   raids: Raid[]; // attacks this village suffered, shown to the owner until dismissed
   baseCooldown?: Record<string, number>; // goblin base id -> time it can be attacked again
   raidShieldUntil?: number; // after a player's attack, this village cannot be attacked by players until this time
+  goblinAttack?: string | null; // goblin base under attack: its battle end is the only one counted
   scouted?: { baseId: string; loot: Cost } | null; // the base found by the last search, with its rolled loot
   attack?: { loot: Cost } | null; // the searched base being attacked: its loot, until the battle is reported
   searched?: string[]; // bases already found in this round of searches; a round ends when every base of the hut level was found
@@ -40,6 +41,7 @@ export type VillageAction =
   | { action: 'troopUp'; kind: string }
   | { action: 'search' }
   | { action: 'scoutAttack' } // attacks the base the last search found
+  | { action: 'goblinAttack'; id: string } // starts an attack on a goblin base, which then rests 4 h
   | { action: 'rebuild' }
   | { action: 'clearRaids' }
   | { action: 'centre' } // moves a copied guest village to the centred start (first login)
@@ -239,13 +241,21 @@ export function startScoutedAttack(s: Save, now: number): boolean {
   s.scouted = null;
   return true;
 }
+/** Starts an attack on a goblin base: it rests for four hours, and its battle end is the one that counts. Needs a troop and a base still ready. */
+export function startGoblinAttack(s: Save, id: string, now: number): boolean {
+  if (!GOBLIN_BASES.some(b => b.id === id) || !Object.values(s.troops).some(n => n > 0) || !baseReady(s, id, now)) return false;
+  startBaseAttack(s, id, now);
+  s.goblinAttack = id;
+  return true;
+}
 
 /** The battle is over: the gain is what the battle took, capped by the base's loot. Stars count only at a goblin base. False when no attack was started. */
 export function finishBattle(s: Save, stars: number, taken: Cost, goblinId: string | undefined, now: number): boolean {
   let cap: Cost;
   if (goblinId) {
     const base = GOBLIN_BASES.find(b => b.id === goblinId);
-    if (!base) return false;
+    if (!base || s.goblinAttack !== goblinId) return false; // no attack started: no loot, so a battle end cannot be replayed
+    s.goblinAttack = null;
     cap = base.loot;
     s.stars[goblinId] = Math.max(s.stars[goblinId] ?? 0, stars);
   } else {

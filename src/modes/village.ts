@@ -321,7 +321,10 @@ export function villageMode(): Mode {
     } else if (act === 'search') {
       search();
     } else if (act === 'attack') {
-      setMode(() => attackMode({ ...GOBLIN_BASES.find(b => b.id === arg)!, goblin: true }, () => setMode(villageMode)));
+      const base = GOBLIN_BASES.find(b => b.id === arg)!;
+      sendAction({ action: 'goblinAttack', id: base.id }, 'Attaque impossible : base en repos ou aucune troupe.').then(r => {
+        if (r) setMode(() => attackMode({ ...base, goblin: true }, () => setMode(villageMode))); // the server starts the 4 h rest first
+      });
     } else if (act === 'tab') {
       attackTab = attackTab === arg ? null : (arg as 'goblin' | 'player' | 'search');
       if (attackTab === 'player') loadPlayers();
@@ -442,8 +445,9 @@ export function villageMode(): Mode {
     const ready = Object.values(save.troops).some(n => n > 0);
     const hut = hqLevel(save, now), searchCost = { gold: SEARCH_COST[hut - 1] };
     const bases = GOBLIN_BASES.map(b => {
-      const s = save.stars[b.id] ?? 0;
-      return `<button data-act="attack" data-arg="${b.id}" ${ready ? '' : 'disabled'}><img src="${spriteUrl('g_hq')}" alt="">${b.name}<small>${'★'.repeat(s)}${'☆'.repeat(3 - s)} · butin ${b.loot.gold} or / ${b.loot.chicken} poulets${b.loot.emerald ? ` / ${b.loot.emerald} émeraudes` : ''}</small></button>`;
+      const s = save.stars[b.id] ?? 0, ok = baseReady(save, b.id, now);
+      const rest = ok ? '' : ` · en repos, dispo dans ${Math.ceil(((save.baseCooldown?.[b.id] ?? 0) - now) / 3600_000)} h`;
+      return `<button data-act="attack" data-arg="${b.id}" ${ready && ok ? '' : 'disabled'}><img src="${spriteUrl('g_hq')}" alt="">${b.name}<small>${'★'.repeat(s)}${'☆'.repeat(3 - s)}${rest} · butin ${b.loot.gold} or / ${b.loot.chicken} poulets${b.loot.emerald ? ` / ${b.loot.emerald} émeraudes` : ''}</small></button>`;
     }).join('');
     const canSearch = canAfford(save, searchCost) && SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now));
     const noBaseLeft = !SEARCH_BASES.some(b => b.hut === hut && baseReady(save, b.id, now)); // all attacked: each rests 4 h

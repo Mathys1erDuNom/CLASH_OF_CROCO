@@ -139,11 +139,25 @@ test('deploying a troop takes it from the army, and only when the player has one
   assert.equal(parseAction({ action: 'deploy', kind: 'nope' }), null);
 });
 
-test('a battle gives at most the loot of its base, and a searched base needs an attack started first', () => {
+test('a goblin base rests four hours after an attack, and its battle end counts once', () => {
+  const s = rich();
+  const base = GOBLIN_BASES[0];
+  const huge = { gold: 1e9, chicken: 1e9, emerald: 1e9 };
+  assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T).ok, true);
+  assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T + 1000).ok, false); // resting
+  assert.equal(applyAction(s, { action: 'battleEnd', stars: 3, taken: huge, goblinId: base.id }, T).ok, true);
+  assert.equal(applyAction(s, { action: 'battleEnd', stars: 3, taken: huge, goblinId: base.id }, T).ok, false); // replayed: no loot
+  assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T + 4 * 3600_000 - 1).ok, false); // 4 h not over yet
+  assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T + 4 * 3600_000).ok, true); // back after four hours
+  assert.equal(applyAction(s, { action: 'goblinAttack', id: 'nope' }, T).ok, false); // unknown base
+});
+
+test('a battle gives at most the loot of its base, and a goblin base needs an attack started first', () => {
   const s = newSave(T); // empty stock: the storage cap then leaves room for the loot
   const base = GOBLIN_BASES[0];
   const gold = s.gold;
   const huge = { gold: 1e9, chicken: 1e9, emerald: 1e9 };
+  assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T).ok, true);
   assert.equal(applyAction(s, { action: 'battleEnd', stars: 3, taken: huge, goblinId: base.id }, T).ok, true);
   assert.equal(s.gold - gold, base.loot.gold ?? 0); // capped at the base's loot
   assert.equal(s.stars[base.id], 3);

@@ -1,6 +1,6 @@
 // Village actions run by the server: the client sends what the player wants, the server checks the rules and changes the save.
 import { BUILDINGS, GRID, RESOURCES, TROOPS } from '../src/data.ts';
-import { finishBattle, addTroopsToQueue, cancelTroop, centreBase, collect, dismissTroop, moveBuilding, placeBuilding, rebuild, searchBase, startScoutedAttack, tick, unlockTroop, upgrade, upgradeTroop, type Save, type VillageAction } from '../src/economy.ts';
+import { finishBattle, addTroopsToQueue, cancelTroop, centreBase, collect, dismissTroop, moveBuilding, placeBuilding, rebuild, searchBase, startGoblinAttack, startScoutedAttack, tick, unlockTroop, upgrade, upgradeTroop, type Save, type VillageAction } from '../src/economy.ts';
 
 const int = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
 const troopKind = (k: unknown) => typeof k === 'string' && Object.hasOwn(TROOPS, k);
@@ -24,6 +24,7 @@ export function parseAction(b: unknown): VillageAction | null {
     return { action: 'battleEnd', stars: a.stars as number, taken: Object.fromEntries(RESOURCES.map(r => [r, (t[r] ?? 0) as number])), goblinId: a.goblinId as string | undefined };
   }
   if (a.action === 'cancelTroop' && int(a.index, 0, 1e4)) return { action: 'cancelTroop', index: a.index as number };
+  if (a.action === 'goblinAttack' && typeof a.id === 'string') return { action: 'goblinAttack', id: a.id };
   return null;
 }
 
@@ -47,6 +48,7 @@ export function applyAction(s: Save, a: VillageAction, now: number): { ok: boole
   if (a.action === 'cancelTroop') return { ok: cancelTroop(s, a.index, now), got };
   if (a.action === 'search') return { ok: searchBase(s, now), got };
   if (a.action === 'scoutAttack') return { ok: startScoutedAttack(s, now), got };
+  if (a.action === 'goblinAttack') return { ok: startGoblinAttack(s, a.id, now), got };
   if (a.action === 'rebuild') { rebuild(s, now); return { ok: true, got }; } // free; the ruins that have no room stay ruins
   if (a.action === 'clearRaids') { s.raids = []; return { ok: true, got }; }
   const b = s.buildings.find(x => x.id === a.id);
