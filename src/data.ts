@@ -47,7 +47,7 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     levels: [
       { cost: {}, sec: 0, hp: 1500 },
       { cost: { gold: 800, chicken: 800 }, sec: 300, hp: 2200 },
-      { cost: { gold: 8000, chicken: 8000 }, sec: 600, hp: 3200 },
+      { cost: { gold: 4000, chicken: 4000 }, sec: 600, hp: 3200 },
       { cost: { gold: 13000, chicken: 13000 }, sec: 3600, hp: 4500 },
       { cost: { gold: 24000, chicken: 24000 }, sec: 7200, hp: 6000 },
     ],
