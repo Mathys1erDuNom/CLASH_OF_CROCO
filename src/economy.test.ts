@@ -4,6 +4,13 @@ import { roundLeft, searchBase, startBaseAttack } from './economy.ts';
 import assert from 'node:assert/strict';
 import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, trainMs, unlockTroop, upgradeBlock, workersFree, workersTotal, type Save } from './economy.ts';
 
+test('a troop needing a higher barracks cannot be unlocked', () => {
+  const s = newSave(0);
+  s.chicken = 5000; // enough gold: only the barracks level blocks it (starting barracks is level 1)
+  assert.equal(unlockTroop(s, 'crocoLauncher', 0), false); // needs barracks level 2
+  assert.equal(s.chicken, 5000);
+});
+
 test('other troops are paid for and wait in the barracks before training', () => {
   const s = newSave(0);
   s.chicken = 1000;
@@ -84,6 +91,8 @@ test('a save with reed towers is read as sarbacane towers, ruins included', () =
 test('ground and flying troops unlock side by side', () => {
   const s = newSave(0);
   s.gold = s.chicken = 10_000;
+  s.buildings.find(b => b.type === 'barracks')!.level = 3;
+  s.buildings.push({ id: s.nextId++, type: 'aerialBarracks', x: 30, y: 30, level: 3, readyAt: 0, collectedAt: 0 }); // the dragon needs an aerial barracks level 3
   assert.equal(unlockTroop(s, 'crocoSarbacane', 0), true);
   assert.equal(unlockTroop(s, 'crocoSarbacane', 0), false); // one ground unlock at a time
   assert.equal(unlockTroop(s, 'dragon', 0), true); // the flying one is not blocked by it

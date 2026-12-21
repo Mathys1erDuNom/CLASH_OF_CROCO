@@ -304,6 +304,7 @@ export const unlockSlot = (kind: string) => ({ ground: 'unlocking', air: 'unlock
 export function unlockTroop(s: Save, kind: string, now: number): boolean {
   const u = TROOPS[kind].unlock;
   if (!u || troopUnlocked(s, kind) || s[unlockSlot(kind)] || !canAfford(s, u.cost)) return false;
+  if (barracksLevel(s, now, trainerOf(kind)) < (TROOPS[kind].barracksRequired ?? 1)) return false; // same barracks level as training
   const after = TROOPS[kind].unlockAfter;
   if (after && !troopUnlocked(s, after)) return false;
   pay(s, u.cost);
