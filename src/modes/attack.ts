@@ -94,9 +94,9 @@ function projectile(kind: 'coconut' | 'thorn' | 'dart' | 'bomb' | 'drop' | 'harp
 export interface Target { id: string; name: string; goblin: boolean; buildings: Placement[]; loot?: Partial<Record<Res, number>>; uid?: string; seed?: number }
 
 /** Sends the battle's drops to the server, which plays it from the prepared fight and applies what it took to the victim's save. */
-function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at: number }[], steps: number) {
+function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at: number }[], steps: number): Promise<boolean> {
   // if this fails the victim keeps their base; the attacker's own result is unchanged
-  return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deploys: drops, steps }) }).catch(() => {});
+  return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deploys: drops, steps }) }).then(r => r.ok).catch(() => false);
 }
 
 /** Tells the victim's village it is under attack. */
@@ -113,7 +113,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
   let acc = 0, t = 0;
   let announced = false; // the victim is told once, at the first troop sent in
-  let result: { stars: number; taken: Record<Res, number>; got: Record<Res, number> } | null = null; // taken: stolen, got: what fit in our storage
+  let result: { stars: number; taken: Record<Res, number>; got: Record<Res, number>; saved: boolean } | null = null; // taken: stolen, got: what fit in our storage, saved: the server recorded the battle
   const cd = new Map<number, number>(); // cosmetic shot timers
 
   swamp(world, base.goblin ? 42 : 7, base.goblin); // same scenery as the village for players
@@ -157,10 +157,11 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     const stars = battle.stars();
     const taken = Object.fromEntries(RESOURCES.map(r => [r, battle.taken(r)])) as Record<Res, number>;
     const before = Object.fromEntries(RESOURCES.map(r => [r, save[r]])) as Record<Res, number>;
-    if (base.uid) { await reportRaid(base.uid, drops, steps); await reloadSave(); }
-    else await serverAction({ action: 'battleEnd', deploys: drops, steps, goblinId: base.goblin ? base.id : undefined }).catch(() => null);
+    let saved: boolean;
+    if (base.uid) { saved = await reportRaid(base.uid, drops, steps); await reloadSave(); }
+    else saved = !!(await serverAction({ action: 'battleEnd', deploys: drops, steps, goblinId: base.goblin ? base.id : undefined }).catch(() => null));
     const got = Object.fromEntries(RESOURCES.map(r => [r, Math.max(0, save[r] - before[r])])) as Record<Res, number>;
-    result = { stars, taken, got };
+    result = { stars, taken, got, saved };
   }
 
   function shake() {
@@ -177,7 +178,8 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
       return `<h1 class="result">${result.stars ? 'Victoire !' : 'Défaite…'}</h1><p class="big">${stars(result.stars)}</p>
         <p>Destruction : ${battle.destruction()} %</p>
         <p>Volé : ${RESOURCES.filter(r => battle.total(r) > 0).map(r => `<img class="i" src="${spriteUrl('i_' + r)}" alt="${LABEL[r]}"> ${result!.taken[r]}`).join(' · ')}</p>
-        ${RESOURCES.some(r => result!.got[r] < result!.taken[r]) ? `<p class="err">Réserves pleines : ${RESOURCES.filter(r => result!.got[r] < result!.taken[r]).map(r => `${result!.got[r]} ${LABEL[r]} sur ${result!.taken[r]}`).join(', ')}.</p>` : ''}
+        ${!result.saved ? '<p class="err">⚠ Le serveur n’a pas enregistré ce combat : rien n’a été ajouté. Recharge la page (Cmd+Shift+R) et vérifie tes réserves.</p>' : ''}
+        ${result.saved && RESOURCES.some(r => result!.got[r] < result!.taken[r]) ? `<p class="err">Réserves pleines : ${RESOURCES.filter(r => result!.got[r] < result!.taken[r]).map(r => `${result!.got[r]} ${LABEL[r]} sur ${result!.taken[r]}`).join(', ')}.</p>` : ''}
         <p class="hint">Les troupes engagées dans l’attaque sont perdues.</p>
         <button data-act="home">Retour au village</button>`;
     }
