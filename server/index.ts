@@ -5,8 +5,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession } from './auth.ts';
-import { applyRaid, gain, migrate, newSave, RAID_MAX_SHARE, RAID_SHIELD_MS, type Save } from '../src/economy.ts';
-import { RESOURCES, type Res } from '../src/data.ts';
+import { finishRaid, migrate, newSave, RAID_MAX_SHARE, raidLayout, startRaid, type Save } from '../src/economy.ts';
 import { isValidSave, keepServerFields } from './saveSchema.ts';
 import { applyAction, parseAction } from './actions.ts';
 
@@ -209,36 +208,23 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
   if (!user || !Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
   reply.header('cache-control', 'no-store');
   const seen = (n?: number) => Math.floor((n ?? 0) * RAID_MAX_SHARE); // the attacker sees only the share that can be stolen
-  return { name: user.name, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), buildings: save.buildings.map(({ id, type, x, y, level, readyAt, collectedAt }) => ({ id, type, x, y, level, readyAt, collectedAt })) };
+  return { name: user.name, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(migrate(save as Save), Date.now()) };
 });
 
-// An attack on another player's base: their destroyed buildings become ruins and the stolen stock leaves their save.
-// Trusts the attacker's report of the battle (there is no server-side battle), so it only checks the shape of the numbers.
-app.post<{ Params: { uid: string }; Body: { destroyed?: unknown; loot?: unknown } }>('/api/players/:uid/raid', async (req, reply) => {
+// The attacker opens another player's base: the server keeps its layout, loot and battle seed, and plays the battle from them at the end.
+app.post<{ Params: { uid: string } }>('/api/players/:uid/prepare', async (req, reply) => {
   const s = sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
-  // only the player who started the attack (see /attack) may report its result, once, within the attack window
-  const a = attacks.get(uid);
-  if (!a || a.byUid !== s.uid || a.until < Date.now()) return reply.code(403).send({ error: 'no attack in progress' });
-  const { destroyed, loot } = req.body ?? {};
-  const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 1e9;
-  const l = (loot ?? {}) as Partial<Record<Res, unknown>>;
-  if (!Array.isArray(destroyed) || !destroyed.every(count) || !RESOURCES.every(r => count(l[r] ?? 0))) return reply.code(400).send({ error: 'bad body' });
-  const save = await store.get(saveKey(uid)) as Save | null;
-  if (!Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
-  if ((save.raidShieldUntil ?? 0) > Date.now()) return reply.code(409).send({ error: 'protected' }); // attacked recently
-  const have = new Set(save.buildings.map(b => b.id));
-  if (!destroyed.every(id => have.has(id as number))) return reply.code(400).send({ error: 'unknown building' });
-  const attacker = (await store.getUser(s.uid))?.name ?? 'Un joueur'; // the name comes from the session, not from the request
-  const lost = applyRaid(save, destroyed as number[], Object.fromEntries(RESOURCES.map(r => [r, (l[r] ?? 0) as number])), attacker);
-  save.raidShieldUntil = Date.now() + RAID_SHIELD_MS;
-  await store.put(saveKey(uid), save);
-  const mine = await store.get(saveKey(s.uid)) as Save | null; // the attacker gets what the victim really lost
-  if (mine) { const m = migrate(mine); for (const r of RESOURCES) gain(m, r, lost[r], Date.now()); await store.put(saveKey(s.uid), m); }
-  attacks.delete(uid); // the attack is over: the victim's village comes back
-  return { ok: true };
+  const victim = await store.get(saveKey(uid)) as Save | null;
+  const mine = await store.get(saveKey(s.uid)) as Save | null;
+  if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
+  const m = migrate(mine);
+  const fight = startRaid(m, uid, migrate(victim), Date.now());
+  if (!fight) return reply.code(409).send({ error: 'no troop, or protected' });
+  await store.put(saveKey(s.uid), m);
+  return { layout: fight.layout, loot: fight.loot, seed: fight.seed };
 });
 
 // The attacker sends this once the first troop is deployed: the victim's village is then taken over until the raid is reported.
@@ -247,11 +233,38 @@ app.post<{ Params: { uid: string } }>('/api/players/:uid/attack', async (req, re
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
-  const save = await store.get(saveKey(uid)) as Save | null;
-  if (!save) return reply.code(404).send({ error: 'not found' });
-  if ((save.raidShieldUntil ?? 0) > Date.now()) return reply.code(409).send({ error: 'protected' });
-  attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', byUid: s.uid, until: Date.now() + ATTACK_MS });
+  const mine = await store.get(saveKey(s.uid)) as Save | null;
+  if (mine?.raid?.uid !== uid) return reply.code(409).send({ error: 'no raid prepared' });
+  const victim = await store.get(saveKey(uid)) as Save | null;
+  if (!victim) return reply.code(404).send({ error: 'not found' });
+  const now = Date.now();
+  if ((victim.raidShieldUntil ?? 0) > now) return reply.code(409).send({ error: 'protected' });
+  const live = attacks.get(uid);
+  if (live && live.until > now && live.byUid !== s.uid) return reply.code(409).send({ error: 'already attacked' });
+  if (!live || live.until <= now) attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', byUid: s.uid, until: now + ATTACK_MS }); // one window per attack: a repeat does not extend it
   return { ok: true };
+});
+
+// An attack's battle is over: the server plays it from the fight kept at the start (see /prepare) and the drops the attacker sent. Nothing from the client decides the loot.
+app.post<{ Params: { uid: string }; Body: { deploys?: unknown; steps?: unknown } }>('/api/players/:uid/raid', async (req, reply) => {
+  const s = sessionOf(req);
+  if (!s) return reply.code(401).send({ error: 'not logged in' });
+  const { uid } = req.params;
+  if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
+  // only the player who started the attack (see /attack) may report its battle, once, within the attack window
+  const a = attacks.get(uid);
+  if (!a || a.byUid !== s.uid || a.until < Date.now()) return reply.code(403).send({ error: 'no attack in progress' });
+  const b = parseAction({ action: 'battleEnd', deploys: req.body?.deploys, steps: req.body?.steps });
+  if (!b || b.action !== 'battleEnd') return reply.code(400).send({ error: 'bad body' });
+  attacks.delete(uid); // one report per attack
+  const victim = await store.get(saveKey(uid)) as Save | null;
+  const mine = await store.get(saveKey(s.uid)) as Save | null;
+  if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
+  const m = migrate(mine), v = migrate(victim);
+  const raided = m.raid?.uid === uid && finishRaid(m, v, b.deploys, b.steps, a.by, Date.now());
+  await store.put(saveKey(s.uid), m);
+  if (raided) await store.put(saveKey(uid), v); // the victim's village changes only when the battle took something
+  return { ok: raided };
 });
 
 // The logged-in player's village: under attack (by, until) or not (until 0).

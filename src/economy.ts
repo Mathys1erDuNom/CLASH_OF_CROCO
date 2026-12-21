@@ -1,5 +1,6 @@
 // Village state and timer logic. Timers are wall-clock timestamps so production continues while offline.
-import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, TRAIN_SPEEDUP_PER_LEVEL, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Trainer, type Level, type Res } from './data.ts';
+import { replayBattle } from './combat.ts';
+import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, TRAIN_SPEEDUP_PER_LEVEL, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Placement, type Trainer, type Level, type Res } from './data.ts';
 
 /** `level` is the level being built/reached; while now < readyAt the building works at level - 1 (0 = not built yet). */
 export interface Building { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }
@@ -22,9 +23,14 @@ export interface Save {
   raidShieldUntil?: number; // after a player's attack, this village cannot be attacked by players until this time
   goblinAttack?: string | null; // goblin base under attack: its battle end is the only one counted
   scouted?: { baseId: string; loot: Cost } | null; // the base found by the last search, with its rolled loot
-  attack?: { loot: Cost } | null; // the searched base being attacked: its loot, until the battle is reported
+  attack?: { baseId: string } | null; // the searched base being attacked, until the battle is reported
   searched?: string[]; // bases already found in this round of searches; a round ends when every base of the hut level was found
+  fielded?: { kind: string; level: number }[]; // troops sent into the current attack, in order: the battle end must match them
+  battleSeed?: number; // seed of the current attack's battle (the client plays the same battle)
+  raid?: RaidFight | null; // another player's base being attacked, as it was when the attack started: the server replays the battle from it
 }
+/** A player's base as an attack sees it: the layout, the loot it shows, and the seed of its battle. */
+export interface RaidFight { uid: string; layout: Placement[]; loot: Partial<Record<Res, number>>; seed: number }
 export interface Raid { by: string; buildings: number; gold: number; chicken: number; emerald: number }
 export interface Ruin { type: string; x: number; y: number; level: number }
 /** A village action the player asks for. The server runs it (server/actions.ts); the client only sends it. */
@@ -46,7 +52,7 @@ export type VillageAction =
   | { action: 'clearRaids' }
   | { action: 'centre' } // moves a copied guest village to the centred start (first login)
   | { action: 'deploy'; kind: string } // a troop goes into an attack
-  | { action: 'battleEnd'; stars: number; taken: Cost; goblinId?: string }; // the battle's result, capped by the server
+  | { action: 'battleEnd'; deploys: { kind: string; x: number; y: number; at: number }[]; steps: number; goblinId?: string }; // the battle's drops and length: the server plays it and gives the result
 
 export function newSave(now: number): Save {
   const s: Save = { v: 1, gold: 250, chicken: 250, emerald: 0, buildings: [], troops: { croco: 2 }, queue: [], unlockedTroops: [], unlocking: null, unlockingAir: null, unlockingNecro: null, troopLevel: {}, research: null, nextId: 1, stars: {}, ruins: [], raids: [] };
@@ -237,33 +243,34 @@ export function startBaseAttack(s: Save, id: string, now: number) { (s.baseCoold
 export function startScoutedAttack(s: Save, now: number): boolean {
   if (!s.scouted || !Object.values(s.troops).some(n => n > 0) || !baseReady(s, s.scouted.baseId, now)) return false;
   startBaseAttack(s, s.scouted.baseId, now);
-  s.attack = { loot: s.scouted.loot };
+  s.attack = { baseId: s.scouted.baseId };
+  s.fielded = [];
+  s.battleSeed = randomSeed();
   s.scouted = null;
   return true;
 }
+export const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 /** Starts an attack on a goblin base: it rests for four hours, and its battle end is the one that counts. Needs a troop and a base still ready. */
 export function startGoblinAttack(s: Save, id: string, now: number): boolean {
   if (!GOBLIN_BASES.some(b => b.id === id) || !Object.values(s.troops).some(n => n > 0) || !baseReady(s, id, now)) return false;
   startBaseAttack(s, id, now);
   s.goblinAttack = id;
+  s.fielded = [];
+  s.battleSeed = randomSeed();
   return true;
 }
 
-/** The battle is over: the gain is what the battle took, capped by the base's loot. Stars count only at a goblin base. False when no attack was started. */
-export function finishBattle(s: Save, stars: number, taken: Cost, goblinId: string | undefined, now: number): boolean {
-  let cap: Cost;
-  if (goblinId) {
-    const base = GOBLIN_BASES.find(b => b.id === goblinId);
-    if (!base || s.goblinAttack !== goblinId) return false; // no attack started: no loot, so a battle end cannot be replayed
-    s.goblinAttack = null;
-    cap = base.loot;
-    s.stars[goblinId] = Math.max(s.stars[goblinId] ?? 0, stars);
-  } else {
-    if (!s.attack) return false;
-    cap = s.attack.loot;
-    s.attack = null;
-  }
-  for (const r of RESOURCES) gain(s, r, Math.min(taken[r] ?? 0, cap[r] ?? 0), now);
+/** The battle is over: the server plays it from the drops the client sent (same seed, same steps) and gives what it took, capped by the base's loot. Stars count only at a goblin base. False when no attack was started or a drop was never sent. */
+export function finishBattle(s: Save, drops: { kind: string; x: number; y: number; at: number }[], steps: number, goblinId: string | undefined, now: number): boolean {
+  const base = goblinId ? GOBLIN_BASES.find(b => b.id === goblinId) : SEARCH_BASES.find(b => b.id === s.attack?.baseId);
+  if (!base || (goblinId ? s.goblinAttack !== goblinId : !s.attack) || !s.fielded?.length) return false;
+  const played = matchDrops(s, drops);
+  if (!played) return false;
+  const battle = replayBattle(base.buildings, base.loot, s.battleSeed ?? 0, played, steps);
+  s.fielded = [];
+  if (goblinId) { s.goblinAttack = null; s.stars[goblinId] = Math.max(s.stars[goblinId] ?? 0, battle.stars()); }
+  else s.attack = null;
+  for (const r of RESOURCES) gain(s, r, Math.min(battle.taken(r), base.loot[r] ?? 0), now);
   return true;
 }
 
@@ -375,6 +382,50 @@ export function applyRaid(s: Save, destroyed: number[], loot: Partial<Record<Res
   for (const r of RESOURCES) s[r] -= lost[r];
   if (hit.length || RESOURCES.some(r => lost[r])) s.raids = [...(s.raids ?? []), { by, buildings: hit.length, gold: lost.gold, chicken: lost.chicken, emerald: lost.emerald }];
   return lost;
+}
+
+/** Each drop uses one troop sent into the attack, and gets its level. Null when a drop has no troop sent. */
+function matchDrops(s: Save, drops: { kind: string; x: number; y: number; at: number }[]): { kind: string; x: number; y: number; level: number; at: number }[] | null {
+  const left = [...(s.fielded ?? [])];
+  const played: { kind: string; x: number; y: number; level: number; at: number }[] = [];
+  for (const d of drops) {
+    const i = left.findIndex(f => f.kind === d.kind);
+    if (i < 0) return null;
+    played.push({ ...d, level: left.splice(i, 1)[0].level });
+  }
+  return played;
+}
+
+/** The buildings an attack can fight in this village now: those working, with what their mines and farms hold. */
+export function raidLayout(s: Save, now: number): Placement[] {
+  return s.buildings.map(b => ({ ...b, type: currentType(b.type) }))
+    .filter(b => workingLevel(b, now) > 0)
+    .map(b => ({ type: b.type, x: b.x, y: b.y, level: workingLevel(b, now), ref: b.id, held: BUILDINGS[b.type].res ? pending(b, now) : 0 }));
+}
+
+/** The stock an attacker sees of a village and can take from it: at most RAID_MAX_SHARE of each resource. */
+export const raidLoot = (s: Save) => Object.fromEntries(RESOURCES.map(r => [r, Math.floor(s[r] * RAID_MAX_SHARE)])) as Record<Res, number>;
+
+/** Starts an attack on another player's village. Needs a troop and a village not under protection. Returns what the attack will show, or null. */
+export function startRaid(attacker: Save, uid: string, victim: Save, now: number): RaidFight | null {
+  if (!Object.values(attacker.troops).some(n => n > 0) || (victim.raidShieldUntil ?? 0) > now) return null;
+  attacker.raid = { uid, layout: raidLayout(victim, now), loot: raidLoot(victim), seed: randomSeed() };
+  attacker.fielded = [];
+  return attacker.raid;
+}
+
+/** The raid is over: the server replays the battle from the fight kept at its start and the drops the attacker sent. The victim loses what the battle took, and the attacker gets it. False when the drops do not match the troops sent, or nothing was dropped. */
+export function finishRaid(attacker: Save, victim: Save, drops: { kind: string; x: number; y: number; at: number }[], steps: number, by: string, now: number): boolean {
+  const fight = attacker.raid;
+  const played = fight ? matchDrops(attacker, drops) : null;
+  attacker.raid = null; // the attack is over either way
+  attacker.fielded = [];
+  if (!fight || !played?.length || (victim.raidShieldUntil ?? 0) > now) return false;
+  const battle = replayBattle(fight.layout, fight.loot, fight.seed, played, steps);
+  const lost = applyRaid(victim, battle.destroyedRefs(), Object.fromEntries(RESOURCES.map(r => [r, battle.stockTaken(r)])) as Record<Res, number>, by);
+  for (const r of RESOURCES) gain(attacker, r, lost[r], now);
+  victim.raidShieldUntil = now + RAID_SHIELD_MS;
+  return true;
 }
 
 /** Rebuilds ruins for free where there is room. Returns how many came back; the others stay ruins. */

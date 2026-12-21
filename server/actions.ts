@@ -1,11 +1,15 @@
 // Village actions run by the server: the client sends what the player wants, the server checks the rules and changes the save.
 import { BUILDINGS, GRID, RESOURCES, TROOPS } from '../src/data.ts';
-import { finishBattle, addTroopsToQueue, cancelTroop, centreBase, collect, dismissTroop, moveBuilding, placeBuilding, rebuild, searchBase, startGoblinAttack, startScoutedAttack, tick, unlockTroop, upgrade, upgradeTroop, type Save, type VillageAction } from '../src/economy.ts';
+import { BATTLE_DT, BATTLE_DURATION } from '../src/combat.ts';
+import { finishBattle, troopLevel, addTroopsToQueue, cancelTroop, centreBase, collect, dismissTroop, moveBuilding, placeBuilding, rebuild, searchBase, startGoblinAttack, startScoutedAttack, tick, unlockTroop, upgrade, upgradeTroop, type Save, type VillageAction } from '../src/economy.ts';
 
 const int = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
 const troopKind = (k: unknown) => typeof k === 'string' && Object.hasOwn(TROOPS, k);
 // Summon-only troops are never trained, unlocked or researched by the player (the client does not offer them either).
 const playerTroop = (k: string) => !TROOPS[k].summonOnly;
+const MAX_STEPS = Math.ceil(BATTLE_DURATION / BATTLE_DT) + 2; // a battle lasts at most this many steps
+const MAX_DROPS = 300;
+const onGrid = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= GRID;
 
 /** Checks the shape of a client's action. The rules (cost, room, workers) are checked when it runs. */
 export function parseAction(b: unknown): VillageAction | null {
@@ -18,10 +22,14 @@ export function parseAction(b: unknown): VillageAction | null {
   if (a.action === 'move' && int(a.id, 1, 1e9) && int(a.x, 0, GRID - 1) && int(a.y, 0, GRID - 1))
     return { action: 'move', id: a.id as number, x: a.x as number, y: a.y as number };
   if ((a.action === 'train' || a.action === 'unlock' || a.action === 'dismiss' || a.action === 'troopUp' || a.action === 'deploy') && troopKind(a.kind)) return { action: a.action, kind: a.kind as string };
-  if (a.action === 'battleEnd' && int(a.stars, 0, 3) && (a.goblinId === undefined || typeof a.goblinId === 'string') && a.taken && typeof a.taken === 'object') {
-    const t = a.taken as Record<string, unknown>;
-    if (!RESOURCES.every(r => int(t[r] ?? 0, 0, 1e9))) return null;
-    return { action: 'battleEnd', stars: a.stars as number, taken: Object.fromEntries(RESOURCES.map(r => [r, (t[r] ?? 0) as number])), goblinId: a.goblinId as string | undefined };
+  if (a.action === 'battleEnd' && int(a.steps, 0, MAX_STEPS) && Array.isArray(a.deploys) && a.deploys.length <= MAX_DROPS && (a.goblinId === undefined || typeof a.goblinId === 'string')) {
+    const deploys = a.deploys.map(d => {
+      const x = d as Record<string, unknown>;
+      return troopKind(x.kind) && playerTroop(x.kind as string) && onGrid(x.x) && onGrid(x.y) && int(x.at, 0, a.steps as number)
+        ? { kind: x.kind as string, x: x.x as number, y: x.y as number, at: x.at as number } : null;
+    });
+    if (deploys.some(d => !d)) return null;
+    return { action: 'battleEnd', deploys: deploys as { kind: string; x: number; y: number; at: number }[], steps: a.steps as number, goblinId: a.goblinId as string | undefined };
   }
   if (a.action === 'cancelTroop' && int(a.index, 0, 1e4)) return { action: 'cancelTroop', index: a.index as number };
   if (a.action === 'goblinAttack' && typeof a.id === 'string') return { action: 'goblinAttack', id: a.id };
@@ -42,8 +50,13 @@ export function applyAction(s: Save, a: VillageAction, now: number): { ok: boole
   if (a.action === 'unlock') return { ok: unlockTroop(s, a.kind, now), got };
   if (a.action === 'dismiss') return { ok: dismissTroop(s, a.kind, now), got };
   if (a.action === 'troopUp') return { ok: upgradeTroop(s, a.kind, now), got };
-  if (a.action === 'deploy') { if (!s.troops[a.kind]) return { ok: false, got }; s.troops[a.kind]--; return { ok: true, got }; }
-  if (a.action === 'battleEnd') return { ok: finishBattle(s, a.stars, a.taken, a.goblinId, now), got };
+  if (a.action === 'deploy') {
+    if (!s.troops[a.kind]) return { ok: false, got };
+    s.troops[a.kind]--;
+    if (s.attack || s.goblinAttack || s.raid) s.fielded = [...(s.fielded ?? []), { kind: a.kind, level: troopLevel(s, a.kind) }]; // only attack troops fight
+    return { ok: true, got };
+  }
+  if (a.action === 'battleEnd') return { ok: finishBattle(s, a.deploys, a.steps, a.goblinId, now), got };
   if (a.action === 'centre') { centreBase(s); return { ok: true, got }; }
   if (a.action === 'cancelTroop') return { ok: cancelTroop(s, a.index, now), got };
   if (a.action === 'search') return { ok: searchBase(s, now), got };

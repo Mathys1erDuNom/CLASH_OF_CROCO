@@ -17,6 +17,26 @@ export interface Unit {
 }
 
 const TROOP_SPACING = 0.7; // tiles between two freshly dropped troops
+export const BATTLE_DT = 1 / 30; // fixed simulation step: the server replays a battle with the same steps
+export const BATTLE_DURATION = 90; // seconds
+/** A troop dropped before simulation step `at` (0-based). */
+export interface Drop { kind: string; x: number; y: number; level: number; at: number }
+/** Seeded random numbers (mulberry32): the same seed gives the same battle on the client and on the server. */
+export function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/** Plays a whole battle from its layout, stock, seed and drops: the server uses it to decide the loot and stars. Drops the game refuses (on a building) are skipped. */
+export function replayBattle(layout: Placement[], stock: Partial<Record<Res, number>>, seed: number, drops: Drop[], steps: number): Battle {
+  const b = new Battle(layout, stock, seeded(seed));
+  const sorted = [...drops].sort((p, q) => p.at - q.at);
+  let next = 0;
+  for (let i = 0; i < steps; i++) {
+    for (; next < sorted.length && sorted[next].at === i; next++) if (b.canDeploy(sorted[next].x, sorted[next].y)) b.deploy(sorted[next].kind, sorted[next].x, sorted[next].y, sorted[next].level);
+    b.step(BATTLE_DT);
+  }
+  return b;
+}
 
 export class Battle {
   structs: Struct[];
@@ -26,9 +46,11 @@ export class Battle {
   hearts: { from: { x: number; y: number }; to: { x: number; y: number } }[] = []; // hearts sent by healers, drawn by the view
   private healsInFlight: { target: Unit; amount: number; at: number }[] = []; // heals that land when their heart arrives
   private nextId = 1000;
+  private rng: () => number;
 
-  /** stock: the gold and chicken stored in the base, split evenly between its storages (or its mines and farms if it has none). */
-  constructor(layout: Placement[], stock: Partial<Record<Res, number>> = {}) {
+  /** stock: the gold and chicken stored in the base, split evenly between its storages (or its mines and farms if it has none). rng: the random numbers of the bombers' flights. */
+  constructor(layout: Placement[], stock: Partial<Record<Res, number>> = {}, rng: () => number = Math.random) {
+    this.rng = rng;
     this.structs = layout.map((p, i) => {
       const d = BUILDINGS[p.type], level = p.level ?? 1, hp = d.levels[level - 1].hp;
       return { id: i, type: p.type, level, x: p.x, y: p.y, size: d.size, cx: p.x + d.size / 2, cy: p.y + d.size / 2, hp, maxHp: hp, targetId: null, stock: 0, held: p.held ?? 0, ref: p.ref ?? null, reload: d.reload ?? 0.5 }; // the first shot comes after one reload, like the view
@@ -122,9 +144,9 @@ export class Battle {
   private bomb(u: Unit, d: TroopDef, structs: Struct[], dt: number) {
     if (!structs.length) return;
     if (!u.wp || Math.hypot(u.wp.x - u.x, u.wp.y - u.y) < 0.2) {
-      const s = structs[Math.floor(Math.random() * structs.length)], pad = 2; // spots up to 2 tiles around a building
+      const s = structs[Math.floor(this.rng() * structs.length)], pad = 2; // spots up to 2 tiles around a building
       const near = (v: number) => Math.min(GRID - 1, Math.max(0, v));
-      u.wp = { x: near(s.x - pad + Math.random() * (s.size + 2 * pad)), y: near(s.y - pad + Math.random() * (s.size + 2 * pad)) };
+      u.wp = { x: near(s.x - pad + this.rng() * (s.size + 2 * pad)), y: near(s.y - pad + this.rng() * (s.size + 2 * pad)) };
     }
     const dx = u.wp.x - u.x, dy = u.wp.y - u.y, len = Math.hypot(dx, dy);
     const move = Math.min(d.speed * dt, len);

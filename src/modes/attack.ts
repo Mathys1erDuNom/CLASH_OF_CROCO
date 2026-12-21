@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BUILDINGS, RESOURCES, TROOPS, type Placement, type Res } from '../data.ts';
-import { Battle, edgeDist } from '../combat.ts';
+import { BATTLE_DT as DT, BATTLE_DURATION as DURATION, Battle, edgeDist, seeded } from '../combat.ts';
 import { Bar, animate, floatText, toWorld, world, type Mode } from '../three/engine.ts';
 import { BUILDING_TOP, ball, bombCroco, box, cyl } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
@@ -11,8 +11,6 @@ import { reloadSave, save, serverAction } from '../store.ts';
 import { spriteUrl } from '../sprites.ts';
 import { refresh, secs, setPanel } from '../ui.ts';
 
-const DURATION = 90; // seconds
-const DT = 1 / 30; // fixed simulation step
 const FLY_HEIGHT = 2; // flying troops cruise this high
 
 /** Flaps the wings of a flying model (no-op for others). */
@@ -92,13 +90,13 @@ function projectile(kind: 'coconut' | 'thorn' | 'dart' | 'bomb' | 'drop' | 'harp
   });
 }
 
-/** A base to attack or visit: a goblin camp (has loot) or another player's base (no loot, no stars). */
-export interface Target { id: string; name: string; goblin: boolean; buildings: Placement[]; loot?: Partial<Record<Res, number>>; uid?: string }
+/** A base to attack or visit: a goblin camp (has loot) or another player's base (no loot, no stars). seed: the server's battle seed for a player's base, given when the attack was prepared. */
+export interface Target { id: string; name: string; goblin: boolean; buildings: Placement[]; loot?: Partial<Record<Res, number>>; uid?: string; seed?: number }
 
-/** Tells the server what this attack destroyed and stole from another player's save. */
-function reportRaid(uid: string, destroyed: number[], loot: Record<Res, number>) {
+/** Sends the battle's drops to the server, which plays it from the prepared fight and applies what it took to the victim's save. */
+function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at: number }[], steps: number) {
   // if this fails the victim keeps their base; the attacker's own result is unchanged
-  return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ destroyed, loot }) }).catch(() => {});
+  return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deploys: drops, steps }) }).catch(() => {});
 }
 
 /** Tells the victim's village it is under attack. */
@@ -109,7 +107,9 @@ function announceRaid(uid: string) {
 /** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
 export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; done: boolean; attack: () => void; next: () => void }): Mode {
   setMusic('combat');
-  const battle = new Battle(base.buildings, base.loot);
+  const battle = new Battle(base.buildings, base.loot, seeded(base.seed ?? save.battleSeed ?? 0)); // the server plays the same battle from the same seed
+  const drops: { kind: string; x: number; y: number; at: number }[] = []; // what was dropped, and before which step: the server replays it
+  let steps = 0;
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
   let acc = 0, t = 0;
   let announced = false; // the victim is told once, at the first troop sent in
@@ -157,8 +157,8 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     const stars = battle.stars();
     const taken = Object.fromEntries(RESOURCES.map(r => [r, battle.taken(r)])) as Record<Res, number>;
     const before = Object.fromEntries(RESOURCES.map(r => [r, save[r]])) as Record<Res, number>;
-    if (base.uid) { await reportRaid(base.uid, battle.destroyedRefs(), Object.fromEntries(RESOURCES.map(r => [r, battle.stockTaken(r)])) as Record<Res, number>); await reloadSave(); }
-    else await serverAction({ action: 'battleEnd', stars, taken, goblinId: base.goblin ? base.id : undefined }).catch(() => null);
+    if (base.uid) { await reportRaid(base.uid, drops, steps); await reloadSave(); }
+    else await serverAction({ action: 'battleEnd', deploys: drops, steps, goblinId: base.goblin ? base.id : undefined }).catch(() => null);
     const got = Object.fromEntries(RESOURCES.map(r => [r, Math.max(0, save[r] - before[r])])) as Record<Res, number>;
     result = { stars, taken, got };
   }
@@ -211,6 +211,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
         const u = battle.deploy(kind, tile.x, tile.y, lvl);
         if (base.uid && !announced) { announced = true; announceRaid(base.uid); }
         spawnUnit(u, lvl);
+        drops.push({ kind, x: tile.x, y: tile.y, at: steps });
       }).catch(() => { /* network down: no troop is deployed */ });
     },
 
@@ -218,7 +219,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
       t += dt;
       if (!result && !visit) {
         acc += dt;
-        while (acc >= DT) { battle.step(DT); acc -= DT; }
+        while (acc >= DT) { battle.step(DT); acc -= DT; steps++; }
         for (const d of battle.drops) projectile('drop', toWorld(d.x, d.y, FLY_HEIGHT), toWorld(d.x, d.y, 0.3)); // bombs the bombers dropped
         battle.drops.length = 0;
         for (const h of battle.hearts) projectile('heart', toWorld(h.from.x, h.from.y, 1), toWorld(h.to.x, h.to.y, 1)); // hearts the healers sent: same height at both ends, so the travel time matches the simulation

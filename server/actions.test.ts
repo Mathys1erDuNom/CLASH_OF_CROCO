@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyAction, parseAction } from './actions.ts';
-import { canPlace, newSave, type Save } from '../src/economy.ts';
-import { GOBLIN_BASES, GRID, TROOPS } from '../src/data.ts';
+import { canPlace, finishRaid, newSave, startRaid, type Save } from '../src/economy.ts';
+import { replayBattle } from '../src/combat.ts';
+import { GOBLIN_BASES, GRID, RESOURCES, TROOPS } from '../src/data.ts';
 
 const T = 1_000_000;
 const rich = (): Save => { const s = newSave(T); s.gold = 1e6; s.chicken = 1e6; return s; };
@@ -139,28 +140,86 @@ test('deploying a troop takes it from the army, and only when the player has one
   assert.equal(parseAction({ action: 'deploy', kind: 'nope' }), null);
 });
 
+const FULL = 2700; // steps of a whole battle (90 s at 1/30 s)
+const drop = (kind: string) => ({ kind, x: 1, y: 1, level: 1, at: 0 });
+
 test('a goblin base rests four hours after an attack, and its battle end counts once', () => {
   const s = rich();
+  s.troops = { croco: 5 };
   const base = GOBLIN_BASES[0];
-  const huge = { gold: 1e9, chicken: 1e9, emerald: 1e9 };
   assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T).ok, true);
   assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T + 1000).ok, false); // resting
-  assert.equal(applyAction(s, { action: 'battleEnd', stars: 3, taken: huge, goblinId: base.id }, T).ok, true);
-  assert.equal(applyAction(s, { action: 'battleEnd', stars: 3, taken: huge, goblinId: base.id }, T).ok, false); // replayed: no loot
+  assert.equal(applyAction(s, { action: 'battleEnd', deploys: [], steps: FULL, goblinId: base.id }, T).ok, false); // no troop deployed: no battle
+  assert.equal(applyAction(s, { action: 'deploy', kind: 'croco' }, T).ok, true);
+  assert.equal(applyAction(s, { action: 'battleEnd', deploys: [drop('croco')], steps: FULL, goblinId: base.id }, T).ok, true);
+  assert.equal(applyAction(s, { action: 'battleEnd', deploys: [drop('croco')], steps: FULL, goblinId: base.id }, T).ok, false); // replayed: no loot
   assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T + 4 * 3600_000 - 1).ok, false); // 4 h not over yet
   assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T + 4 * 3600_000).ok, true); // back after four hours
   assert.equal(applyAction(s, { action: 'goblinAttack', id: 'nope' }, T).ok, false); // unknown base
 });
 
-test('a battle gives at most the loot of its base, and a goblin base needs an attack started first', () => {
+test('a battle gives at most the loot of its base, the server plays it, and the client cannot send loot or stars', () => {
   const s = newSave(T); // empty stock: the storage cap then leaves room for the loot
+  s.troops = { croco: 5 };
   const base = GOBLIN_BASES[0];
   const gold = s.gold;
-  const huge = { gold: 1e9, chicken: 1e9, emerald: 1e9 };
   assert.equal(applyAction(s, { action: 'goblinAttack', id: base.id }, T).ok, true);
-  assert.equal(applyAction(s, { action: 'battleEnd', stars: 3, taken: huge, goblinId: base.id }, T).ok, true);
-  assert.equal(s.gold - gold, base.loot.gold ?? 0); // capped at the base's loot
-  assert.equal(s.stars[base.id], 3);
-  assert.equal(applyAction(s, { action: 'battleEnd', stars: 0, taken: huge }, T).ok, false); // no searched attack started
-  assert.equal(applyAction(s, { action: 'battleEnd', stars: 0, taken: huge, goblinId: 'nope' }, T).ok, false); // unknown base
+  assert.equal(applyAction(s, { action: 'deploy', kind: 'croco' }, T).ok, true);
+  assert.equal(applyAction(s, { action: 'battleEnd', deploys: [drop('croco')], steps: FULL, goblinId: base.id }, T).ok, true);
+  assert.ok(s.gold - gold <= (base.loot.gold ?? 0)); // capped at the base's loot
+  assert.ok((s.stars[base.id] ?? 0) <= 3);
+  assert.equal(applyAction(s, { action: 'battleEnd', deploys: [], steps: FULL }, T).ok, false); // no searched attack started
+  assert.equal(applyAction(s, { action: 'battleEnd', deploys: [], steps: FULL, goblinId: 'nope' }, T).ok, false); // unknown base
+  // the client's own loot and stars are not read: only the drops and the steps are
+  const parsed = parseAction({ action: 'battleEnd', deploys: [], steps: 10, stars: 3, taken: { gold: 1e9 } }) as Record<string, unknown>;
+  assert.equal(parsed.taken, undefined);
+  assert.equal(parsed.stars, undefined);
+  assert.equal(parseAction({ action: 'battleEnd', deploys: [], steps: 1e9 }), null); // longer than a battle
+  assert.equal(parseAction({ action: 'battleEnd', deploys: [{ kind: 'nope', x: 1, y: 1, at: 0 }], steps: 10 }), null); // unknown troop
+});
+
+test('a battle replayed from its seed and drops gives the same result every time', () => {
+  const base = GOBLIN_BASES[0];
+  const drops = [drop('croco'), { kind: 'croco', x: 1, y: 3, level: 1, at: 30 }];
+  const a = replayBattle(base.buildings, base.loot, 42, drops, 900);
+  const b = replayBattle(base.buildings, base.loot, 42, drops, 900);
+  assert.equal(a.stars(), b.stars());
+  assert.equal(a.destruction(), b.destruction());
+  for (const r of RESOURCES) assert.equal(a.taken(r), b.taken(r));
+});
+
+test('a raid is replayed by the server: the victim loses what the battle took, and the attacker gets it', () => {
+  const victim = newSave(T); // 250 gold and 250 chicken: the attacker sees and can take half of each
+  const attacker = newSave(T);
+  attacker.troops = { croco: 1 };
+  const fight = startRaid(attacker, 'v', victim, T);
+  assert.ok(fight);
+  assert.equal(fight.loot.gold, 125);
+  assert.equal(applyAction(attacker, { action: 'deploy', kind: 'croco' }, T).ok, true);
+  assert.deepEqual(attacker.fielded, [{ kind: 'croco', level: 1 }]);
+  const before = attacker.gold;
+  assert.equal(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'Attaquant', T + 1000), true);
+  assert.equal(attacker.raid, null);
+  assert.deepEqual(attacker.fielded, []);
+  const lost = 250 - victim.gold;
+  assert.ok(lost <= 125); // never more than half
+  assert.equal(attacker.gold - before, lost); // what the victim lost is what the attacker got
+  assert.ok((victim.raidShieldUntil ?? 0) > T + 1000);
+});
+
+test('a raid is refused, and the victim keeps everything, when the drops were not sent or the village is protected', () => {
+  const victim = newSave(T);
+  const before = JSON.stringify(victim);
+  const noTroop = newSave(T);
+  noTroop.troops = {};
+  assert.equal(startRaid(noTroop, 'v', victim, T), null); // no troop to attack with
+  const protectedVictim = { ...newSave(T), raidShieldUntil: T + 1000 };
+  const attacker = newSave(T);
+  attacker.troops = { croco: 1 };
+  assert.equal(startRaid(attacker, 'v', protectedVictim, T), null);
+
+  startRaid(attacker, 'v', victim, T);
+  assert.equal(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'x', T), false); // no troop was sent
+  assert.equal(attacker.raid, null); // the attack is over either way
+  assert.equal(JSON.stringify(victim), before);
 });

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Res, type Trainer } from '../data.ts';
+import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Placement, type Res, type Trainer } from '../data.ts';
 import {
   armyCap, armySize, campHousing, canAfford, canPlace, countOf, hasBarracks, pending,
   stats, tick, trainCost, trainMs, baseReady, hqLevel, roundLeft, SEARCH_COST, troopLevel, upgradeBlock, barracksLevel, labNeeded, unlocked, workingLevel, type Building, type VillageAction,
-  currentType, storeCap, troopUnlocked, workersFree, workersTotal, maxCount, trainerOf, unlockSlot,
+  storeCap, troopUnlocked, workersFree, workersTotal, maxCount, trainerOf, unlockSlot,
 } from '../economy.ts';
 import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile } from '../three/engine.ts';
 import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
@@ -181,17 +181,18 @@ export function villageMode(): Mode {
   async function openBase(uid: string, visit: boolean) {
     const r = await fetch(`/api/players/${encodeURIComponent(uid)}/base`);
     if (!r.ok) throw new Error(String(r.status));
-    const { name, gold, chicken, emerald, buildings, raidShieldUntil }: { name: string; gold: number; chicken: number; emerald: number; buildings: Building[]; raidShieldUntil: number } = await r.json();
+    const { name, gold, chicken, emerald, layout, raidShieldUntil }: { name: string; gold: number; chicken: number; emerald: number; layout: Placement[]; raidShieldUntil: number } = await r.json();
     const now = gameNow();
     if (!visit && raidShieldUntil > now) { // attacked recently: the server would refuse the raid anyway
       hint = `${name} a été attaqué récemment : attaquable de nouveau à ${new Date(raidShieldUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
       return;
     }
-    // buildings still under construction are not targets; a mine or farm holds what it has produced and not collected yet
-    // rename old building types first: their saves still hold names like reedTower, which the definitions no longer have
-    const current = buildings.map(b => ({ ...b, type: currentType(b.type) }));
-    const layout = current.filter(b => workingLevel(b, now) > 0).map(b => ({ type: b.type, x: b.x, y: b.y, level: workingLevel(b, now), ref: b.id, held: BUILDINGS[b.type].res ? pending(b, now) : 0 }));
-    setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid }, () => setMode(villageMode), visit));
+    if (visit) return setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid }, () => setMode(villageMode), true));
+    // the server keeps this layout, loot and battle seed, and plays the battle from them when it ends
+    const p = await fetch(`/api/players/${encodeURIComponent(uid)}/prepare`, { method: 'POST' });
+    if (!p.ok) { hint = 'Attaque impossible : aucune troupe, ou base protégée.'; return; }
+    const fight: { layout: Placement[]; loot: Partial<Record<Res, number>>; seed: number } = await p.json();
+    setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: fight.layout, loot: fight.loot, uid, seed: fight.seed }, () => setMode(villageMode)));
   }
 
   /** Shows the searched base itself, read-only, with attack and search-again under it. */

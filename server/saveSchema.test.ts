@@ -44,3 +44,18 @@ test('the raid shield is never taken from the client: the stored one is kept, no
   assert.equal((keepServerFields(sent, { raidShieldUntil: 5 }) as any).raidShieldUntil, 5);
   assert.equal((keepServerFields(sent, null) as any).raidShieldUntil, undefined);
 });
+
+test('an attack, a search result, a battle count and stars are never taken from the client', () => {
+  const forged = { ...fresh(), attack: { loot: { gold: 1e9 } }, scouted: { baseId: 'x', loot: { gold: 1e9 } }, fielded: 9, stars: { camp: 3 } };
+  const kept = keepServerFields(forged, { attack: null, scouted: null, fielded: 0, stars: {} }) as any;
+  assert.equal(kept.attack, null);
+  assert.equal(kept.scouted, null);
+  assert.equal(kept.fielded, 0);
+  assert.deepEqual(kept.stars, {});
+});
+
+test('the raid being attacked is kept from the client too: a client cannot choose the layout or the seed', () => {
+  const sent = { ...fresh(), raid: { uid: 'x', layout: [], loot: { gold: 1e9 }, seed: 1 } };
+  const stored = { uid: 'v', layout: [{ type: 'hq', x: 1, y: 1 }], loot: { gold: 10 }, seed: 7 };
+  assert.deepEqual((keepServerFields(sent, { raid: stored }) as any).raid, stored);
+});
