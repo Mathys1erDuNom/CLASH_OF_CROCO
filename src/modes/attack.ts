@@ -101,12 +101,18 @@ function reportRaid(uid: string, destroyed: number[], loot: Record<Res, number>)
   fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ destroyed, loot }) }).catch(() => {});
 }
 
+/** Tells the victim's village it is under attack. */
+function announceRaid(uid: string) {
+  fetch(`/api/players/${encodeURIComponent(uid)}/attack`, { method: 'POST' }).catch(() => {});
+}
+
 /** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
 export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; done: boolean; attack: () => void; next: () => void }): Mode {
   setMusic('combat');
   const battle = new Battle(base.buildings, base.loot);
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
   let acc = 0, t = 0;
+  let announced = false; // the victim is told once, at the first troop sent in
   let result: { stars: number; taken: Record<Res, number>; got: Record<Res, number> } | null = null; // taken: stolen, got: what fit in our storage
   const cd = new Map<number, number>(); // cosmetic shot timers
 
@@ -197,6 +203,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
       const u = battle.deploy(selected, tile.x, tile.y, troopLevel(save, selected));
       save.troops[selected]--;
       persist();
+      if (base.uid && !announced) { announced = true; announceRaid(base.uid); }
       spawnUnit(u, lvl);
     },
 

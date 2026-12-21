@@ -44,11 +44,22 @@ export async function claimGuestSave(): Promise<boolean> {
   return ok;
 }
 
+/** Reloads the save from the server, to see what another player's attack did to it. */
+export async function reloadSave() {
+  const r = await fetch(url);
+  if (r.ok) save = migrate(await r.json());
+}
+
+// While another player attacks this village, nothing is saved from here: the raid is written by the server.
+let frozen = false;
+export const setFrozen = (on: boolean) => { frozen = on; };
+
 let timer: ReturnType<typeof setTimeout> | undefined;
 /** Debounced save: batches rapid changes into one request. */
 export function persist() {
   clearTimeout(timer);
   timer = setTimeout(async () => {
+    if (frozen) return;
     try {
       const r = await fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(save) });
       saveError = !r.ok;

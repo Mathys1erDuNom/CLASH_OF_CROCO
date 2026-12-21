@@ -1,8 +1,27 @@
 import { soundControls } from './audio.ts';
-import { claimGuestSave, fetchMe, loadSave, startNewSave, type User } from './store.ts';
+import { claimGuestSave, fetchMe, loadSave, reloadSave, setFrozen, startNewSave, type User } from './store.ts';
 import { esc } from './ui.ts';
 
 const panel = document.getElementById('panel')!;
+
+/** While another player attacks this village, a card covers it and the save is frozen; when the attack ends the save is reloaded with the raid. */
+function watchAttacks(restore: () => void) {
+  let card: HTMLElement | null = null;
+  setInterval(async () => {
+    let a: { by?: string; until: number };
+    try { a = await (await fetch('/api/attack')).json(); } catch { return; }
+    if (a.until > Date.now() && !card) {
+      setFrozen(true);
+      card = screen(`<p class="err">🚩 ${esc(a.by ?? 'Un joueur')} attaque ton village !</p><p>Ton village revient dès que l’attaque sera finie.</p>`);
+    } else if (a.until <= Date.now() && card) {
+      card.remove();
+      card = null;
+      await reloadSave();
+      setFrozen(false);
+      restore();
+    }
+  }, 3000);
+}
 
 /** Full-screen card used for login and for the first-login question. */
 function screen(html: string) {
@@ -68,6 +87,7 @@ async function start() {
   }
   await loadModels();
   setMode(villageMode);
+  if (me.authEnabled) watchAttacks(() => setMode(villageMode));
 }
 
 try {

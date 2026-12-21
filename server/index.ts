@@ -84,6 +84,9 @@ if (!url) console.warn('DATABASE_URL absent : sauvegardes dans .data/ (perdues Ã
 
 const app = Fastify({ logger: true, bodyLimit: 256 * 1024 });
 const ID = /^[A-Za-z0-9-]{8,64}$/; // ids are client-generated UUIDs; this also blocks path traversal in fileStore
+// Attacks in progress, by victim id. shortcut: in memory, so a restart ends them early and several server instances would not share them; the raid report or the timeout ends them too.
+const attacks = new Map<string, { by: string; until: number }>();
+const ATTACK_MS = 120_000; // a battle lasts 90 s; the margin covers a slow connection
 
 app.get('/api/health', async () => ({ ok: true, storage: url ? 'postgres' : 'file', discord: !!discord }));
 
@@ -194,7 +197,28 @@ app.post<{ Params: { uid: string }; Body: { destroyed?: unknown; loot?: unknown 
   applyRaid(save, destroyed as number[], Object.fromEntries(RESOURCES.map(r => [r, (l[r] ?? 0) as number])), attacker);
   save.raidShieldUntil = Date.now() + RAID_SHIELD_MS;
   await store.put(saveKey(uid), save);
+  attacks.delete(uid); // the attack is over: the victim's village comes back
   return { ok: true };
+});
+
+// The attacker sends this once the first troop is deployed: the victim's village is then taken over until the raid is reported.
+app.post<{ Params: { uid: string } }>('/api/players/:uid/attack', async (req, reply) => {
+  const s = sessionOf(req);
+  if (!s) return reply.code(401).send({ error: 'not logged in' });
+  const { uid } = req.params;
+  if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
+  if (!(await store.get(saveKey(uid)))) return reply.code(404).send({ error: 'not found' });
+  attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', until: Date.now() + ATTACK_MS });
+  return { ok: true };
+});
+
+// The logged-in player's village: under attack (by, until) or not (until 0).
+app.get('/api/attack', async (req, reply) => {
+  const s = sessionOf(req);
+  if (!s) return reply.code(401).send({ error: 'not logged in' });
+  reply.header('cache-control', 'no-store');
+  const a = attacks.get(s.uid);
+  return a && a.until > Date.now() ? a : { until: 0 };
 });
 
 /** First login: copies this browser's guest save to the account, if the account has none yet. */
