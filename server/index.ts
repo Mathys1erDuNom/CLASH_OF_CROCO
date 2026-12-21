@@ -1,13 +1,14 @@
-import Fastify from 'fastify';
+import Fastify, { type FastifyReply } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import pg from 'pg';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession } from './auth.ts';
-import { applyRaid, RAID_MAX_SHARE, RAID_SHIELD_MS, type Save } from '../src/economy.ts';
+import { applyRaid, gain, migrate, newSave, RAID_MAX_SHARE, RAID_SHIELD_MS, type Save } from '../src/economy.ts';
 import { RESOURCES, type Res } from '../src/data.ts';
-import { isValidSave } from './saveSchema.ts';
+import { isValidSave, keepServerFields } from './saveSchema.ts';
+import { applyAction, parseAction } from './actions.ts';
 
 interface User { id: string; name: string; avatar: string }
 interface Store {
@@ -152,8 +153,41 @@ app.put('/api/save', async (req, reply) => {
   const s = sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   if (!isValidSave(req.body)) return reply.code(400).send({ error: 'bad body' });
-  await store.put(saveKey(s.uid), req.body);
+  await store.put(saveKey(s.uid), keepServerFields(req.body, await store.get(saveKey(s.uid))));
   return { ok: true };
+});
+
+/** Runs a village action on the stored save and returns the new save. Refused actions change nothing. */
+// shortcut: read-then-write with no lock, so two actions at the same moment can lose one; fine with one server instance, add a row lock when the database is shared.
+async function runAction(key: string, body: unknown, reply: FastifyReply) {
+  const a = parseAction(body);
+  if (!a) return reply.code(400).send({ error: 'bad action' });
+  const stored = await store.get(key) as Save | null;
+  if (!stored) return reply.code(404).send({ error: 'not found' });
+  const save = migrate(stored);
+  const { ok, got } = applyAction(save, a, Date.now());
+  if (!ok) return reply.code(409).send({ error: 'refused' });
+  await store.put(key, save);
+  return { save, got };
+}
+
+// A new village for this account or browser (the first login or a first visit). Refused when a save already exists.
+async function createSave(key: string, reply: FastifyReply) {
+  if (await store.get(key)) return reply.code(409).send({ error: 'save exists' });
+  await store.put(key, newSave(Date.now()));
+  return { ok: true };
+}
+
+app.post('/api/save/new', async (req, reply) => {
+  const s = sessionOf(req);
+  if (!s) return reply.code(401).send({ error: 'not logged in' });
+  return createSave(saveKey(s.uid), reply);
+});
+
+app.post('/api/save/action', async (req, reply) => {
+  const s = sessionOf(req);
+  if (!s) return reply.code(401).send({ error: 'not logged in' });
+  return runAction(saveKey(s.uid), req.body, reply);
 });
 
 // Other players, for PvP. Only the names and the building layout are public: no troops or stars.
@@ -198,9 +232,11 @@ app.post<{ Params: { uid: string }; Body: { destroyed?: unknown; loot?: unknown 
   const have = new Set(save.buildings.map(b => b.id));
   if (!destroyed.every(id => have.has(id as number))) return reply.code(400).send({ error: 'unknown building' });
   const attacker = (await store.getUser(s.uid))?.name ?? 'Un joueur'; // the name comes from the session, not from the request
-  applyRaid(save, destroyed as number[], Object.fromEntries(RESOURCES.map(r => [r, (l[r] ?? 0) as number])), attacker);
+  const lost = applyRaid(save, destroyed as number[], Object.fromEntries(RESOURCES.map(r => [r, (l[r] ?? 0) as number])), attacker);
   save.raidShieldUntil = Date.now() + RAID_SHIELD_MS;
   await store.put(saveKey(uid), save);
+  const mine = await store.get(saveKey(s.uid)) as Save | null; // the attacker gets what the victim really lost
+  if (mine) { const m = migrate(mine); for (const r of RESOURCES) gain(m, r, lost[r], Date.now()); await store.put(saveKey(s.uid), m); }
   attacks.delete(uid); // the attack is over: the victim's village comes back
   return { ok: true };
 });
@@ -237,11 +273,17 @@ app.post<{ Body: { guestId?: string } }>('/api/save/claim', async (req, reply) =
   const guest = await store.get(guestId);
   if (!guest) return reply.code(404).send({ error: 'no guest save' });
   if (!isValidSave(guest)) return reply.code(400).send({ error: 'bad guest save' });
-  await store.put(saveKey(s.uid), guest);
+  await store.put(saveKey(s.uid), keepServerFields(guest, null));
   return { ok: true };
 });
 
 // Anonymous saves by browser id: only when Discord login is off (local play)
+app.post<{ Params: { id: string } }>('/api/save/:id/new', async (req, reply) => {
+  if (discord) return reply.code(403).send({ error: 'login required' });
+  if (!ID.test(req.params.id) || req.params.id.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
+  return createSave(req.params.id, reply);
+});
+
 app.get<{ Params: { id: string } }>('/api/save/:id', async (req, reply) => {
   if (discord) return reply.code(403).send({ error: 'login required' });
   if (!ID.test(req.params.id)) return reply.code(400).send({ error: 'bad id' });
@@ -254,8 +296,14 @@ app.put<{ Params: { id: string } }>('/api/save/:id', async (req, reply) => {
   if (!ID.test(req.params.id) || req.params.id.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
   const body = req.body;
   if (!isValidSave(body)) return reply.code(400).send({ error: 'bad body' });
-  await store.put(req.params.id, body);
+  await store.put(req.params.id, keepServerFields(body, await store.get(req.params.id)));
   return { ok: true };
+});
+
+app.post<{ Params: { id: string } }>('/api/save/:id/action', async (req, reply) => {
+  if (discord) return reply.code(403).send({ error: 'login required' });
+  if (!ID.test(req.params.id) || req.params.id.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
+  return runAction(req.params.id, req.body, reply);
 });
 
 const dist = join(process.cwd(), 'dist');

@@ -5,9 +5,9 @@ import { Bar, animate, floatText, toWorld, world, type Mode } from '../three/eng
 import { BUILDING_TOP, ball, bombCroco, box, cyl } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
 import { swamp } from '../three/scenery.ts';
-import { gain, troopLevel } from '../economy.ts';
+import { troopLevel } from '../economy.ts';
 import { setMusic } from '../audio.ts';
-import { persist, save } from '../store.ts';
+import { reloadSave, save, serverAction } from '../store.ts';
 import { spriteUrl } from '../sprites.ts';
 import { refresh, secs, setPanel } from '../ui.ts';
 
@@ -98,7 +98,7 @@ export interface Target { id: string; name: string; goblin: boolean; buildings: 
 /** Tells the server what this attack destroyed and stole from another player's save. */
 function reportRaid(uid: string, destroyed: number[], loot: Record<Res, number>) {
   // if this fails the victim keeps their base; the attacker's own result is unchanged
-  fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ destroyed, loot }) }).catch(() => {});
+  return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ destroyed, loot }) }).catch(() => {});
 }
 
 /** Tells the victim's village it is under attack. */
@@ -149,13 +149,18 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     return left <= 0;
   }
 
-  function finish() {
-    const stars = battle.stars(), now = Date.now(); // loot above the storage cap is lost
+  // The server gives the loot: what it adds is shown as the result (loot above the storage cap is lost there).
+  let ending = false;
+  async function finish() {
+    if (ending) return;
+    ending = true;
+    const stars = battle.stars();
     const taken = Object.fromEntries(RESOURCES.map(r => [r, battle.taken(r)])) as Record<Res, number>;
-    result = { stars, taken, got: Object.fromEntries(RESOURCES.map(r => [r, gain(save, r, taken[r], now)])) as Record<Res, number> };
-    if (base.goblin) save.stars[base.id] = Math.max(save.stars[base.id] ?? 0, stars);
-    else if (base.uid) reportRaid(base.uid, battle.destroyedRefs(), Object.fromEntries(RESOURCES.map(r => [r, battle.stockTaken(r)])) as Record<Res, number>);
-    persist();
+    const before = Object.fromEntries(RESOURCES.map(r => [r, save[r]])) as Record<Res, number>;
+    if (base.uid) { await reportRaid(base.uid, battle.destroyedRefs(), Object.fromEntries(RESOURCES.map(r => [r, battle.stockTaken(r)])) as Record<Res, number>); await reloadSave(); }
+    else await serverAction({ action: 'battleEnd', stars, taken, goblinId: base.goblin ? base.id : undefined }).catch(() => null);
+    const got = Object.fromEntries(RESOURCES.map(r => [r, Math.max(0, save[r] - before[r])])) as Record<Res, number>;
+    result = { stars, taken, got };
   }
 
   function shake() {
@@ -199,12 +204,14 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     click(tile) {
       if (visit || result || !selected || (save.troops[selected] ?? 0) <= 0) return;
       if (!battle.canDeploy(tile.x, tile.y)) return floatText(toWorld(tile.x, tile.y, 0.5), 'Trop près !', '#ff8080');
-      const lvl = troopLevel(save, selected);
-      const u = battle.deploy(selected, tile.x, tile.y, troopLevel(save, selected));
-      save.troops[selected]--;
-      persist();
-      if (base.uid && !announced) { announced = true; announceRaid(base.uid); }
-      spawnUnit(u, lvl);
+      const kind = selected;
+      serverAction({ action: 'deploy', kind }).then(r => {
+        if (!r || result) return; // refused: the troop stays home
+        const lvl = troopLevel(save, kind);
+        const u = battle.deploy(kind, tile.x, tile.y, lvl);
+        if (base.uid && !announced) { announced = true; announceRaid(base.uid); }
+        spawnUnit(u, lvl);
+      }).catch(() => { /* network down: no troop is deployed */ });
     },
 
     update(dt) {

@@ -1,5 +1,5 @@
 // Village state and timer logic. Timers are wall-clock timestamps so production continues while offline.
-import { BUILDINGS, SEARCH_BASES, TRAIN_SPEEDUP_PER_LEVEL, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Trainer, type Level, type Res } from './data.ts';
+import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, TRAIN_SPEEDUP_PER_LEVEL, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Trainer, type Level, type Res } from './data.ts';
 
 /** `level` is the level being built/reached; while now < readyAt the building works at level - 1 (0 = not built yet). */
 export interface Building { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }
@@ -21,10 +21,30 @@ export interface Save {
   baseCooldown?: Record<string, number>; // goblin base id -> time it can be attacked again
   raidShieldUntil?: number; // after a player's attack, this village cannot be attacked by players until this time
   scouted?: { baseId: string; loot: Cost } | null; // the base found by the last search, with its rolled loot
+  attack?: { loot: Cost } | null; // the searched base being attacked: its loot, until the battle is reported
   searched?: string[]; // bases already found in this round of searches; a round ends when every base of the hut level was found
 }
 export interface Raid { by: string; buildings: number; gold: number; chicken: number; emerald: number }
 export interface Ruin { type: string; x: number; y: number; level: number }
+/** A village action the player asks for. The server runs it (server/actions.ts); the client only sends it. */
+export type VillageAction =
+  | { action: 'collectAll' }
+  | { action: 'collect'; id: number }
+  | { action: 'place'; building: string; x: number; y: number }
+  | { action: 'upgrade'; id: number }
+  | { action: 'move'; id: number; x: number; y: number }
+  | { action: 'train'; kind: string }
+  | { action: 'unlock'; kind: string }
+  | { action: 'cancelTroop'; index: number } // index in the training queue
+  | { action: 'dismiss'; kind: string }
+  | { action: 'troopUp'; kind: string }
+  | { action: 'search' }
+  | { action: 'scoutAttack' } // attacks the base the last search found
+  | { action: 'rebuild' }
+  | { action: 'clearRaids' }
+  | { action: 'centre' } // moves a copied guest village to the centred start (first login)
+  | { action: 'deploy'; kind: string } // a troop goes into an attack
+  | { action: 'battleEnd'; stars: number; taken: Cost; goblinId?: string }; // the battle's result, capped by the server
 
 export function newSave(now: number): Save {
   const s: Save = { v: 1, gold: 250, chicken: 250, emerald: 0, buildings: [], troops: { croco: 2 }, queue: [], unlockedTroops: [], unlocking: null, unlockingAir: null, unlockingNecro: null, troopLevel: {}, research: null, nextId: 1, stars: {}, ruins: [], raids: [] };
@@ -211,6 +231,31 @@ export function searchBase(s: Save, now: number): boolean {
 export const roundLeft = (s: Save, now: number) => SEARCH_BASES.some(b => b.hut === hqLevel(s, now) && baseReady(s, b.id, now) && !(s.searched ?? []).includes(b.id));
 /** Puts a base on cooldown when it is attacked. */
 export function startBaseAttack(s: Save, id: string, now: number) { (s.baseCooldown ??= {})[id] = now + BASE_COOLDOWN_MS; }
+/** Starts the attack on the base the last search found: it goes on cooldown and the search result is dropped. Needs a troop and a base still ready. */
+export function startScoutedAttack(s: Save, now: number): boolean {
+  if (!s.scouted || !Object.values(s.troops).some(n => n > 0) || !baseReady(s, s.scouted.baseId, now)) return false;
+  startBaseAttack(s, s.scouted.baseId, now);
+  s.attack = { loot: s.scouted.loot };
+  s.scouted = null;
+  return true;
+}
+
+/** The battle is over: the gain is what the battle took, capped by the base's loot. Stars count only at a goblin base. False when no attack was started. */
+export function finishBattle(s: Save, stars: number, taken: Cost, goblinId: string | undefined, now: number): boolean {
+  let cap: Cost;
+  if (goblinId) {
+    const base = GOBLIN_BASES.find(b => b.id === goblinId);
+    if (!base) return false;
+    cap = base.loot;
+    s.stars[goblinId] = Math.max(s.stars[goblinId] ?? 0, stars);
+  } else {
+    if (!s.attack) return false;
+    cap = s.attack.loot;
+    s.attack = null;
+  }
+  for (const r of RESOURCES) gain(s, r, Math.min(taken[r] ?? 0, cap[r] ?? 0), now);
+  return true;
+}
 
 /** Lab level needed to research the given troop level (TROOPS[kind].labRequired, default: the level itself). */
 export const labNeeded = (kind: string, target: number) => TROOPS[kind].labRequired[target] ?? target;
@@ -312,13 +357,14 @@ export function tick(s: Save, now: number): boolean {
 export const RAID_MAX_SHARE = 0.5;
 
 /** A raid on this village: the destroyed buildings become ruins and the stolen stock leaves the stock, at most RAID_MAX_SHARE of each resource. */
-export function applyRaid(s: Save, destroyed: number[], loot: Partial<Record<Res, number>>, by: string) {
+export function applyRaid(s: Save, destroyed: number[], loot: Partial<Record<Res, number>>, by: string): Record<Res, number> {
   const hit = s.buildings.filter(b => destroyed.includes(b.id));
   s.buildings = s.buildings.filter(b => !destroyed.includes(b.id));
   s.ruins = [...(s.ruins ?? []), ...hit.map(({ type, x, y, level }) => ({ type, x, y, level }))];
   const lost = Object.fromEntries(RESOURCES.map(r => [r, Math.min(s[r], loot[r] ?? 0, Math.floor(s[r] * RAID_MAX_SHARE))])) as Record<Res, number>; // what was really there to lose, capped
   for (const r of RESOURCES) s[r] -= lost[r];
   if (hit.length || RESOURCES.some(r => lost[r])) s.raids = [...(s.raids ?? []), { by, buildings: hit.length, gold: lost.gold, chicken: lost.chicken, emerald: lost.emerald }];
+  return lost;
 }
 
 /** Rebuilds ruins for free where there is room. Returns how many came back; the others stay ruins. */

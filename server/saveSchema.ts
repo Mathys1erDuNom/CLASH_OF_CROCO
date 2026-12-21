@@ -9,6 +9,11 @@ const MAX_TIME = 1e15; // ms timestamps
 // Fields added after older saves were written are missing there; the client fills them in, so absent is fine, wrong is not.
 const opt = (x: unknown, ok: (v: unknown) => boolean) => x === undefined || ok(x);
 
+/** The raid shield is set by the server after a raid: a client cannot write it, so the stored value is kept (none on a new save). */
+export function keepServerFields(body: unknown, stored: unknown): unknown {
+  return { ...(body as object), raidShieldUntil: obj(stored) ? stored.raidShieldUntil : undefined };
+}
+
 /** shortcut: checks the fields that break other players or give resources; the queue and research entries are not checked one by one, the body size limit bounds them. */
 export function isValidSave(b: unknown): boolean {
   if (!obj(b) || b.v !== 1) return false;

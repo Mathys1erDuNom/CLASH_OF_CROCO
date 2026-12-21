@@ -79,7 +79,7 @@ async function start() {
       el.addEventListener('click', async e => {
         const c = (e.target as HTMLElement).dataset.c;
         if (!c) return;
-        if (c === 'new' || !(await claimGuestSave())) startNewSave();
+        if (c === 'new' || !(await claimGuestSave())) await startNewSave();
         el.remove();
         done();
       });

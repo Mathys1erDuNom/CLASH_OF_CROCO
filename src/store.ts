@@ -1,6 +1,6 @@
 // Loads/saves the village through the server API.
 // With Discord login on, the save belongs to the logged-in account; otherwise to a random id kept in this browser.
-import { centreBase, migrate, newSave, type Save } from './economy.ts';
+import { migrate, type Save, type VillageAction } from './economy.ts';
 
 export interface User { id: string; name: string; avatar: string }
 export interface Me { authEnabled: boolean; loginHost?: string; user?: User | null }
@@ -25,13 +25,14 @@ export async function loadSave(me: Me): Promise<'ok' | 'claim'> {
   if (r.ok) { save = migrate(await r.json()); return 'ok'; }
   if (r.status !== 404) throw new Error(`Chargement impossible (${r.status})`);
   if (me.authEnabled && guestId) return 'claim';
-  startNewSave();
+  await startNewSave();
   return 'ok';
 }
 
-export function startNewSave() {
-  save = newSave(Date.now());
-  persist();
+/** Creates this player's village on the server, then loads it. */
+export async function startNewSave() {
+  await fetch(`${url}/new`, { method: 'POST' });
+  save = migrate(await (await fetch(url)).json());
 }
 
 /** Copies this browser's guest save to the logged-in account. */
@@ -40,7 +41,7 @@ export async function claimGuestSave(): Promise<boolean> {
   if (!r.ok) return false;
   localStorage.removeItem('croco-id'); // the base now lives in the account
   const ok = (await loadSave({ authEnabled: true })) === 'ok';
-  if (ok) { centreBase(save); persist(); } // a guest base may predate the centred start
+  if (ok) await serverAction({ action: 'centre' }); // a guest base may predate the centred start
   return ok;
 }
 
@@ -53,6 +54,16 @@ export async function reloadSave() {
 // While another player attacks this village, nothing is saved from here: the raid is written by the server.
 let frozen = false;
 export const setFrozen = (on: boolean) => { frozen = on; };
+
+/** Sends a village action to the server, which checks and runs it. On success the local save becomes the server's; null when refused. */
+export async function serverAction(a: VillageAction): Promise<{ got: Record<number, number> } | null> {
+  if (frozen) return null;
+  const r = await fetch(`${url}/action`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(a) });
+  if (!r.ok) return null;
+  const { save: s, got } = await r.json() as { save: Save; got: Record<number, number> };
+  save = s;
+  return { got };
+}
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 /** Debounced save: batches rapid changes into one request. */

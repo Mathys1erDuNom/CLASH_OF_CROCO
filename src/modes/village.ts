@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Res, type Trainer } from '../data.ts';
 import {
-  addTroopsToQueue, armyCap, armySize, campHousing, canAfford, canPlace, collect, countOf, hasBarracks, moveBuilding, pending, placeBuilding,
-  stats, tick, trainCost, trainMs, baseReady, hqLevel, roundLeft, searchBase, startBaseAttack, SEARCH_COST, troopLevel, upgrade, upgradeBlock, barracksLevel, labNeeded, unlocked, upgradeTroop, workingLevel, type Building,
-  currentType, storeCap, troopUnlocked, unlockTroop, rebuild, workersFree, workersTotal, maxCount, trainerOf, unlockSlot, dismissTroop, cancelTroop,
+  armyCap, armySize, campHousing, canAfford, canPlace, countOf, hasBarracks, pending,
+  stats, tick, trainCost, trainMs, baseReady, hqLevel, roundLeft, SEARCH_COST, troopLevel, upgradeBlock, barracksLevel, labNeeded, unlocked, workingLevel, type Building, type VillageAction,
+  currentType, storeCap, troopUnlocked, workersFree, workersTotal, maxCount, trainerOf, unlockSlot,
 } from '../economy.ts';
 import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile } from '../three/engine.ts';
 import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
 import { swamp } from '../three/scenery.ts';
-import { persist, save, saveError } from '../store.ts';
+import { save, saveError, serverAction } from '../store.ts';
 import { playEffect, setMusic } from '../audio.ts';
 import { spriteUrl } from '../sprites.ts';
 import { esc, refresh, secs, setPanel } from '../ui.ts';
@@ -204,18 +204,30 @@ export function villageMode(): Mode {
       canNext: canAfford(save, { gold: SEARCH_COST[hut - 1] }),
       done: !roundLeft(save, now),
       attack: () => {
-        startBaseAttack(save, base.id, Date.now());
-        save.scouted = null;
-        persist();
-        setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, back)); // a player's base: no stars
+        sendAction({ action: 'scoutAttack' }, 'Attaque impossible : base indisponible ou aucune troupe.').then(r => {
+          if (r) setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, back)); // a player's base: no stars
+        });
       },
-      next: () => { if (searchBase(save, Date.now())) { persist(); openScouted(); } },
+      next: search,
     }));
+  }
+
+  /** Asks the server for a new base to scout; on success the scouted base is shown. */
+  function search() {
+    sendAction({ action: 'search' }, 'Pas assez d’or, ou aucune base libre pour ton niveau de hutte.').then(r => { if (r) openScouted(); });
   }
 
   const playersHtml = (ready: boolean) => players === null ? '<p class="hint">Chargement…</p>'
     : !players.length ? `<p class="hint">${playersErr || 'Aucun autre joueur pour l’instant.'}</p>`
     : `<div class="scroll-wrap"><div class="scroll" data-scroll="players">${players.map(p => `<div class="player"><img src="${esc(p.avatar)}" alt=""><b>${esc(p.name)}</b><button data-act="visitPlayer" data-arg="${esc(p.id)}">👁 Voir la base</button><button data-act="attackPlayer" data-arg="${esc(p.id)}" ${ready ? '' : 'disabled'}>⚔ Attaquer</button></div>`).join('')}</div><i class="sbar"><b></b></i></div>`;
+
+  /** Sends a village action to the server. Returns what it collected, or null when refused (the hint says so). */
+  async function sendAction(a: VillageAction, refused = 'Action refusée.') {
+    let r = null;
+    try { r = await serverAction(a); } catch { /* network down: the save stays as it was */ }
+    if (!r) hint = refused;
+    return r;
+  }
 
   function onAction(act: string, arg: string) {
     const now = Date.now();
@@ -246,11 +258,11 @@ export function villageMode(): Mode {
       hint = `Clique sur le nouvel emplacement de : ${BUILDINGS[b.type].name} (Échap ou clic droit pour annuler).`;
     } else if (act === 'upgrade') {
       const b = save.buildings.find(b => b.id === selected);
-      if (b && upgrade(save, b, now)) {
-        persist();
-        hint = `${BUILDINGS[b.type].name} : amélioration vers le niveau ${b.level} lancée.`;
+      if (b) sendAction({ action: 'upgrade', id: b.id }).then(r => {
+        if (!r) return;
+        hint = `${BUILDINGS[b.type].name} : amélioration vers le niveau ${b.level + 1} lancée.`;
         floatText(center(b, BUILDINGS[b.type].size).setY(BUILDING_TOP[b.type]), 'Amélioration !', '#9fd0ff');
-      }
+      });
     } else if (act === 'menu') {
       showArmy = false;
       menu = menu === arg ? null : (arg as 'build' | 'attack');
@@ -268,39 +280,46 @@ export function villageMode(): Mode {
     } else if (act === 'deselect') {
       select(null);
     } else if (act === 'unlock') {
-      if (unlockTroop(save, arg, now)) { persist(); hint = `${TROOPS[arg].name} : déblocage lancé.`; }
-      else hint = 'Déblocage impossible (poulets ou déblocage déjà en cours).';
+      sendAction({ action: 'unlock', kind: arg }, 'Déblocage impossible (poulets ou déblocage déjà en cours).').then(r => {
+        if (r) hint = `${TROOPS[arg].name} : déblocage lancé.`;
+      });
     } else if (act === 'cancelTroop') {
-      if (cancelTroop(save, Number(arg), now)) { persist(); hint = 'Formation annulée : ressources rendues.'; }
+      sendAction({ action: 'cancelTroop', index: Number(arg) }).then(r => {
+        if (r) hint = 'Formation annulée : ressources rendues.';
+      });
     } else if (act === 'dismiss') {
-      if (dismissTroop(save, arg, now)) { persist(); hint = `${TROOPS[arg].name} retiré : places et ressources récupérées.`; }
+      sendAction({ action: 'dismiss', kind: arg }).then(r => {
+        if (r) hint = `${TROOPS[arg].name} retiré : places et ressources récupérées.`;
+      });
     } else if (act === 'train') {
-      if (!addTroopsToQueue(save, arg, now)) hint = 'Formation impossible (caserne, poulets ou place).';
-      else persist();
+      sendAction({ action: 'train', kind: arg }, 'Formation impossible (caserne, poulets ou place).');
     } else if (act === 'troopUp') {
-      if (upgradeTroop(save, arg, now)) { persist(); hint = `${TROOPS[arg].name} : recherche lancée.`; }
-      else hint = 'Recherche impossible (laboratoire, ressources ou recherche déjà en cours).';
+      sendAction({ action: 'troopUp', kind: arg }, 'Recherche impossible (laboratoire, ressources ou recherche déjà en cours).').then(r => {
+        if (r) hint = `${TROOPS[arg].name} : recherche lancée.`;
+      });
     } else if (act === 'clearRaids') {
-      save.raids = [];
-      persist();
+      sendAction({ action: 'clearRaids' });
     } else if (act === 'rebuild') {
-      const n = rebuild(save, now);
-      persist();
-      hint = n ? `${n} bâtiment(s) reconstruit(s).` : 'Pas la place de reconstruire : libère l’emplacement.';
+      const before = save.ruins.length;
+      sendAction({ action: 'rebuild' }).then(r => {
+        if (!r) return;
+        const n = before - save.ruins.length;
+        hint = n ? `${n} bâtiment(s) reconstruit(s).` : 'Pas la place de reconstruire : libère l’emplacement.';
+      });
     } else if (act === 'collectAll') {
-      let total = 0;
-      const harvested = new Set<Res>(); // one sound per resource kind, not one per building
-      for (const b of save.buildings) {
-        const got = collect(save, b, now);
-        if (got) { total += got; floatText(center(b, BUILDINGS[b.type].size).setY(2), `+${got}`, resColor(BUILDINGS[b.type].res)); harvested.add(BUILDINGS[b.type].res!); }
-      }
-      harvested.forEach(playEffect);
-      hint = total ? `Récolté ${total} ressources.` : 'Rien à récolter.';
-      persist();
+      sendAction({ action: 'collectAll' }).then(r => {
+        if (!r) return;
+        let total = 0;
+        const harvested = new Set<Res>(); // one sound per resource kind, not one per building
+        for (const [id, got] of Object.entries(r.got)) {
+          const b = save.buildings.find(x => x.id === Number(id))!;
+          total += got; floatText(center(b, BUILDINGS[b.type].size).setY(2), `+${got}`, resColor(BUILDINGS[b.type].res)); harvested.add(BUILDINGS[b.type].res!);
+        }
+        harvested.forEach(playEffect);
+        hint = total ? `Récolté ${total} ressources.` : 'Rien à récolter.';
+      });
     } else if (act === 'search') {
-      const ok = searchBase(save, Date.now());
-      persist();
-      if (ok) openScouted(); else hint = 'Pas assez d’or, ou aucune base libre pour ton niveau de hutte.';
+      search();
     } else if (act === 'attack') {
       setMode(() => attackMode({ ...GOBLIN_BASES.find(b => b.id === arg)!, goblin: true }, () => setMode(villageMode)));
     } else if (act === 'tab') {
@@ -465,7 +484,7 @@ export function villageMode(): Mode {
     update(dt) {
       t += dt;
       const now = Date.now();
-      if (tick(save, now)) persist();
+      tick(save, now); // the server ticks on every action; this only moves the view along
       for (const b of save.buildings) {
         let v = views.get(b.id) ?? showLevel(b, undefined, false); // a rebuilt building has no model yet
         const d = BUILDINGS[b.type], busy = now < b.readyAt, lvl = Math.max(1, workingLevel(b, now));
@@ -505,7 +524,7 @@ export function villageMode(): Mode {
       footprint.scale.set(n, 1, n);
       (footprint.material as THREE.MeshBasicMaterial).color.setHex(canPlace(save, placing, x, y, movingId ?? undefined) ? 0x44ff44 : 0xff4444);
     },
-    click(tile) {
+    async click(tile) {
       const now = Date.now();
       if (placing) { // on touch screens there is no hover: the first tap shows where it goes, a second tap there confirms
         const { x, y } = spot(tile, BUILDINGS[placing].size);
@@ -517,26 +536,25 @@ export function villageMode(): Mode {
       }
       const moving = save.buildings.find(b => b.id === movingId);
       if (moving) {
-        const n = BUILDINGS[moving.type].size, { x, y } = spot(tile, n);
-        if (moveBuilding(save, moving, x, y)) {
-          const v = views.get(moving.id)!;
-          v.model.position.copy(center(moving, n));
-          v.scaffold.position.copy(center(moving, n));
-          v.bar.group.position.copy(center(moving, n)).setY(BUILDING_TOP[moving.type]);
-          persist();
-          hint = `${BUILDINGS[moving.type].name} déplacé.`;
+        const n = BUILDINGS[moving.type].size, { x, y } = spot(tile, n), { id, type } = moving;
+        if (await sendAction({ action: 'move', id, x, y })) {
+          const b = save.buildings.find(b => b.id === id)!;
+          const v = views.get(id)!;
+          v.model.position.copy(center(b, n));
+          v.scaffold.position.copy(center(b, n));
+          v.bar.group.position.copy(center(b, n)).setY(BUILDING_TOP[type]);
+          hint = `${BUILDINGS[type].name} déplacé.`;
           cancel();
-          select(moving);
+          select(b);
         } else floatText(toWorld(tile.x, tile.y, 0.5), 'Impossible ici', '#ff8080');
         return;
       }
       if (placing) {
-        const { x, y } = spot(tile, BUILDINGS[placing].size);
-        if (placeBuilding(save, placing, x, y, now)) {
-          const b = save.buildings.at(-1)!;
+        const type = placing, { x, y } = spot(tile, BUILDINGS[type].size);
+        if (await sendAction({ action: 'place', building: type, x, y })) {
+          const b = save.buildings.find(b => b.x === x && b.y === y && b.type === type)!;
           showLevel(b, undefined, false);
-          persist();
-          hint = `${BUILDINGS[placing].name} en construction…`;
+          hint = `${BUILDINGS[type].name} en construction…`;
           cancel();
           select(b);
         } else floatText(toWorld(tile.x, tile.y, 0.5), 'Impossible ici', '#ff8080');
@@ -548,10 +566,11 @@ export function villageMode(): Mode {
       const d = BUILDINGS[b.type], top = center(b, d.size).setY(BUILDING_TOP[b.type]);
       const m = views.get(b.id)!.model, s = m.scale.x;
       if (now >= b.readyAt) animate(0.25, k => m.scale.setScalar(s * (1 + 0.1 * Math.sin(k * Math.PI))));
-      if (d.res) {
-        const got = collect(save, b, now);
-        if (got > 0) { persist(); floatText(top, `+${got} ${resName(d.res)}`, resColor(d.res)); playEffect(d.res); }
-      }
+      const res = d.res;
+      if (res) sendAction({ action: 'collect', id: b.id }).then(r => {
+        const got = r?.got[b.id] ?? 0;
+        if (got > 0) { floatText(top, `+${got} ${resName(res)}`, resColor(res)); playEffect(res); }
+      });
     },
     cancel() { cancel(); select(null); },
   };

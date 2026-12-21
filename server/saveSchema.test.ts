@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidSave } from './saveSchema.ts';
+import { isValidSave, keepServerFields } from './saveSchema.ts';
 import { newSave } from '../src/economy.ts';
 
 const fresh = () => JSON.parse(JSON.stringify(newSave(1_000_000))) as Record<string, any>;
@@ -37,4 +37,10 @@ test('troops: only known troops with whole counts', () => {
 test('an old save without the fields added later is accepted', () => {
   const old = fresh(); delete old.emerald; delete old.raids; delete old.ruins;
   assert.equal(isValidSave(old), true);
+});
+
+test('the raid shield is never taken from the client: the stored one is kept, none on a new save', () => {
+  const sent = { ...fresh(), raidShieldUntil: 1e15 };
+  assert.equal((keepServerFields(sent, { raidShieldUntil: 5 }) as any).raidShieldUntil, 5);
+  assert.equal((keepServerFields(sent, null) as any).raidShieldUntil, undefined);
 });
