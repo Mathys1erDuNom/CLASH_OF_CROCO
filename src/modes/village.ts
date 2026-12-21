@@ -9,7 +9,7 @@ import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile 
 import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
 import { swamp } from '../three/scenery.ts';
-import { save, saveError, serverAction } from '../store.ts';
+import { gameNow, save, saveError, serverAction } from '../store.ts';
 import { playEffect, setMusic } from '../audio.ts';
 import { spriteUrl } from '../sprites.ts';
 import { esc, refresh, secs, setPanel } from '../ui.ts';
@@ -70,7 +70,7 @@ export function villageMode(): Mode {
   let playersErr = '';
   let buildCat: string | null = null; // open category of the build menu
   let openedAt = 0; // when a menu last unfolded: plays the slide-down animation once
-  const dropping = () => Date.now() - openedAt < 300;
+  const dropping = () => gameNow() - openedAt < 300;
   let infoKind: string | null = null; // troop whose full stats are open in the barracks panel
   let hint = 'Clique sur un bâtiment pour le voir, récolter ou l’améliorer. Clic-glisser pour tourner la caméra, molette pour zoomer.';
   let t = 0;
@@ -122,7 +122,7 @@ export function villageMode(): Mode {
 
   /** (Re)builds the model for the level the building currently works at. */
   function showLevel(b: Building, v: View | undefined, pop: boolean) {
-    const n = BUILDINGS[b.type].size, lvl = Math.max(1, workingLevel(b, Date.now()));
+    const n = BUILDINGS[b.type].size, lvl = Math.max(1, workingLevel(b, gameNow()));
     if (v) world.remove(v.model);
     const model = building(b.type, false, lvl);
     model.position.copy(center(b, n));
@@ -182,7 +182,7 @@ export function villageMode(): Mode {
     const r = await fetch(`/api/players/${encodeURIComponent(uid)}/base`);
     if (!r.ok) throw new Error(String(r.status));
     const { name, gold, chicken, emerald, buildings, raidShieldUntil }: { name: string; gold: number; chicken: number; emerald: number; buildings: Building[]; raidShieldUntil: number } = await r.json();
-    const now = Date.now();
+    const now = gameNow();
     if (!visit && raidShieldUntil > now) { // attacked recently: the server would refuse the raid anyway
       hint = `${name} a été attaqué récemment : attaquable de nouveau à ${new Date(raidShieldUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
       return;
@@ -198,7 +198,7 @@ export function villageMode(): Mode {
   function openScouted() {
     const sc = save.scouted, base = SEARCH_BASES.find(b => b.id === sc?.baseId);
     if (!sc || !base) return;
-    const now = Date.now(), hut = hqLevel(save, now), back = () => setMode(villageMode);
+    const now = gameNow(), hut = hqLevel(save, now), back = () => setMode(villageMode);
     setMode(() => attackMode({ ...base, loot: sc.loot, goblin: false }, back, true, {
       canAttack: Object.values(save.troops).some(n => n > 0) && baseReady(save, base.id, now),
       canNext: canAfford(save, { gold: SEARCH_COST[hut - 1] }),
@@ -230,7 +230,7 @@ export function villageMode(): Mode {
   }
 
   function onAction(act: string, arg: string) {
-    const now = Date.now();
+    const now = gameNow();
     if (act === 'build') {
       cancel(); select(null);
       menu = null;
@@ -266,15 +266,15 @@ export function villageMode(): Mode {
     } else if (act === 'menu') {
       showArmy = false;
       menu = menu === arg ? null : (arg as 'build' | 'attack');
-      openedAt = Date.now();
+      openedAt = gameNow();
       select(null);
     } else if (act === 'cat') {
       buildCat = buildCat === arg ? null : arg;
-      openedAt = Date.now();
+      openedAt = gameNow();
     } else if (act === 'army') {
       showArmy = !showArmy;
       if (showArmy) { menu = null; select(null); }
-      openedAt = Date.now();
+      openedAt = gameNow();
     } else if (act === 'info') {
       infoKind = infoKind === arg ? null : arg;
     } else if (act === 'deselect') {
@@ -426,10 +426,10 @@ export function villageMode(): Mode {
   }
 
   function panelHtml(): string {
-    const now = Date.now();
+    const now = gameNow();
     const buildBtn = ([k, d]: [string, typeof BUILDINGS[string]]) => {
-      const c = d.levels[0].cost, ok = countOf(save, k) < maxCount(save, k, Date.now()) && canAfford(save, c);
-      return `<button data-act="build" data-arg="${k}" ${ok ? '' : 'disabled'}><img src="${spriteUrl('b_' + k)}" alt="">${d.name}<small>${fmtCost(c)} · ${countOf(save, k)}/${maxCount(save, k, Date.now())}</small></button>`;
+      const c = d.levels[0].cost, ok = countOf(save, k) < maxCount(save, k, gameNow()) && canAfford(save, c);
+      return `<button data-act="build" data-arg="${k}" ${ok ? '' : 'disabled'}><img src="${spriteUrl('b_' + k)}" alt="">${d.name}<small>${fmtCost(c)} · ${countOf(save, k)}/${maxCount(save, k, gameNow())}</small></button>`;
     };
     // Build menu as collapsible categories (one open at a time)
     const available = Object.entries(BUILDINGS).filter(([k]) => k !== 'hq' && unlocked(save, k, now));
@@ -464,7 +464,7 @@ export function villageMode(): Mode {
       ${ready ? '' : '<p class="hint">Forme des troupes à la caserne pour pouvoir attaquer.</p>'}</div>`;
     return `<h1>🐊 Clash of Croco</h1>
       ${placing ? `<button data-act="cancelPlace" class="cancel-x" aria-label="Annuler">✕ <span>Annuler ${movingId ? 'le déplacement' : 'la construction'}</span></button>` : ''}
-      <div class="res"><span><img src="${spriteUrl('i_gold')}" alt="Or"> ${save.gold}/${storeCap(save, 'gold', Date.now())}</span><span><img src="${spriteUrl('i_chicken')}" alt="Poulets"> ${save.chicken}/${storeCap(save, 'chicken', Date.now())}</span><span><img src="${spriteUrl('i_emerald')}" alt="Émeraudes"> ${save.emerald}/${storeCap(save, 'emerald', Date.now())}</span><span title="Ouvriers libres">👷 ${workersFree(save, Date.now())}/${workersTotal(save, Date.now())}</span><button class="armypill" data-act="army" title="Armée" aria-label="Voir l’armée">🪖 ${armySize(save)}/${cap}</button></div>
+      <div class="res"><span><img src="${spriteUrl('i_gold')}" alt="Or"> ${save.gold}/${storeCap(save, 'gold', gameNow())}</span><span><img src="${spriteUrl('i_chicken')}" alt="Poulets"> ${save.chicken}/${storeCap(save, 'chicken', gameNow())}</span><span><img src="${spriteUrl('i_emerald')}" alt="Émeraudes"> ${save.emerald}/${storeCap(save, 'emerald', gameNow())}</span><span title="Ouvriers libres">👷 ${workersFree(save, gameNow())}/${workersTotal(save, gameNow())}</span><button class="armypill" data-act="army" title="Armée" aria-label="Voir l’armée">🪖 ${armySize(save)}/${cap}</button></div>
       ${selectionHtml(now)}
       ${save.raids.length ? `<div class="sel-box"><h2>🚩 Vous avez été attaqué</h2>${save.raids.slice(-3).reverse().map(r => `<p>${esc(r.by)} : ${r.buildings} bâtiment${r.buildings > 1 ? 's' : ''} détruit${r.buildings > 1 ? 's' : ''} · −${r.gold} or · −${r.chicken} poulets${r.emerald ? ` · −${r.emerald} émeraudes` : ''}</p>`).join('')}<button data-act="clearRaids">OK</button></div>` : ''}
       ${save.ruins.length ? `<button data-act="rebuild" class="unlock">🔨 Reconstruire (${save.ruins.length} bâtiment${save.ruins.length > 1 ? 's' : ''} détruit${save.ruins.length > 1 ? 's' : ''})</button>` : ''}
@@ -487,7 +487,7 @@ export function villageMode(): Mode {
   return {
     update(dt) {
       t += dt;
-      const now = Date.now();
+      const now = gameNow();
       tick(save, now); // the server ticks on every action; this only moves the view along
       for (const b of save.buildings) {
         let v = views.get(b.id) ?? showLevel(b, undefined, false); // a rebuilt building has no model yet
@@ -529,7 +529,7 @@ export function villageMode(): Mode {
       (footprint.material as THREE.MeshBasicMaterial).color.setHex(canPlace(save, placing, x, y, movingId ?? undefined) ? 0x44ff44 : 0xff4444);
     },
     async click(tile) {
-      const now = Date.now();
+      const now = gameNow();
       if (placing) { // on touch screens there is no hover: the first tap shows where it goes, a second tap there confirms
         const { x, y } = spot(tile, BUILDINGS[placing].size);
         if (previewAt !== `${x},${y}`) {
@@ -568,7 +568,7 @@ export function villageMode(): Mode {
       select(b ?? null);
       if (!b) return;
       const d = BUILDINGS[b.type], top = center(b, d.size).setY(BUILDING_TOP[b.type]);
-      const m = views.get(b.id)!.model, s = m.scale.x;
+      const vw = views.get(b.id)!, m = vw.model, s = [1, 1.06, 1.12][vw.shown - 1]; // the level's base size, not the bounce mid-way (clicks would compound it)
       if (now >= b.readyAt) animate(0.25, k => m.scale.setScalar(s * (1 + 0.1 * Math.sin(k * Math.PI))));
       const res = d.res;
       if (res) sendAction({ action: 'collect', id: b.id }).then(r => {
