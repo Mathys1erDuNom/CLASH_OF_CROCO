@@ -153,7 +153,7 @@ export class Battle {
       if (d.wanders) { this.bomb(u, d, structs, dt); continue; }
       let t = structs.find(s => s.id === u.targetId && s.hp > 0);
       if (!t) {
-        const fav = structs.filter(s => d.prefers === 'defense' ? BUILDINGS[s.type].defense : d.prefers === 'resource' && BUILDINGS[s.type].res);
+        const fav = structs.filter(s => d.prefers === 'defense' ? BUILDINGS[s.type].defense : d.prefers === 'resource' && (BUILDINGS[s.type].res || BUILDINGS[s.type].store));
         t = nearest(fav.length ? fav : structs, s => edgeDist(u, s));
         u.targetId = t?.id ?? null;
       }
