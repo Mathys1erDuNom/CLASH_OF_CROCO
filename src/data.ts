@@ -422,7 +422,6 @@ export const TROOPS: Record<string, TroopDef> = {
     labRequired: { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 },
   },
 
-  // TEST: real value barracksRequired: 2
   crocoLauncher: {
     name: 'Lanceur de croco explosif',
     levels: [
@@ -486,7 +485,6 @@ export const TROOPS: Record<string, TroopDef> = {
   },
 
   // ---- Caserne aérienne : troupes volantes ----
-  // TEST: real value barracksRequired: 3
   flyingCroco: {
     name: 'Croco volant bombardier',
     levels: [
@@ -502,7 +500,7 @@ export const TROOPS: Record<string, TroopDef> = {
     trainSec: 30,
     unlock: { cost: { chicken: 2000 }, sec: 1200 },
     labRequired: { 2: 4, 3: 5 },
-    barracksRequired: 1,
+    barracksRequired: 3,
     splash: 1,
     flying: true,
     wanders: true,
