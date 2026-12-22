@@ -1,7 +1,7 @@
 import Fastify, { type FastifyReply } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import rateLimit from '@fastify/rate-limit';
-import pg from 'pg';
+import { postgresStore } from './pgStore.ts';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,52 +21,6 @@ interface Store {
   listPlayers(): Promise<User[]>; // Discord accounts that have a save
   getSessionVersion(id: string): Promise<number | null>; // null = no such user
   revokeSessions(id: string): Promise<void>; // logout: every token made so far stops working
-}
-
-async function postgresStore(url: string): Promise<Store> {
-  const pool = new pg.Pool({ connectionString: url });
-  pool.on('error', err => console.error('postgres idle client error', err)); // a dropped connection must not crash the server
-  await pool.query(`CREATE TABLE IF NOT EXISTS saves (
-    id TEXT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
-  await pool.query(`CREATE TABLE IF NOT EXISTS users (
-    id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_login TIMESTAMPTZ NOT NULL DEFAULT now())`);
-  await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0');
-  return {
-    async get(id) {
-      const r = await pool.query('SELECT data FROM saves WHERE id = $1', [id]);
-      return r.rows[0]?.data ?? null;
-    },
-    async put(id, data) {
-      await pool.query(
-        `INSERT INTO saves (id, data) VALUES ($1, $2)
-         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
-        [id, JSON.stringify(data)],
-      );
-    },
-    async getUser(id) {
-      const r = await pool.query('SELECT id, name, avatar FROM users WHERE id = $1', [id]);
-      return r.rows[0] ?? null;
-    },
-    async upsertUser(u) {
-      await pool.query(
-        `INSERT INTO users (id, name, avatar) VALUES ($1, $2, $3)
-         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, avatar = EXCLUDED.avatar, last_login = now()`,
-        [u.id, u.name, u.avatar],
-      );
-    },
-    async listPlayers() {
-      return (await pool.query(`SELECT u.id, u.name, u.avatar FROM users u
-        WHERE EXISTS (SELECT 1 FROM saves s WHERE s.id = 'd-' || u.id) ORDER BY u.name`)).rows;
-    },
-    async getSessionVersion(id) {
-      const r = await pool.query('SELECT session_version FROM users WHERE id = $1', [id]);
-      return r.rows[0]?.session_version ?? null;
-    },
-    async revokeSessions(id) {
-      await pool.query('UPDATE users SET session_version = session_version + 1 WHERE id = $1', [id]);
-    },
-  };
 }
 
 // Local fallback when DATABASE_URL is absent: one JSON file per player in .data/

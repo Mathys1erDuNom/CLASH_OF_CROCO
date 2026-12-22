@@ -60,10 +60,12 @@ et `.nvmrc` (Node 24). Le serveur écoute sur la variable `PORT` fournie par Rai
 5. Railway lance `npm ci`, `npm run build` puis `npm start`.
 6. **Settings → Networking → Generate Domain** pour obtenir l'URL publique du jeu.
 
-**Base de données** : au démarrage, le serveur crée la table `saves` si elle n'existe pas
-(`CREATE TABLE IF NOT EXISTS`). Chaque joueur y a une ligne avec toute sa progression en JSON : ressources,
-bâtiments (position, niveau, travaux en cours), troupes et leurs niveaux, file de formation, recherche du
-laboratoire, étoiles des bases gobelines. Ouvre `https://<ton-domaine>/api/health` : il doit répondre
+**Base de données** : au démarrage, le serveur crée ses tables si elles n'existent pas (`CREATE TABLE IF NOT EXISTS`,
+voir `server/pgStore.ts`). Une ligne de `saves` par joueur, puis une table par type de donnée, liées par `save_id` :
+`save_resources` (or, poulet, émeraude), `buildings` (position, niveau, travaux en cours), `troops`, `troop_levels`,
+`unlocked_troops`, `ruins`, `raids`. Les champs restants (file de formation, recherche du laboratoire, étoiles des
+bases gobelines, attaque en cours...) sont dans `save_state`, en JSON. Les anciennes sauvegardes (une seule colonne
+JSON `saves.data`) passent dans ces tables à leur premier chargement ; la colonne reste en copie de secours. Ouvre `https://<ton-domaine>/api/health` : il doit répondre
 `"storage":"postgres"`. S'il répond `"file"`, la variable `DATABASE_URL` est absente et les sauvegardes seraient
 perdues à chaque redéploiement.
 
