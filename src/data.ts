@@ -1087,6 +1087,7 @@ export const SEARCH_BASES: GoblinBase[] = [
                 { type: 'barracks', x: 27, y: 13, level: 2 },
                 { type: 'goldStore', x: 27, y: 16, level: 2 },
                 { type: 'sarbacaneTower', x: 20, y: 19, level: 2 },
+                { type: 'chickenStore', x: 30, y: 12, level: 2 },
               ],
   },
   // Grille WiFiDuVoisin (HDV2) — CODE + niveau, . = vide
@@ -1275,12 +1276,12 @@ export const SEARCH_BASES: GoblinBase[] = [
   // .   WS1 WS1 .   .   .   .   .   ST1 ST1
   // .   WS1 WS1 .   CF3 CF3 .   .   ST1 ST1
   // .   .   .   .   CF3 CF3 .   .   .   .
-  // .   .   .   .   .   .   .   CP3 CP3 CP3
-  // .   .   .   .   .   .   .   CP3 CP3 CP3
+  // .   GS2 GS2 .   .   .   .   CP3 CP3 CP3
+  // .   GS2 GS2 .   .   .   .   CP3 CP3 CP3
   // .   .   .   .   .   .   .   CP3 CP3 CP3
   {
     id: 'h3-3', hut: 3, name: 'TrouDeBalle', loot: { gold: 9518, chicken: 12085 },
-    buildings: [{ type: 'hq', x: 10, y: 10, level: 3 }, { type: 'chickenFarm', x: 14, y: 10, level: 2 }, { type: 'chickenFarm', x: 13, y: 7, level: 3 }, { type: 'chickenFarm', x: 10, y: 14, level: 3 }, { type: 'barracks', x: 7, y: 10, level: 1 }, { type: 'camp', x: 6, y: 6, level: 2 }, { type: 'camp', x: 13, y: 16, level: 3 }, { type: 'workshop', x: 7, y: 13, level: 1 }, { type: 'workshop', x: 10, y: 7, level: 1 }, { type: 'sarbacaneTower', x: 14, y: 13, level: 1 }],
+    buildings: [{ type: 'hq', x: 10, y: 10, level: 3 }, { type: 'chickenFarm', x: 14, y: 10, level: 2 }, { type: 'chickenFarm', x: 13, y: 7, level: 3 }, { type: 'chickenFarm', x: 10, y: 14, level: 3 }, { type: 'barracks', x: 7, y: 10, level: 1 }, { type: 'camp', x: 6, y: 6, level: 2 }, { type: 'camp', x: 13, y: 16, level: 3 }, { type: 'workshop', x: 7, y: 13, level: 1 }, { type: 'workshop', x: 10, y: 7, level: 1 }, { type: 'sarbacaneTower', x: 14, y: 13, level: 1 }, { type: 'goldStore', x: 7, y: 16, level: 2 }],
   },
   // Grille PousseAuCrime (HDV3) — CODE + niveau, . = vide
   // .   .   .   GM3 GM3 .   TB1 TB1 .
@@ -1356,8 +1357,8 @@ export const SEARCH_BASES: GoblinBase[] = [
     buildings: [{ type: 'hq', x: 13, y: 10, level: 3 }, { type: 'goldMine', x: 20, y: 10, level: 2 }, { type: 'goldMine', x: 13, y: 7, level: 2 }, { type: 'chickenFarm', x: 16, y: 16, level: 1 }, { type: 'chickenFarm', x: 19, y: 7, level: 3 }, { type: 'chickenStore', x: 10, y: 13, level: 2 }, { type: 'lab', x: 10, y: 10, level: 3 }, { type: 'cannon', x: 10, y: 7, level: 3 }, { type: 'cannon', x: 13, y: 14, level: 2 }, { type: 'cannon', x: 13, y: 4, level: 2 }, { type: 'sarbacaneTower', x: 17, y: 13, level: 3 }, { type: 'sarbacaneTower', x: 16, y: 7, level: 2 }, { type: 'sarbacaneTower', x: 7, y: 10, level: 1 }, { type: 'mortar', x: 10, y: 16, level: 2 }, { type: 'airDefense', x: 17, y: 10, level: 2 }],
   },
   // Grille JambonBeurre (HDV3) — CODE + niveau, . = vide
-  // .   .   .   .   .   .   CF1 CF1 .   .   .   .   .   .   .
-  // .   .   .   .   .   .   CF1 CF1 .   .   .   .   .   .   .
+  // .   .   .   .   .   .   CF1 CF1 .   GS2 GS2 .   .   .   .
+  // .   .   .   .   .   .   CF1 CF1 .   GS2 GS2 .   .   .   .
   // .   .   .   .   .   .   .   .   .   .   .   .   .   .   .
   // .   .   .   WS1 WS1 .   CS3 CS3 .   CS2 CS2 .   CS2 CS2 .
   // .   .   .   WS1 WS1 .   CS3 CS3 .   CS2 CS2 .   CS2 CS2 .
@@ -1372,7 +1373,7 @@ export const SEARCH_BASES: GoblinBase[] = [
   // .   .   .   .   .   .   .   .   .   ST2 ST2 .   .   .   .
   {
     id: 'h3-8', hut: 3, name: 'JambonBeurre', loot: { gold: 10823, chicken: 2729 },
-    buildings: [{ type: 'hq', x: 23, y: 10, level: 3 }, { type: 'chickenFarm', x: 23, y: 4, level: 1 }, { type: 'chickenFarm', x: 20, y: 13, level: 3 }, { type: 'chickenStore', x: 26, y: 7, level: 2 }, { type: 'chickenStore', x: 29, y: 7, level: 2 }, { type: 'chickenStore', x: 23, y: 7, level: 3 }, { type: 'lab', x: 17, y: 10, level: 1 }, { type: 'workshop', x: 20, y: 7, level: 1 }, { type: 'cannon', x: 27, y: 13, level: 1 }, { type: 'sarbacaneTower', x: 27, y: 10, level: 1 }, { type: 'sarbacaneTower', x: 26, y: 16, level: 2 }, { type: 'mortar', x: 30, y: 10, level: 1 }, { type: 'airDefense', x: 23, y: 14, level: 1 }, { type: 'bombTower', x: 20, y: 10, level: 1 }],
+    buildings: [{ type: 'hq', x: 23, y: 10, level: 3 }, { type: 'chickenFarm', x: 23, y: 4, level: 1 }, { type: 'chickenFarm', x: 20, y: 13, level: 3 }, { type: 'chickenStore', x: 26, y: 7, level: 2 }, { type: 'chickenStore', x: 29, y: 7, level: 2 }, { type: 'chickenStore', x: 23, y: 7, level: 3 }, { type: 'lab', x: 17, y: 10, level: 1 }, { type: 'workshop', x: 20, y: 7, level: 1 }, { type: 'cannon', x: 27, y: 13, level: 1 }, { type: 'sarbacaneTower', x: 27, y: 10, level: 1 }, { type: 'sarbacaneTower', x: 26, y: 16, level: 2 }, { type: 'mortar', x: 30, y: 10, level: 1 }, { type: 'airDefense', x: 23, y: 14, level: 1 }, { type: 'bombTower', x: 20, y: 10, level: 1 }, { type: 'goldStore', x: 26, y: 4, level: 2 }],
   },
   // Grille PetitMaisToxique (HDV3) — CODE + niveau, . = vide
   // .   .   .   .   .   .   GS3 GS3 .   .   .   .   .   .   .
@@ -1567,7 +1568,7 @@ export const SEARCH_BASES: GoblinBase[] = [
   // .   .   .   .   .   .   .   CA1 CA1 .   .   .   .   .   .   .
   {
     id: 'h4-6', hut: 4, name: 'PigeonDiplomate', loot: { gold: 19566, chicken: 8517 },
-    buildings: [{ type: 'hq', x: 12, y: 13, level: 4 }, { type: 'goldMine', x: 12, y: 10, level: 3 }, { type: 'goldMine', x: 15, y: 10, level: 3 }, { type: 'goldMine', x: 16, y: 16, level: 1 }, { type: 'goldMine', x: 12, y: 17, level: 4 }, { type: 'goldStore', x: 9, y: 10, level: 2 }, { type: 'goldStore', x: 18, y: 10, level: 4 }, { type: 'barracks', x: 19, y: 16, level: 1 }, { type: 'camp', x: 5, y: 13, level: 3 }, { type: 'workshop', x: 9, y: 19, level: 1 }, { type: 'cannon', x: 19, y: 13, level: 4 }, { type: 'cannon', x: 15, y: 7, level: 1 }, { type: 'cannon', x: 12, y: 20, level: 1 }, { type: 'cannon', x: 9, y: 13, level: 1 }, { type: 'sarbacaneTower', x: 9, y: 16, level: 4 }, { type: 'sarbacaneTower', x: 15, y: 19, level: 4 }, { type: 'sarbacaneTower', x: 12, y: 7, level: 2 }, { type: 'bombTower', x: 16, y: 13, level: 1 }],
+    buildings: [{ type: 'hq', x: 12, y: 13, level: 4 }, { type: 'goldMine', x: 12, y: 10, level: 3 }, { type: 'goldMine', x: 15, y: 10, level: 3 }, { type: 'goldMine', x: 16, y: 16, level: 1 }, { type: 'goldMine', x: 12, y: 17, level: 4 }, { type: 'goldStore', x: 9, y: 10, level: 2 }, { type: 'goldStore', x: 18, y: 10, level: 4 }, { type: 'barracks', x: 19, y: 16, level: 1 }, { type: 'camp', x: 5, y: 13, level: 3 }, { type: 'workshop', x: 9, y: 19, level: 1 }, { type: 'cannon', x: 19, y: 13, level: 4 }, { type: 'cannon', x: 15, y: 7, level: 1 }, { type: 'cannon', x: 12, y: 20, level: 1 }, { type: 'cannon', x: 9, y: 13, level: 1 }, { type: 'sarbacaneTower', x: 9, y: 16, level: 4 }, { type: 'sarbacaneTower', x: 15, y: 19, level: 4 }, { type: 'sarbacaneTower', x: 12, y: 7, level: 2 }, { type: 'bombTower', x: 16, y: 13, level: 1 }, { type: 'chickenStore', x: 9, y: 7, level: 2 }],
   },
   // Grille JaiGlisséChef (HDV4) — CODE + niveau, . = vide
   // .   .   .   .   CS2 CS2 .   LA3 LA3 .   .   .   .   .
@@ -1817,7 +1818,7 @@ export const SEARCH_BASES: GoblinBase[] = [
   // .   .   .   .   WS1 WS1 .   MO2 MO2 .   .   .   .   .   .   .   .
   {
     id: 'h5-8', hut: 5, name: 'DurAuMal', loot: { gold: 48684, chicken: 32282 },
-    buildings: [{ type: 'hq', x: 10, y: 10, level: 5 }, { type: 'emeraldStore', x: 10, y: 7, level: 1 }, { type: 'goldMine', x: 14, y: 13, level: 4 }, { type: 'goldMine', x: 10, y: 4, level: 2 }, { type: 'goldMine', x: 17, y: 14, level: 5 }, { type: 'goldMine', x: 7, y: 10, level: 4 }, { type: 'goldStore', x: 13, y: 16, level: 2 }, { type: 'barracks', x: 4, y: 10, level: 2 }, { type: 'aerialBarracks', x: 14, y: 10, level: 1 }, { type: 'camp', x: 17, y: 10, level: 5 }, { type: 'camp', x: 6, y: 6, level: 5 }, { type: 'camp', x: 6, y: 13, level: 2 }, { type: 'lab', x: 16, y: 7, level: 1 }, { type: 'workshop', x: 10, y: 14, level: 1 }, { type: 'workshop', x: 7, y: 17, level: 1 }, { type: 'cannon', x: 3, y: 13, level: 3 }, { type: 'sarbacaneTower', x: 13, y: 7, level: 5 }, { type: 'mortar', x: 10, y: 17, level: 2 }, { type: 'airDefense', x: 13, y: 4, level: 5 }],
+    buildings: [{ type: 'hq', x: 10, y: 10, level: 5 }, { type: 'emeraldStore', x: 10, y: 7, level: 1 }, { type: 'goldMine', x: 14, y: 13, level: 4 }, { type: 'goldMine', x: 10, y: 4, level: 2 }, { type: 'goldMine', x: 17, y: 14, level: 5 }, { type: 'goldMine', x: 7, y: 10, level: 4 }, { type: 'goldStore', x: 13, y: 16, level: 2 }, { type: 'barracks', x: 4, y: 10, level: 2 }, { type: 'aerialBarracks', x: 14, y: 10, level: 1 }, { type: 'camp', x: 17, y: 10, level: 5 }, { type: 'camp', x: 6, y: 6, level: 5 }, { type: 'camp', x: 6, y: 13, level: 2 }, { type: 'lab', x: 16, y: 7, level: 1 }, { type: 'workshop', x: 10, y: 14, level: 1 }, { type: 'workshop', x: 7, y: 17, level: 1 }, { type: 'cannon', x: 3, y: 13, level: 3 }, { type: 'sarbacaneTower', x: 13, y: 7, level: 5 }, { type: 'mortar', x: 10, y: 17, level: 2 }, { type: 'airDefense', x: 13, y: 4, level: 5 }, { type: 'chickenStore', x: 17, y: 4, level: 2 }],
   },
 
 

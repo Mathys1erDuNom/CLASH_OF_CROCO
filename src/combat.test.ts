@@ -419,3 +419,15 @@ test('summoned skeletons stay when their necromancer dies', () => {
   b.step(0.1);
   assert.ok(raised.every(u => u.hp > 0));
 });
+
+test('every search base can give all its loot: each loot resource is stored in a mine or storage', () => {
+  for (const base of [...SEARCH_BASES, ...GOBLIN_BASES]) {
+    const b = new Battle(base.buildings, base.loot);
+    for (const res of ['gold', 'chicken'] as const) {
+      if (!base.loot[res]) continue;
+      b.structs.forEach(s => (s.hp = 0)); // everything destroyed: the most the attacker can take
+      assert.equal(b.taken(res), base.loot[res], `${base.id} ${res}`);
+      b.structs.forEach(s => (s.hp = 1));
+    }
+  }
+});
