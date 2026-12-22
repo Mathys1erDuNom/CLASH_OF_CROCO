@@ -59,10 +59,12 @@ async function start() {
       state: 'Le retour de Discord n’a pas pu être vérifié (cookie absent). Vérifie que les cookies sont autorisés, puis réessaie.',
       discord: 'Discord a refusé la connexion. Vérifie DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET et que l’adresse de redirection est identique sur Discord et dans DISCORD_REDIRECT_URI.',
       ok: 'Connexion Discord réussie, mais ton navigateur n’a pas gardé le cookie de session. Vérifie que les cookies sont autorisés pour ce site.',
+      attacked: 'Ton village est attaqué en ce moment. Tu pourras te reconnecter dès que l’attaque sera finie.',
     };
+    const reason = me.attacked ? why.attacked : login && why[login];
     screen(`<p>Connecte-toi pour retrouver ta base du marais.</p>
       <a class="discord" href="/auth/discord">Se connecter avec Discord</a>
-      ${login && why[login] ? `<p class="err">${why[login]}</p>` : ''}`);
+      ${reason ? `<p class="err">${reason}</p>` : ''}`);
     settingsMenu(null); // the sound stays reachable on the login card
     panel.textContent = '';
     return;

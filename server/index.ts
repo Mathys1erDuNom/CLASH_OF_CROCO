@@ -10,6 +10,7 @@ import { finishRaid, migrate, newSave, RAID_MAX_SHARE, raidLayout, startRaid, ty
 import { isValidSave, keepServerFields } from './saveSchema.ts';
 import { applyAction, parseAction } from './actions.ts';
 import { withLock } from './lock.ts';
+import { isOnline, touch } from './presence.ts';
 
 interface User { id: string; name: string; avatar: string }
 interface Store {
@@ -109,8 +110,10 @@ const BATTLE_LIMIT = { max: 30, timeWindow: '1 minute' }; // opening and ending 
 
 const ID = /^[A-Za-z0-9-]{8,64}$/; // ids are client-generated UUIDs; this also blocks path traversal in fileStore
 // Attacks in progress, by victim id. shortcut: in memory, so a restart ends them early and several server instances would not share them; the raid report or the timeout ends them too.
-const attacks = new Map<string, { by: string; byUid: string; until: number }>();
+const attacks = new Map<string, { by: string; byUid: string; from: number; until: number }>();
+const ATTACK_DELAY_MS = 15_000; // after the base is opened, the attack starts this long later, troops or not
 const ATTACK_MS = 120_000; // a battle lasts 90 s; the margin covers a slow connection
+const underAttack = (uid: string) => { const a = attacks.get(uid); const now = Date.now(); return !!a && a.from <= now && now < a.until; };
 
 app.get('/api/health', async () => ({ ok: true, storage: url ? 'postgres' : 'file', discord: !!discord }));
 
@@ -127,10 +130,12 @@ if (!discord && !guestAllowed) console.warn('Connexion Discord désactivée et A
 const SESSION_DAYS = 30;
 const readSession = (req: { headers: { cookie?: string } }): Session | null =>
   discord ? verifySession(parseCookies(req.headers.cookie).croco_session, sessionSecret) : null;
-// the signed token is valid only while its version is the user's current one (logout raises it)
+// the signed token is valid only while its version is the user's current one (logout raises it), and not while the village is attacked
 const sessionOf = async (req: { headers: { cookie?: string } }): Promise<Session | null> => {
   const s = readSession(req);
-  return s && (await store.getSessionVersion(s.uid)) === s.v ? s : null;
+  if (!s || (await store.getSessionVersion(s.uid)) !== s.v || underAttack(s.uid)) return null;
+  touch(s.uid);
+  return s;
 };
 const saveKey = (uid: string) => `d-${uid}`; // a Discord account's save id
 // Limit per logged-in player, or per IP without a login. shortcut: counters in memory, per instance (like the lock); share them in the database if several instances run.
@@ -151,6 +156,7 @@ app.get<{ Querystring: { code?: string; state?: string } }>('/auth/discord/callb
   if (!code || !state || state !== parseCookies(req.headers.cookie).croco_oauth_state) return reply.redirect('/?login=state');
   try {
     const u = await discordUser(code, discord);
+    if (underAttack(u.id)) return reply.redirect('/?login=attacked'); // no session until the attack is over
     await store.upsertUser({ id: u.id, name: u.global_name || u.username, avatar: avatarUrl(u) });
     const token = signSession({ uid: u.id, exp: Date.now() + SESSION_DAYS * 86_400_000, v: (await store.getSessionVersion(u.id)) ?? 0 }, sessionSecret);
     reply.header('set-cookie', [cookie('croco_session', token, SESSION_DAYS * 86_400, secure), cookie('croco_oauth_state', '', 0, secure)]);
@@ -172,8 +178,9 @@ app.post('/auth/logout', async (req, reply) => {
 app.get('/api/me', async (req, reply) => {
   reply.header('cache-control', 'no-store');
   if (!discord) return { authEnabled: false };
+  const held = readSession(req);
   const s = await sessionOf(req);
-  return { authEnabled: true, loginHost: new URL(discord.redirect).host, user: s ? await store.getUser(s.uid) : null };
+  return { authEnabled: true, loginHost: new URL(discord.redirect).host, user: s ? await store.getUser(s.uid) : null, attacked: !s && !!held && underAttack(held.uid) };
 });
 
 // Save of the logged-in Discord account
@@ -223,7 +230,7 @@ app.get('/api/players', async (req, reply) => {
   const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   reply.header('cache-control', 'no-store');
-  return (await store.listPlayers()).filter(p => p.id !== s.uid);
+  return (await store.listPlayers()).filter(p => p.id !== s.uid).map(p => ({ ...p, online: isOnline(p.id) })); // a connected player cannot be attacked
 });
 
 app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply) => {
@@ -236,7 +243,7 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
   if (!user || !Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
   reply.header('cache-control', 'no-store');
   const seen = (n?: number) => Math.floor((n ?? 0) * RAID_MAX_SHARE); // the attacker sees only the share that can be stolen
-  return { name: user.name, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(migrate(save as Save), Date.now()) };
+  return { name: user.name, online: isOnline(uid), raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(migrate(save as Save), Date.now()) };
 });
 
 // The attacker opens another player's base: the server keeps its layout, loot and battle seed, and plays the battle from them at the end.
@@ -250,29 +257,17 @@ app.post<{ Params: { uid: string } }>('/api/players/:uid/prepare', { config: { r
     const mine = await store.get(saveKey(s.uid)) as Save | null;
     if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
     const m = migrate(mine);
-    const fight = startRaid(m, uid, migrate(victim), Date.now());
+    const now = Date.now();
+    if (isOnline(uid, now)) return reply.code(409).send({ error: 'connected' });
+    const live = attacks.get(uid);
+    if (live && live.until > now && live.byUid !== s.uid) return reply.code(409).send({ error: 'already attacked' });
+    const fight = startRaid(m, uid, migrate(victim), now);
     if (!fight) return reply.code(409).send({ error: 'no troop, or protected' });
     await store.put(saveKey(s.uid), m);
+    // the attack starts after ATTACK_DELAY_MS, troops or not, and locks the victim until the battle is reported (or the window ends)
+    if (!live || live.until <= now) { const from = now + ATTACK_DELAY_MS; attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', byUid: s.uid, from, until: from + ATTACK_MS }); }
     return { layout: fight.layout, loot: fight.loot, seed: fight.seed };
   });
-});
-
-// The attacker sends this once the first troop is deployed: the victim's village is then taken over until the raid is reported.
-app.post<{ Params: { uid: string } }>('/api/players/:uid/attack', async (req, reply) => {
-  const s = await sessionOf(req);
-  if (!s) return reply.code(401).send({ error: 'not logged in' });
-  const { uid } = req.params;
-  if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
-  const mine = await store.get(saveKey(s.uid)) as Save | null;
-  if (mine?.raid?.uid !== uid) return reply.code(409).send({ error: 'no raid prepared' });
-  const victim = await store.get(saveKey(uid)) as Save | null;
-  if (!victim) return reply.code(404).send({ error: 'not found' });
-  const now = Date.now();
-  if ((victim.raidShieldUntil ?? 0) > now) return reply.code(409).send({ error: 'protected' });
-  const live = attacks.get(uid);
-  if (live && live.until > now && live.byUid !== s.uid) return reply.code(409).send({ error: 'already attacked' });
-  if (!live || live.until <= now) attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', byUid: s.uid, until: now + ATTACK_MS }); // one window per attack: a repeat does not extend it
-  return { ok: true };
 });
 
 // An attack's battle is over: the server plays it from the fight kept at the start (see /prepare) and the drops the attacker sent. Nothing from the client decides the loot.

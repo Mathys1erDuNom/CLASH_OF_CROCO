@@ -99,11 +99,6 @@ function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at
   return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deploys: drops, steps }) }).then(r => r.ok).catch(() => false);
 }
 
-/** Tells the victim's village it is under attack. */
-function announceRaid(uid: string) {
-  fetch(`/api/players/${encodeURIComponent(uid)}/attack`, { method: 'POST' }).catch(() => {});
-}
-
 /** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
 export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; done: boolean; attack: () => void; next: () => void }): Mode {
   setMusic('combat');
@@ -112,7 +107,6 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
   let steps = 0;
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
   let acc = 0, t = 0;
-  let announced = false; // the victim is told once, at the first troop sent in
   let result: { stars: number; taken: Record<Res, number>; got: Record<Res, number>; saved: boolean } | null = null; // taken: stolen, got: what fit in our storage, saved: the server recorded the battle
   const cd = new Map<number, number>(); // cosmetic shot timers
 
@@ -211,7 +205,6 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
         if (!r || result) return; // refused: the troop stays home
         const lvl = troopLevel(save, kind);
         const u = battle.deploy(kind, tile.x, tile.y, lvl);
-        if (base.uid && !announced) { announced = true; announceRaid(base.uid); }
         spawnUnit(u, lvl);
         drops.push({ kind, x: tile.x, y: tile.y, at: steps });
       }).catch(() => { /* network down: no troop is deployed */ });
