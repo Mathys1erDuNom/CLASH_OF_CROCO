@@ -184,7 +184,7 @@ export function villageMode(): Mode {
     const { name, gold, chicken, emerald, layout, raidShieldUntil }: { name: string; gold: number; chicken: number; emerald: number; layout: Placement[]; raidShieldUntil: number } = await r.json();
     const now = gameNow();
     if (!visit && raidShieldUntil > now) { // attacked recently: the server would refuse the raid anyway
-      hint = `${name} a été attaqué récemment : attaquable de nouveau à ${new Date(raidShieldUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
+      hint = `${esc(name)} a été attaqué récemment : attaquable de nouveau à ${new Date(raidShieldUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
       return;
     }
     if (visit) return setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid }, () => setMode(villageMode), true));

@@ -9,7 +9,7 @@ import { troopLevel } from '../economy.ts';
 import { setMusic } from '../audio.ts';
 import { reloadSave, save, serverAction } from '../store.ts';
 import { spriteUrl } from '../sprites.ts';
-import { refresh, secs, setPanel } from '../ui.ts';
+import { esc, refresh, secs, setPanel } from '../ui.ts';
 
 const FLY_HEIGHT = 2; // flying troops cruise this high
 
@@ -170,7 +170,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
 
   function panelHtml(): string {
     const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
-    if (visit) return `<h1>👁 ${base.name}</h1>
+    if (visit) return `<h1>👁 ${esc(base.name)}</h1>
       <p class="status">Butin disponible : ${RESOURCES.filter(r => (base.loot?.[r] ?? 0) > 0).map(r => `<img class="i" src="${spriteUrl('i_' + r)}" alt="${LABEL[r]}"> ${base.loot![r]}`).join(' · ')}</p>
       ${scout ? `<button data-act="scoutAttack" ${scout.canAttack ? '' : 'disabled'}>⚔️ Attaquer</button>${scout.done ? '<p class="hint">Vous avez cherché toutes les bases disponibles.</p>' : `<button data-act="scoutNext" ${scout.canNext ? '' : 'disabled'}>🔎 Chercher une autre base</button>`}` : ''}
       <button data-act="retreat" class="retreat">Retour au village</button>`;
@@ -186,7 +186,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     const troops = Object.entries(TROOPS).filter(([, d]) => !d.summonOnly).map(([k, d]) =>
       `<button data-act="sel:${k}" class="${k === selected ? 'sel' : ''}" ${(save.troops[k] ?? 0) > 0 ? '' : 'disabled'}><img src="${spriteUrl('t_' + k)}" alt="">${d.name} Nv${troopLevel(save, k)} ×${save.troops[k] ?? 0}</button>`).join('');
     const def = battle.structs.filter(s => BUILDINGS[s.type].defense && s.hp > 0).length;
-    return `<h1>⚔ ${base.name}</h1>
+    return `<h1>⚔ ${esc(base.name)}</h1>
       <p class="status">⏱ ${secs((DURATION - battle.time) * 1000)} · 💥 ${battle.destruction()} % · ${stars(battle.stars())} · 🛡 ${def}</p>
       <p class="status">Butin à prendre : ${RESOURCES.filter(r => battle.total(r) > 0).map(r => `<img class="i" src="${spriteUrl('i_' + r)}" alt="${LABEL[r]}"> ${battle.left(r)}/${battle.total(r)}`).join(' · ')}</p>
       <h2>Déployer</h2><div class="scroll-wrap"><div class="deploy" data-scroll="deploy">${troops}</div><i class="sbar h"><b></b></i></div>
