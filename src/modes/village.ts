@@ -382,7 +382,12 @@ export function villageMode(): Mode {
       + queueHtml(now, trainer) + (armySize(save) >= armyCap(save, now) ? '<p class="hint">Camps pleins : construis ou améliore un camp.</p>' : '');
   }
 
-  const unlockingHtml = (now: number) => ['unlocking', 'unlockingAir', 'unlockingNecro'].map(slot => { const u = save[slot as 'unlocking']; return u ? `<p>Déblocage : ${TROOPS[u.kind].name}, encore ${secs(u.doneAt - now)}</p>` : ''; }).join('');
+  const unlockingHtml = (now: number) => ['unlocking', 'unlockingAir', 'unlockingNecro'].map(slot => {
+    const u = save[slot as 'unlocking'];
+    if (!u) return '';
+    const pct = Math.round(100 * Math.min(1, Math.max(0, 1 - (u.doneAt - now) / (TROOPS[u.kind].unlock!.sec * 1000)))); // whole percent: the panel re-renders only when the HTML changes
+    return `<p>Déblocage : ${TROOPS[u.kind].name}, encore ${secs(u.doneAt - now)}</p><div class="prog"><b style="width:${pct}%"></b></div>`;
+  }).join('');
 
   const researchHtml = (now: number) => (save.research
     ? `<p>Recherche : ${TROOPS[save.research.kind].name} niv ${troopLevel(save, save.research.kind) + 1} · encore ${secs(save.research.doneAt - now)}</p>` : '');
