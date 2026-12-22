@@ -389,8 +389,13 @@ export function villageMode(): Mode {
     return `<p>Déblocage : ${TROOPS[u.kind].name}, encore ${secs(u.doneAt - now)}</p><div class="prog"><b style="width:${pct}%"></b></div>`;
   }).join('');
 
-  const researchHtml = (now: number) => (save.research
-    ? `<p>Recherche : ${TROOPS[save.research.kind].name} niv ${troopLevel(save, save.research.kind) + 1} · encore ${secs(save.research.doneAt - now)}</p>` : '');
+  const researchHtml = (now: number) => {
+    const r = save.research;
+    if (!r) return '';
+    const total = TROOPS[r.kind].levels[troopLevel(save, r.kind) - 1].up!.sec * 1000; // the level is raised only when the research ends
+    const pct = Math.round(100 * Math.min(1, Math.max(0, 1 - (r.doneAt - now) / total))); // whole percent, as for unlocks
+    return `<p>Recherche : ${TROOPS[r.kind].name} niv ${troopLevel(save, r.kind) + 1} · encore ${secs(r.doneAt - now)}</p><div class="prog"><b style="width:${pct}%"></b></div>`;
+  };
 
   /** "PV 320 → 416 · dégâts 26 → 34" for a research from level to level + 1. */
   function upgradeStats(k: string, level: number): string {
