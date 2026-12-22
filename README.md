@@ -62,7 +62,7 @@ et `.nvmrc` (Node 24). Le serveur écoute sur la variable `PORT` fournie par Rai
 
 **Base de données** : au démarrage, le serveur crée ses tables si elles n'existent pas (`CREATE TABLE IF NOT EXISTS`,
 voir `server/pgStore.ts`). Une ligne de `saves` par joueur, puis une table par type de donnée, liées par `save_id` :
-`save_resources` (or, poulet, émeraude), `buildings` (position, niveau, travaux en cours), `troops`, `troop_levels`,
+`save_ressources` (or, poulet, émeraude), `buildings` (position, niveau, travaux en cours), `troops`, `troop_levels`,
 `unlocked_troops`, `ruins`, `raids`. Les champs restants (file de formation, recherche du laboratoire, étoiles des
 bases gobelines, attaque en cours...) sont dans `save_state`, en JSON. Les anciennes sauvegardes (une seule colonne
 JSON `saves.data`) passent dans ces tables à leur premier chargement ; la colonne reste en copie de secours. Ouvre `https://<ton-domaine>/api/health` : il doit répondre

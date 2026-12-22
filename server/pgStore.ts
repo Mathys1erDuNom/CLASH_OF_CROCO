@@ -36,7 +36,8 @@ export function joinSave(p: Parts): Save {
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS saves (id TEXT PRIMARY KEY, data JSONB, updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 ALTER TABLE saves ALTER COLUMN data DROP NOT NULL;
-CREATE TABLE IF NOT EXISTS save_resources (save_id TEXT PRIMARY KEY REFERENCES saves(id) ON DELETE CASCADE,
+ALTER TABLE IF EXISTS save_resources RENAME TO save_ressources; -- fixes the misspelt name; no-op once renamed
+CREATE TABLE IF NOT EXISTS save_ressources (save_id TEXT PRIMARY KEY REFERENCES saves(id) ON DELETE CASCADE,
   gold INTEGER NOT NULL, chicken INTEGER NOT NULL, emerald INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS buildings (save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE, id INTEGER NOT NULL,
   type TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, level INTEGER NOT NULL,
@@ -76,7 +77,7 @@ async function tx<T>(pool: pg.Pool, fn: (c: pg.PoolClient) => Promise<T>): Promi
 
 async function writeParts(c: pg.PoolClient, id: string, p: Parts) {
   await c.query('INSERT INTO saves (id) VALUES ($1) ON CONFLICT (id) DO UPDATE SET updated_at = now()', [id]);
-  await c.query(`INSERT INTO save_resources (save_id, gold, chicken, emerald) VALUES ($1, $2, $3, $4)
+  await c.query(`INSERT INTO save_ressources (save_id, gold, chicken, emerald) VALUES ($1, $2, $3, $4)
     ON CONFLICT (save_id) DO UPDATE SET gold = EXCLUDED.gold, chicken = EXCLUDED.chicken, emerald = EXCLUDED.emerald`,
   [id, p.resources.gold, p.resources.chicken, p.resources.emerald]);
   await c.query(`INSERT INTO save_state (save_id, state) VALUES ($1, $2)
@@ -101,7 +102,7 @@ async function writeParts(c: pg.PoolClient, id: string, p: Parts) {
 
 async function readParts(c: pg.PoolClient, id: string): Promise<Parts | null> {
   const rows = async (text: string) => (await c.query(text, [id])).rows;
-  const [res] = await rows('SELECT gold, chicken, emerald FROM save_resources WHERE save_id = $1');
+  const [res] = await rows('SELECT gold, chicken, emerald FROM save_ressources WHERE save_id = $1');
   const [st] = await rows('SELECT state FROM save_state WHERE save_id = $1');
   if (!res || !st) return null;
   const troops = await rows('SELECT kind, amount FROM troops WHERE save_id = $1');
@@ -126,7 +127,7 @@ export async function postgresStore(url: string) {
   return {
     async get(id: string): Promise<unknown | null> {
       return tx(pool, async c => {
-        const [row] = (await c.query('SELECT data, EXISTS (SELECT 1 FROM save_resources WHERE save_id = $1) AS moved FROM saves WHERE id = $1', [id])).rows;
+        const [row] = (await c.query('SELECT data, EXISTS (SELECT 1 FROM save_ressources WHERE save_id = $1) AS moved FROM saves WHERE id = $1', [id])).rows;
         if (!row) return null;
         if (row.moved) { const p = await readParts(c, id); return p && joinSave(p); }
         if (!row.data) return null;
