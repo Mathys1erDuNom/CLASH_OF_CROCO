@@ -107,7 +107,7 @@ export const BUILDINGS: Record<string, BuildingDef> = {
     name: 'Réserve d\'or',
     size: 2,
     max: 3,
-    maxByHut: [1, 2, 2, 3, 3],
+    maxByHut: [1, 2, 3, 4, 4],
     maxLevelByHut: [1, 2, 3, 4, 5],
     store: 'gold',
     loot: true,
