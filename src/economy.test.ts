@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { SEARCH_BASES, TROOPS } from './data.ts';
 import { roundLeft, searchBase, startBaseAttack } from './economy.ts';
 import assert from 'node:assert/strict';
-import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, trainMs, unlockTroop, upgradeBlock, workersFree, workersTotal, type Save } from './economy.ts';
+import { addTroopsToQueue, applyRaid, cancelTroop, dismissTroop, collect, countOf, gain, migrate, newSave, placeBuilding, storeCap, tick, trainMs, unlockTroop, upgradeBlock, upgradeTroop, workersFree, workersTotal, type Save } from './economy.ts';
 
 test('a troop needing a higher barracks cannot be unlocked', () => {
   const s = newSave(0);
@@ -204,4 +204,13 @@ test('a raid takes at most half of each resource, even when the attacker reports
   assert.equal(s.gold, 500);
   assert.equal(s.chicken, 0);
   assert.equal(s.raids.at(-1)?.gold, 500);
+});
+
+test('a laboratory cannot research a troop that is not unlocked yet', () => {
+  const s = newSave(0);
+  s.gold = s.chicken = s.emerald = 10_000;
+  s.buildings.push({ id: s.nextId++, type: 'lab', x: 15, y: 15, level: 5, readyAt: 0, collectedAt: 0 });
+  assert.equal(upgradeTroop(s, 'necromancer', 0), false); // locked: not in unlockedTroops
+  s.unlockedTroops.push('necromancer');
+  assert.equal(upgradeTroop(s, 'necromancer', 0), true);
 });

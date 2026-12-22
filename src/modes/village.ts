@@ -397,7 +397,7 @@ export function villageMode(): Mode {
 
   /** Troop upgrade buttons, shown only in the panel of a working laboratory. */
   function labHtml(now: number, working: number): string {
-    return '<h2>Améliorer les troupes</h2>' + researchHtml(now) + '<div class="scroll-wrap"><div class="scroll" data-scroll="lab">' + Object.entries(TROOPS).filter(([, d]) => !d.summonOnly).map(([k, d]) => {
+    return '<h2>Améliorer les troupes</h2>' + researchHtml(now) + '<div class="scroll-wrap"><div class="scroll" data-scroll="lab">' + Object.entries(TROOPS).filter(([k, d]) => !d.summonOnly && troopUnlocked(save, k)).map(([k, d]) => {
       const lvl = troopLevel(save, k), up = TROOPS[k].levels[lvl - 1].up;
       if (!up || lvl >= troopMaxLevel(k)) return `<button disabled><img src="${spriteUrl('t_' + k)}" alt="">${d.name} niv ${lvl}<small>niveau maximum</small></button>`;
       const need = labNeeded(k, lvl + 1), ok = !save.research && working >= need && canAfford(save, up.cost);

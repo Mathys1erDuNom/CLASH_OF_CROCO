@@ -281,7 +281,7 @@ export const labLevel = (s: Save, now: number) => Math.max(0, ...s.buildings.fil
 /** Starts the research of the next level of a troop, if a working lab is high enough. */
 export function upgradeTroop(s: Save, kind: string, now: number): boolean {
   const lvl = troopLevel(s, kind), up = TROOPS[kind].levels[lvl - 1].up;
-  if (lvl >= troopMaxLevel(kind) || s.research || !up || !canAfford(s, up.cost) || labLevel(s, now) < labNeeded(kind, lvl + 1)) return false;
+  if (!troopUnlocked(s, kind) || lvl >= troopMaxLevel(kind) || s.research || !up || !canAfford(s, up.cost) || labLevel(s, now) < labNeeded(kind, lvl + 1)) return false;
   pay(s, up.cost);
   s.research = { kind, doneAt: now + up.sec * 1000 };
   return true;
