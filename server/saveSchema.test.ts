@@ -34,6 +34,15 @@ test('troops: only known troops with whole counts', () => {
   assert.equal(isValidSave({ ...fresh(), troops: { notATroop: 1 } }), false);
 });
 
+test('names inherited from Object.prototype are not known troops or buildings', () => {
+  for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    const troop = fresh(); troop.troops = JSON.parse(`{"${name}": 1}`);
+    assert.equal(isValidSave(troop), false, `troop ${name}`);
+    const building = fresh(); building.buildings[0].type = name;
+    assert.equal(isValidSave(building), false, `building ${name}`);
+  }
+});
+
 test('an old save without the fields added later is accepted', () => {
   const old = fresh(); delete old.emerald; delete old.raids; delete old.ruins;
   assert.equal(isValidSave(old), true);

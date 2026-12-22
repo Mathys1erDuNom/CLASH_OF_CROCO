@@ -1,7 +1,8 @@
 // Discord OAuth2 login with a stateless signed session cookie (no session table needed).
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export interface Session { uid: string; exp: number } // uid = Discord user id, exp = ms timestamp
+// uid = Discord user id, exp = ms timestamp, v = the user's session version when the token was made (logout raises it, so older tokens stop working)
+export interface Session { uid: string; exp: number; v: number }
 
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 const sig = (data: string, secret: string) => createHmac('sha256', secret).update(data).digest('base64url');
@@ -20,7 +21,8 @@ export function verifySession(token: string | undefined, secret: string, now = D
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   try {
     const s = JSON.parse(Buffer.from(data, 'base64url').toString()) as Session;
-    return typeof s.uid === 'string' && /^\d{5,25}$/.test(s.uid) && s.exp > now ? s : null;
+    // tokens made before the version existed count as version 0
+    return typeof s.uid === 'string' && /^\d{5,25}$/.test(s.uid) && s.exp > now ? { uid: s.uid, exp: s.exp, v: s.v ?? 0 } : null;
   } catch { return null; }
 }
 

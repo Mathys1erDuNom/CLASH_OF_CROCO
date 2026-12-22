@@ -22,13 +22,13 @@ export function isValidSave(b: unknown): boolean {
   if (!['gold', 'chicken'].every(r => int(b[r], 0, MAX_RES))) return false;
   if (!opt(b.emerald, v => int(v, 0, MAX_RES))) return false;
   if (!['queue', 'ruins', 'raids', 'unlockedTroops'].every(k => opt(b[k], Array.isArray))) return false;
-  if (!obj(b.troops) || !Object.entries(b.troops).every(([k, v]) => k in TROOPS && int(v, 0, 1e4))) return false;
+  if (!obj(b.troops) || !Object.entries(b.troops).every(([k, v]) => Object.hasOwn(TROOPS, k) && int(v, 0, 1e4))) return false;
   if (!Array.isArray(b.buildings) || b.buildings.length > 500) return false;
   const ids = new Set<number>();
   for (const x of b.buildings) {
     if (!obj(x) || !int(x.id, 1, 1e9) || ids.has(x.id as number)) return false;
     ids.add(x.id as number);
-    if (typeof x.type !== 'string' || !(currentType(x.type) in BUILDINGS)) return false;
+    if (typeof x.type !== 'string' || !Object.hasOwn(BUILDINGS, currentType(x.type))) return false;
     if (!int(x.x, 0, GRID - 1) || !int(x.y, 0, GRID - 1) || !int(x.level, 1, 99)) return false;
     if (!int(x.readyAt, 0, MAX_TIME) || !int(x.collectedAt, 0, MAX_TIME)) return false;
   }

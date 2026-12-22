@@ -86,6 +86,7 @@ sur n'importe quel appareil. Sans ces variables (en local), le jeu reste en mode
 | `DISCORD_CLIENT_SECRET` | le Client Secret |
 | `DISCORD_REDIRECT_URI` | `https://<ton-domaine-railway>/auth/discord/callback` (exactement la même que sur Discord) |
 | `SESSION_SECRET` | une longue chaîne aléatoire (32 caractères minimum), par ex. générée avec `openssl rand -hex 32` |
+| `ALLOW_GUEST` | ne pas le mettre en production. `1` autorise le jeu sans compte (sauvegardes par identifiant de navigateur, sans Discord), uniquement quand Discord est désactivé |
 
 `/api/health` répond alors `"discord":true`.
 

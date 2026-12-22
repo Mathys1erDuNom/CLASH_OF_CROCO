@@ -9,7 +9,7 @@ import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile 
 import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
 import { swamp } from '../three/scenery.ts';
-import { gameNow, save, saveError, serverAction } from '../store.ts';
+import { gameNow, save, serverAction } from '../store.ts';
 import { playEffect, setMusic } from '../audio.ts';
 import { spriteUrl } from '../sprites.ts';
 import { esc, refresh, secs, setPanel } from '../ui.ts';
@@ -481,7 +481,7 @@ export function villageMode(): Mode {
         <h2>Armée ${armySize(save)}/${cap}</h2><div class="army">${army}</div>${queueHtml(now)}${researchHtml(now)}
         <p class="hint">Clique sur une caserne pour former des troupes.</p>
         <p class="hint">${hint}</p>
-      </div>${saveError ? '<p class="err">⚠ Sauvegarde échouée</p>' : ''}`;
+      </div>`;
   }
   setPanel(panelHtml, onAction);
 

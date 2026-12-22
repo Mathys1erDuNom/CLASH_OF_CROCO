@@ -1,13 +1,15 @@
 import Fastify, { type FastifyReply } from 'fastify';
 import fastifyStatic from '@fastify/static';
+import rateLimit from '@fastify/rate-limit';
 import pg from 'pg';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession } from './auth.ts';
+import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession, type Session } from './auth.ts';
 import { finishRaid, migrate, newSave, RAID_MAX_SHARE, raidLayout, startRaid, type Save } from '../src/economy.ts';
 import { isValidSave, keepServerFields } from './saveSchema.ts';
 import { applyAction, parseAction } from './actions.ts';
+import { withLock } from './lock.ts';
 
 interface User { id: string; name: string; avatar: string }
 interface Store {
@@ -16,6 +18,8 @@ interface Store {
   getUser(id: string): Promise<User | null>;
   upsertUser(u: User): Promise<void>;
   listPlayers(): Promise<User[]>; // Discord accounts that have a save
+  getSessionVersion(id: string): Promise<number | null>; // null = no such user
+  revokeSessions(id: string): Promise<void>; // logout: every token made so far stops working
 }
 
 async function postgresStore(url: string): Promise<Store> {
@@ -26,6 +30,7 @@ async function postgresStore(url: string): Promise<Store> {
   await pool.query(`CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_login TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0');
   return {
     async get(id) {
       const r = await pool.query('SELECT data FROM saves WHERE id = $1', [id]);
@@ -53,27 +58,41 @@ async function postgresStore(url: string): Promise<Store> {
       return (await pool.query(`SELECT u.id, u.name, u.avatar FROM users u
         WHERE EXISTS (SELECT 1 FROM saves s WHERE s.id = 'd-' || u.id) ORDER BY u.name`)).rows;
     },
+    async getSessionVersion(id) {
+      const r = await pool.query('SELECT session_version FROM users WHERE id = $1', [id]);
+      return r.rows[0]?.session_version ?? null;
+    },
+    async revokeSessions(id) {
+      await pool.query('UPDATE users SET session_version = session_version + 1 WHERE id = $1', [id]);
+    },
   };
 }
 
 // Local fallback when DATABASE_URL is absent: one JSON file per player in .data/
 async function fileStore(dir: string): Promise<Store> {
   await mkdir(dir, { recursive: true });
+  const userRecord = (id: string) => files.get(`user-${id}`) as Promise<(User & { sessionVersion?: number }) | null>;
   const files: Store = {
     async get(id) {
       try { return JSON.parse(await readFile(join(dir, `${id}.json`), 'utf8')); }
       catch { return null; }
     },
     async put(id, data) { await writeFile(join(dir, `${id}.json`), JSON.stringify(data)); },
-    async getUser(id) { return await files.get(`user-${id}`) as User | null; },
-    async upsertUser(u) { await files.put(`user-${u.id}`, u); },
+    // the stored user also carries sessionVersion: only the fields of User leave this store
+    async getUser(id) { const u = await userRecord(id); return u && { id: u.id, name: u.name, avatar: u.avatar }; },
+    async upsertUser(u) { await files.put(`user-${u.id}`, { ...u, sessionVersion: (await userRecord(u.id))?.sessionVersion ?? 0 }); },
     async listPlayers() {
       const out: User[] = [];
       for (const f of await readdir(dir)) {
         const m = /^user-(.+)\.json$/.exec(f);
-        if (m && await files.get(`d-${m[1]}`)) out.push(await files.get(`user-${m[1]}`) as User);
+        if (m && await files.get(`d-${m[1]}`)) out.push((await files.getUser(m[1]))!);
       }
       return out;
+    },
+    async getSessionVersion(id) { const u = await userRecord(id); return u ? (u.sessionVersion ?? 0) : null; }, // users saved before the field had none
+    async revokeSessions(id) {
+      const u = await userRecord(id);
+      if (u) await files.put(`user-${id}`, { ...u, sessionVersion: (u.sessionVersion ?? 0) + 1 });
     },
   };
   return files;
@@ -83,7 +102,11 @@ const url = process.env.DATABASE_URL;
 const store = url ? await postgresStore(url) : await fileStore(join(process.cwd(), '.data'));
 if (!url) console.warn('DATABASE_URL absent : sauvegardes dans .data/ (perdues à chaque redéploiement sur Railway)');
 
-const app = Fastify({ logger: true, bodyLimit: 256 * 1024 });
+// trust only the direct peer (Railway's proxy): the client IP is then the last X-Forwarded-For entry, which a client cannot fake
+const app = Fastify({ logger: true, bodyLimit: 256 * 1024, trustProxy: (_addr, hop) => hop === 0 });
+const ACTION_LIMIT = { max: 120, timeWindow: '1 minute' }; // a player's clicks
+const BATTLE_LIMIT = { max: 30, timeWindow: '1 minute' }; // opening and ending raids
+
 const ID = /^[A-Za-z0-9-]{8,64}$/; // ids are client-generated UUIDs; this also blocks path traversal in fileStore
 // Attacks in progress, by victim id. shortcut: in memory, so a restart ends them early and several server instances would not share them; the raid report or the timeout ends them too.
 const attacks = new Map<string, { by: string; byUid: string; until: number }>();
@@ -98,10 +121,20 @@ const discord = env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.DISCOR
 const sessionSecret = env.SESSION_SECRET ?? '';
 if (discord && sessionSecret.length < 32) throw new Error('SESSION_SECRET (32 caractères minimum) est requis quand la connexion Discord est activée');
 const secure = discord?.redirect.startsWith('https://') ?? false;
+// Guest saves (no Discord login) are open to anyone who knows their id, so they are off unless ALLOW_GUEST=1 (local play only).
+const guestAllowed = !discord && env.ALLOW_GUEST === '1';
+if (!discord && !guestAllowed) console.warn('Connexion Discord désactivée et ALLOW_GUEST absent : le jeu sans compte est refusé');
 const SESSION_DAYS = 30;
-const sessionOf = (req: { headers: { cookie?: string } }) =>
+const readSession = (req: { headers: { cookie?: string } }): Session | null =>
   discord ? verifySession(parseCookies(req.headers.cookie).croco_session, sessionSecret) : null;
+// the signed token is valid only while its version is the user's current one (logout raises it)
+const sessionOf = async (req: { headers: { cookie?: string } }): Promise<Session | null> => {
+  const s = readSession(req);
+  return s && (await store.getSessionVersion(s.uid)) === s.v ? s : null;
+};
 const saveKey = (uid: string) => `d-${uid}`; // a Discord account's save id
+// Limit per logged-in player, or per IP without a login. shortcut: counters in memory, per instance (like the lock); share them in the database if several instances run.
+await app.register(rateLimit, { global: true, max: 600, timeWindow: '1 minute', keyGenerator: req => readSession(req)?.uid ?? req.ip });
 
 app.get('/auth/discord', async (_req, reply) => {
   if (!discord) return reply.code(404).send({ error: 'discord login disabled' });
@@ -119,7 +152,7 @@ app.get<{ Querystring: { code?: string; state?: string } }>('/auth/discord/callb
   try {
     const u = await discordUser(code, discord);
     await store.upsertUser({ id: u.id, name: u.global_name || u.username, avatar: avatarUrl(u) });
-    const token = signSession({ uid: u.id, exp: Date.now() + SESSION_DAYS * 86_400_000 }, sessionSecret);
+    const token = signSession({ uid: u.id, exp: Date.now() + SESSION_DAYS * 86_400_000, v: (await store.getSessionVersion(u.id)) ?? 0 }, sessionSecret);
     reply.header('set-cookie', [cookie('croco_session', token, SESSION_DAYS * 86_400, secure), cookie('croco_oauth_state', '', 0, secure)]);
     return reply.redirect('/?login=ok');
   } catch (e) {
@@ -128,7 +161,10 @@ app.get<{ Querystring: { code?: string; state?: string } }>('/auth/discord/callb
   }
 });
 
-app.post('/auth/logout', async (_req, reply) => {
+// Logout ends the login everywhere: every session of this account stops working, not only this browser's.
+app.post('/auth/logout', async (req, reply) => {
+  const s = await sessionOf(req);
+  if (s) await store.revokeSessions(s.uid);
   reply.header('set-cookie', cookie('croco_session', '', 0, secure));
   return { ok: true };
 });
@@ -136,28 +172,20 @@ app.post('/auth/logout', async (_req, reply) => {
 app.get('/api/me', async (req, reply) => {
   reply.header('cache-control', 'no-store');
   if (!discord) return { authEnabled: false };
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   return { authEnabled: true, loginHost: new URL(discord.redirect).host, user: s ? await store.getUser(s.uid) : null };
 });
 
 // Save of the logged-in Discord account
 app.get('/api/save', async (req, reply) => {
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const data = await store.get(saveKey(s.uid));
   return data ? data : reply.code(404).send({ error: 'not found' });
 });
 
-app.put('/api/save', async (req, reply) => {
-  const s = sessionOf(req);
-  if (!s) return reply.code(401).send({ error: 'not logged in' });
-  if (!isValidSave(req.body)) return reply.code(400).send({ error: 'bad body' });
-  await store.put(saveKey(s.uid), keepServerFields(req.body, await store.get(saveKey(s.uid))));
-  return { ok: true };
-});
-
 /** Runs a village action on the stored save and returns the new save. Refused actions change nothing. */
-// shortcut: read-then-write with no lock, so two actions at the same moment can lose one; fine with one server instance, add a row lock when the database is shared.
+// Callers hold withLock on the save key, so the read and the write below cannot interleave with another request.
 async function runAction(key: string, body: unknown, reply: FastifyReply) {
   const a = parseAction(body);
   if (!a) return reply.code(400).send({ error: 'bad action' });
@@ -178,28 +206,28 @@ async function createSave(key: string, reply: FastifyReply) {
 }
 
 app.post('/api/save/new', async (req, reply) => {
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
-  return createSave(saveKey(s.uid), reply);
+  return withLock([saveKey(s.uid)], () => createSave(saveKey(s.uid), reply));
 });
 
-app.post('/api/save/action', async (req, reply) => {
-  const s = sessionOf(req);
+app.post('/api/save/action', { config: { rateLimit: ACTION_LIMIT } }, async (req, reply) => {
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
-  return runAction(saveKey(s.uid), req.body, reply);
+  return withLock([saveKey(s.uid)], () => runAction(saveKey(s.uid), req.body, reply));
 });
 
 // Other players, for PvP. Only the names and the building layout are public: no troops or stars.
 // The base endpoint also gives the gold and chicken, which an attacker can steal.
 app.get('/api/players', async (req, reply) => {
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   reply.header('cache-control', 'no-store');
   return (await store.listPlayers()).filter(p => p.id !== s.uid);
 });
 
 app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply) => {
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
@@ -212,24 +240,26 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
 });
 
 // The attacker opens another player's base: the server keeps its layout, loot and battle seed, and plays the battle from them at the end.
-app.post<{ Params: { uid: string } }>('/api/players/:uid/prepare', async (req, reply) => {
-  const s = sessionOf(req);
+app.post<{ Params: { uid: string } }>('/api/players/:uid/prepare', { config: { rateLimit: BATTLE_LIMIT } }, async (req, reply) => {
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
-  const victim = await store.get(saveKey(uid)) as Save | null;
-  const mine = await store.get(saveKey(s.uid)) as Save | null;
-  if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
-  const m = migrate(mine);
-  const fight = startRaid(m, uid, migrate(victim), Date.now());
-  if (!fight) return reply.code(409).send({ error: 'no troop, or protected' });
-  await store.put(saveKey(s.uid), m);
-  return { layout: fight.layout, loot: fight.loot, seed: fight.seed };
+  return withLock([saveKey(s.uid)], async () => {
+    const victim = await store.get(saveKey(uid)) as Save | null;
+    const mine = await store.get(saveKey(s.uid)) as Save | null;
+    if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
+    const m = migrate(mine);
+    const fight = startRaid(m, uid, migrate(victim), Date.now());
+    if (!fight) return reply.code(409).send({ error: 'no troop, or protected' });
+    await store.put(saveKey(s.uid), m);
+    return { layout: fight.layout, loot: fight.loot, seed: fight.seed };
+  });
 });
 
 // The attacker sends this once the first troop is deployed: the victim's village is then taken over until the raid is reported.
 app.post<{ Params: { uid: string } }>('/api/players/:uid/attack', async (req, reply) => {
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
@@ -246,8 +276,8 @@ app.post<{ Params: { uid: string } }>('/api/players/:uid/attack', async (req, re
 });
 
 // An attack's battle is over: the server plays it from the fight kept at the start (see /prepare) and the drops the attacker sent. Nothing from the client decides the loot.
-app.post<{ Params: { uid: string }; Body: { deploys?: unknown; steps?: unknown } }>('/api/players/:uid/raid', async (req, reply) => {
-  const s = sessionOf(req);
+app.post<{ Params: { uid: string }; Body: { deploys?: unknown; steps?: unknown } }>('/api/players/:uid/raid', { config: { rateLimit: BATTLE_LIMIT } }, async (req, reply) => {
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
@@ -257,19 +287,22 @@ app.post<{ Params: { uid: string }; Body: { deploys?: unknown; steps?: unknown }
   const b = parseAction({ action: 'battleEnd', deploys: req.body?.deploys, steps: req.body?.steps });
   if (!b || b.action !== 'battleEnd') return reply.code(400).send({ error: 'bad body' });
   attacks.delete(uid); // one report per attack
-  const victim = await store.get(saveKey(uid)) as Save | null;
-  const mine = await store.get(saveKey(s.uid)) as Save | null;
-  if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
-  const m = migrate(mine), v = migrate(victim);
-  const raided = m.raid?.uid === uid && finishRaid(m, v, b.deploys, b.steps, a.by, Date.now());
-  await store.put(saveKey(s.uid), m);
-  if (raided) await store.put(saveKey(uid), v); // the victim's village changes only when the battle took something
-  return { ok: raided };
+  // locks both saves: the raid writes the attacker's and the victim's village
+  return withLock([saveKey(s.uid), saveKey(uid)], async () => {
+    const victim = await store.get(saveKey(uid)) as Save | null;
+    const mine = await store.get(saveKey(s.uid)) as Save | null;
+    if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
+    const m = migrate(mine), v = migrate(victim);
+    const raided = m.raid?.uid === uid && finishRaid(m, v, b.deploys, b.steps, a.by, Date.now());
+    await store.put(saveKey(s.uid), m);
+    if (raided) await store.put(saveKey(uid), v); // the victim's village changes only when the battle took something
+    return { ok: raided };
+  });
 });
 
 // The logged-in player's village: under attack (by, until) or not (until 0).
 app.get('/api/attack', async (req, reply) => {
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   reply.header('cache-control', 'no-store');
   const a = attacks.get(s.uid);
@@ -278,45 +311,38 @@ app.get('/api/attack', async (req, reply) => {
 
 /** First login: copies this browser's guest save to the account, if the account has none yet. */
 app.post<{ Body: { guestId?: string } }>('/api/save/claim', async (req, reply) => {
-  const s = sessionOf(req);
+  const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
   const guestId = req.body?.guestId ?? '';
   if (!ID.test(guestId) || guestId.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
-  if (await store.get(saveKey(s.uid))) return reply.code(409).send({ error: 'account already has a save' });
-  const guest = await store.get(guestId);
-  if (!guest) return reply.code(404).send({ error: 'no guest save' });
-  if (!isValidSave(guest)) return reply.code(400).send({ error: 'bad guest save' });
-  await store.put(saveKey(s.uid), keepServerFields(guest, null));
-  return { ok: true };
+  return withLock([saveKey(s.uid), guestId], async () => {
+    if (await store.get(saveKey(s.uid))) return reply.code(409).send({ error: 'account already has a save' });
+    const guest = await store.get(guestId);
+    if (!guest) return reply.code(404).send({ error: 'no guest save' });
+    if (!isValidSave(guest)) return reply.code(400).send({ error: 'bad guest save' });
+    await store.put(saveKey(s.uid), keepServerFields(guest, null));
+    return { ok: true };
+  });
 });
 
 // Anonymous saves by browser id: only when Discord login is off (local play)
 app.post<{ Params: { id: string } }>('/api/save/:id/new', async (req, reply) => {
-  if (discord) return reply.code(403).send({ error: 'login required' });
+  if (!guestAllowed) return reply.code(403).send({ error: discord ? 'login required' : 'guest mode off' });
   if (!ID.test(req.params.id) || req.params.id.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
-  return createSave(req.params.id, reply);
+  return withLock([req.params.id], () => createSave(req.params.id, reply));
 });
 
 app.get<{ Params: { id: string } }>('/api/save/:id', async (req, reply) => {
-  if (discord) return reply.code(403).send({ error: 'login required' });
+  if (!guestAllowed) return reply.code(403).send({ error: discord ? 'login required' : 'guest mode off' });
   if (!ID.test(req.params.id)) return reply.code(400).send({ error: 'bad id' });
   const data = await store.get(req.params.id);
   return data ? data : reply.code(404).send({ error: 'not found' });
 });
 
-app.put<{ Params: { id: string } }>('/api/save/:id', async (req, reply) => {
-  if (discord) return reply.code(403).send({ error: 'login required' });
+app.post<{ Params: { id: string } }>('/api/save/:id/action', { config: { rateLimit: ACTION_LIMIT } }, async (req, reply) => {
+  if (!guestAllowed) return reply.code(403).send({ error: discord ? 'login required' : 'guest mode off' });
   if (!ID.test(req.params.id) || req.params.id.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
-  const body = req.body;
-  if (!isValidSave(body)) return reply.code(400).send({ error: 'bad body' });
-  await store.put(req.params.id, keepServerFields(body, await store.get(req.params.id)));
-  return { ok: true };
-});
-
-app.post<{ Params: { id: string } }>('/api/save/:id/action', async (req, reply) => {
-  if (discord) return reply.code(403).send({ error: 'login required' });
-  if (!ID.test(req.params.id) || req.params.id.startsWith('d-')) return reply.code(400).send({ error: 'bad id' });
-  return runAction(req.params.id, req.body, reply);
+  return withLock([req.params.id], () => runAction(req.params.id, req.body, reply));
 });
 
 const dist = join(process.cwd(), 'dist');

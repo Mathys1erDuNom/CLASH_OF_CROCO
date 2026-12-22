@@ -21,7 +21,6 @@ export async function net(u: string, init?: RequestInit) {
 }
 
 export let save: Save;
-export let saveError = false;
 
 export const fetchMe = async (): Promise<Me> => (await net('/api/me')).json();
 
@@ -75,17 +74,4 @@ export async function serverAction(a: VillageAction): Promise<{ got: Record<numb
   const { save: s, got } = await r.json() as { save: Save; got: Record<number, number> };
   save = s;
   return { got };
-}
-
-let timer: ReturnType<typeof setTimeout> | undefined;
-/** Debounced save: batches rapid changes into one request. */
-export function persist() {
-  clearTimeout(timer);
-  timer = setTimeout(async () => {
-    if (frozen) return;
-    try {
-      const r = await net(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(save) });
-      saveError = !r.ok;
-    } catch { saveError = true; }
-  }, 500);
 }
