@@ -500,7 +500,7 @@ export const TROOPS: Record<string, TroopDef> = {
     trainSec: 30,
     unlock: { cost: { chicken: 2000 }, sec: 1200 },
     labRequired: { 2: 4, 3: 5 },
-    barracksRequired: 3,
+    barracksRequired: 1,
     splash: 1,
     flying: true,
     wanders: true,
