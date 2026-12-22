@@ -425,11 +425,11 @@ export const TROOPS: Record<string, TroopDef> = {
   crocoLauncher: {
     name: 'Lanceur de croco explosif',
     levels: [
-      { hp: 160, dps: 80, up: { cost: { chicken: 700 }, sec: 60 } },
-      { hp: 208, dps: 93, cost: { chicken: 180 }, up: { cost: { chicken: 1100}, sec: 600 } },
-      { hp: 272, dps: 108, cost: { chicken: 270 }, up: { cost: { chicken: 2700}, sec: 1800 } },
-      { hp: 350, dps: 117, cost: { chicken: 360 }, up: { cost: { chicken: 8100}, sec: 3600 } },
-      { hp: 450, dps: 130, cost: { chicken: 450 } },
+      { hp: 110, dps: 40, up: { cost: { chicken: 700 }, sec: 60 } },
+      { hp: 120, dps: 50, cost: { chicken: 180 }, up: { cost: { chicken: 1100}, sec: 600 } },
+      { hp: 135, dps: 60, cost: { chicken: 270 }, up: { cost: { chicken: 2700}, sec: 1800 } },
+      { hp: 150, dps: 70, cost: { chicken: 360 }, up: { cost: { chicken: 8100}, sec: 3600 } },
+      { hp: 170, dps: 80, cost: { chicken: 450 } },
     ],
     range: 5,
     hitEvery: 2,
