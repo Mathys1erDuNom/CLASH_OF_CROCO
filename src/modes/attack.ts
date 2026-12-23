@@ -132,7 +132,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     bar.group.position.copy(toWorld(s.cx, s.cy, BUILDING_TOP[s.type]));
     bar.group.visible = false;
     const tag = levelTag(`Nv${s.level}`);
-    tag.position.copy(toWorld(s.cx, s.cy, BUILDING_TOP[s.type] + 0.7)); // above the health bar
+    tag.position.copy(toWorld(s.cx, s.cy, BUILDING_TOP[s.type] + 0.35)); // just above the building; the health bar sits on its top
     const red = new THREE.Mesh(new THREE.PlaneGeometry(s.size + 2, s.size + 2).rotateX(-Math.PI / 2), zone);
     red.position.copy(toWorld(s.cx, s.cy, 0.03));
     world.add(model, bar.group, tag, red);
