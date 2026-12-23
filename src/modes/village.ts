@@ -457,15 +457,15 @@ export function villageMode(): Mode {
     return `<div class="sel-box"><h2>${d.name} <span class="lvl">${stars}</span></h2>${body}<div class="row"><button data-act="move">Déplacer</button><button data-act="deselect">Fermer</button></div></div>`;
   }
 
-  /** Liste de toutes les améliorations possibles, avec leur coût et leur durée.
-   *  Les bâtiments bloqués (travaux, Hutte trop basse, ressources manquantes) restent visibles, grisés, avec la raison. */
+  /** Liste des bâtiments qu'on peut améliorer tout de suite, avec leur coût et leur durée.
+   *  Ceux qui sont bloqués (travaux, Hutte trop basse, ressources manquantes) n'y figurent pas. */
   function upgradeBox(now: number): string {
     const rows = save.buildings
       .filter(b => BUILDINGS[b.type].levels[b.level]) // déjà au niveau maximum : rien à améliorer
       .map(b => ({ b, next: BUILDINGS[b.type].levels[b.level], block: upgradeBlock(save, b, now) }))
-      .sort((x, y) => Number(!!x.block) - Number(!!y.block)); // les améliorations possibles d'abord
-    const items = rows.map(({ b, next, block }) => `<div class="train-row"><span><img src="${spriteUrl('b_' + b.type)}" alt=""> ${BUILDINGS[b.type].name} niv ${b.level} → ${b.level + 1}<small class="hint">${fmtCost(next.cost)} · ${secs(next.sec * 1000)}${block ? ` · ⚠ ${block}` : ''}</small></span><button data-act="upgradeOne" data-arg="${b.id}" ${block ? 'disabled' : ''}>Améliorer</button></div>`).join('');
-    return `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Améliorer</h2><div class="scroll-wrap"><div class="scroll" data-scroll="upgrade">${items || '<p class="hint">Tous les bâtiments sont au niveau maximum.</p>'}</div><i class="sbar"><b></b></i></div></div>`;
+      .filter(r => !r.block);
+    const items = rows.map(({ b, next }) => `<div class="train-row"><span><img src="${spriteUrl('b_' + b.type)}" alt=""> ${BUILDINGS[b.type].name} niv ${b.level} → ${b.level + 1}<small class="hint">${fmtCost(next.cost)} · ${secs(next.sec * 1000)}</small></span><button data-act="upgradeOne" data-arg="${b.id}">Améliorer</button></div>`).join('');
+    return `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Améliorer</h2><div class="scroll-wrap"><div class="scroll" data-scroll="upgrade">${items || '<p class="hint">Aucun bâtiment n’est améliorable pour l’instant.</p>'}</div><i class="sbar"><b></b></i></div></div>`;
   }
 
   function panelHtml(): string {
