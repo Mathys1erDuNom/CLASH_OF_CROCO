@@ -63,7 +63,7 @@ export function villageMode(): Mode {
   let movingId: number | null = null;
   let previewAt = ''; // tile where the placement ghost currently shows // set while 'placing' an existing building somewhere else
   let selected: number | null = null;
-  let menu: 'build' | 'attack' | null = null; // which big menu is open in the panel
+  let menu: 'build' | 'attack' | 'upgrade' | null = null; // which big menu is open in the panel ('upgrade' = liste des améliorations possibles)
   let showArmy = false; // mobile: army sheet opened from the 🪖 pill
   let attackTab: 'goblin' | 'player' | 'search' | null = null; // target list open in the attack menu
   let players: { id: string; name: string; avatar: string; online: boolean; destroyed: boolean }[] | null = null; // null while loading
@@ -274,9 +274,18 @@ export function villageMode(): Mode {
         hint = `${BUILDINGS[b.type].name} : amélioration vers le niveau ${b.level + 1} lancée.`;
         floatText(center(b, BUILDINGS[b.type].size).setY(BUILDING_TOP[b.type]), 'Amélioration !', '#9fd0ff');
       });
+    } else if (act === 'upgradeOne') {
+      // Lance l'amélioration d'un bâtiment choisi dans la liste « Améliorer » (sans devoir le sélectionner).
+      // Le serveur revérifie tout (ressources, ouvrier, niveau de la Hutte) : le bouton grisé n'est qu'un confort.
+      const b = save.buildings.find(x => x.id === Number(arg));
+      if (b) sendAction({ action: 'upgrade', id: b.id }, 'Amélioration impossible : ressources ou ouvrier manquant.').then(r => {
+        if (!r) return;
+        hint = `${BUILDINGS[b.type].name} : amélioration vers le niveau ${b.level + 1} lancée.`;
+        floatText(center(b, BUILDINGS[b.type].size).setY(BUILDING_TOP[b.type]), 'Amélioration !', '#9fd0ff');
+      });
     } else if (act === 'menu') {
       showArmy = false;
-      menu = menu === arg ? null : (arg as 'build' | 'attack');
+      menu = menu === arg ? null : (arg as 'build' | 'attack' | 'upgrade');
       openedAt = gameNow();
       select(null);
     } else if (act === 'cat') {
@@ -448,6 +457,17 @@ export function villageMode(): Mode {
     return `<div class="sel-box"><h2>${d.name} <span class="lvl">${stars}</span></h2>${body}<div class="row"><button data-act="move">Déplacer</button><button data-act="deselect">Fermer</button></div></div>`;
   }
 
+  /** Liste de toutes les améliorations possibles, avec leur coût et leur durée.
+   *  Les bâtiments bloqués (travaux, Hutte trop basse, ressources manquantes) restent visibles, grisés, avec la raison. */
+  function upgradeBox(now: number): string {
+    const rows = save.buildings
+      .filter(b => BUILDINGS[b.type].levels[b.level]) // déjà au niveau maximum : rien à améliorer
+      .map(b => ({ b, next: BUILDINGS[b.type].levels[b.level], block: upgradeBlock(save, b, now) }))
+      .sort((x, y) => Number(!!x.block) - Number(!!y.block)); // les améliorations possibles d'abord
+    const items = rows.map(({ b, next, block }) => `<div class="train-row"><span><img src="${spriteUrl('b_' + b.type)}" alt=""> ${BUILDINGS[b.type].name} niv ${b.level} → ${b.level + 1}<small class="hint">${fmtCost(next.cost)} · ${secs(next.sec * 1000)}${block ? ` · ⚠ ${block}` : ''}</small></span><button data-act="upgradeOne" data-arg="${b.id}" ${block ? 'disabled' : ''}>Améliorer</button></div>`).join('');
+    return `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Améliorer</h2><div class="scroll-wrap"><div class="scroll" data-scroll="upgrade">${items || '<p class="hint">Tous les bâtiments sont au niveau maximum.</p>'}</div><i class="sbar"><b></b></i></div></div>`;
+  }
+
   function panelHtml(): string {
     const now = gameNow();
     const buildBtn = ([k, d]: [string, typeof BUILDINGS[string]]) => {
@@ -494,10 +514,12 @@ export function villageMode(): Mode {
       <div class="menus">
         <button data-act="menu" data-arg="build" class="menu-btn ${menu === 'build' ? 'sel' : ''}">🔨 Construire<i class="arr"> ${menu === 'build' ? '▴' : '▾'}</i></button>
         <button data-act="menu" data-arg="attack" class="menu-btn ${menu === 'attack' ? 'sel' : ''}">⚔️ Attaquer<i class="arr"> ${menu === 'attack' ? '▴' : '▾'}</i></button>
+        <button data-act="menu" data-arg="upgrade" class="menu-btn ${menu === 'upgrade' ? 'sel' : ''}">⬆ Améliorer<i class="arr"> ${menu === 'upgrade' ? '▴' : '▾'}</i></button>
         <button data-act="collectAll" class="menu-btn">💰 Récolter</button>
       </div>
       ${menu === 'build' ? `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Construire</h2><div class="scroll-wrap"><div class="scroll" data-scroll="build">${builds}</div><i class="sbar"><b></b></i></div></div>` : ''}
       ${menu === 'attack' ? attackBox : ''}
+      ${menu === 'upgrade' ? upgradeBox(now) : ''}
       ${showArmy ? `<div class="menu-box army-sheet${dropping() ? ' drop' : ''}"><h2>Armée ${armySize(save)}/${cap}</h2><div class="army">${army}</div><button data-act="army" class="compact">Fermer</button></div>` : ''}
       <div class="extra">
         <h2>Armée ${armySize(save)}/${cap}</h2><div class="army">${army}</div>${queueHtml(now)}${researchHtml(now)}
