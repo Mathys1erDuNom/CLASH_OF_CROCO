@@ -65,7 +65,8 @@
     #settings .sound { display: flex; flex-direction: column; gap: 6px; }
     #settings .sound button { margin: 0; }
     #settings .sound input { width: 100%; }
-    .menus { display: flex; gap: 8px; margin: 8px 0; }
+    .menus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+    .menus > :nth-child(n+3) { grid-column: 1 / -1; } /* Attaquer and Récolter take a full row */
     .menus button.menu-btn { background-color: #d6e6a0; } /* solid fallback under the gradient: the gradient sometimes fails to paint after a reload */
     .menus button.menu-btn { display: block; flex: 1; text-align: center; font-size: 16px; padding: 10px 6px; margin: 0; }
     .menu-box { background: rgba(0,0,0,.25); border: 2px solid #6d4a26; border-radius: 10px; padding: 4px 8px 8px; margin-bottom: 8px; }
@@ -108,7 +109,7 @@
       html, body { height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
       body { display: block; }
       #game { position: fixed; inset: 0; }
-      #panel { position: fixed; left: 8px; right: 8px; bottom: calc(86px + env(safe-area-inset-bottom)); width: auto; max-height: 52dvh; padding: 10px;
+      #panel { position: fixed; left: 8px; right: 8px; bottom: calc(196px + env(safe-area-inset-bottom)); width: auto; max-height: 52dvh; padding: 10px;
         border: 0; box-shadow: none; background: transparent; overflow-y: auto; pointer-events: none; -webkit-overflow-scrolling: touch; }
       #panel > * { pointer-events: auto; }
       #panel:has(.sel-box, .menu-box, .deploy, .result) { background: linear-gradient(rgba(58, 42, 26, .97), rgba(42, 29, 18, .97)); border: 4px solid #6d4a26; border-radius: 18px;
@@ -120,7 +121,7 @@
       .res > span, .res .armypill { background: rgba(28, 20, 12, .85); border: 2px solid #6d4a26; border-radius: 20px; padding: 3px 10px 3px 4px; display: flex; align-items: center; gap: 4px; }
       .res img { width: 22px; height: 22px; }
       .menus { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); margin: 0; gap: 8px; }
-      .menus button.menu-btn { min-height: 66px; font-size: 15px; border-radius: 16px; box-shadow: 0 4px 0 #2b1d14; }
+      .menus button.menu-btn { min-height: 54px; font-size: 15px; border-radius: 16px; box-shadow: 0 4px 0 #2b1d14; }
       .sel-box, .menu-box { margin: 0; border: 0; background: none; padding: 0; }
       button { min-height: 48px; }
       button.info { width: 44px; height: 44px; min-height: 44px; }
@@ -133,7 +134,7 @@
       .menus .arr { display: none; }
       .menu-box.drop { animation: rise .25s ease-out; }
       @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
-      button.cancel-x { position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 30px; line-height: 1; box-shadow: 0 4px 0 #6a1410, 0 6px 16px rgba(0,0,0,.4); }
+      button.cancel-x { position: fixed; right: 16px; bottom: calc(196px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 30px; line-height: 1; box-shadow: 0 4px 0 #6a1410, 0 6px 16px rgba(0,0,0,.4); }
       button.cancel-x span { display: none; }
       .deploy, #panel { touch-action: pan-x pan-y; }
       /* attack: troops in one horizontal row, swipe to see more */
