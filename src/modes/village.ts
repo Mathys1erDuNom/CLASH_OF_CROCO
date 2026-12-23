@@ -7,13 +7,14 @@ import {
 } from '../economy.ts';
 import { Bar, animate, floatText, setMode, toWorld, world, type Mode, type Tile } from '../three/engine.ts';
 import { BUILDING_TOP, cyl, box, ghostOf } from '../three/models.ts';
-import { building, troop } from '../three/assets.ts';
+import { building } from '../three/assets.ts';
+import { fillCamps, walkGarrison } from '../three/garrison.ts';
 import { swamp } from '../three/scenery.ts';
 import { gameNow, save, serverAction } from '../store.ts';
 import { playEffect, setMusic } from '../audio.ts';
 import { spriteUrl } from '../sprites.ts';
 import { esc, refresh, secs, setPanel } from '../ui.ts';
-import { attackMode, flap } from './attack.ts';
+import { attackMode } from './attack.ts';
 
 /** Build menu categories: [id, label, which buildings go in it] */
 const CATEGORIES: [string, string, (d: typeof BUILDINGS[string]) => boolean][] = [
@@ -103,21 +104,7 @@ export function villageMode(): Mode {
     const key = JSON.stringify([save.troops, save.troopLevel, camps.map(c => [c.b.id, c.b.x, c.b.y, c.room])]);
     if (key === garrisonKey) return;
     garrisonKey = key;
-        garrison.clear();
-    const army = Object.entries(save.troops).flatMap(([k, n]) => Array<string>(n).fill(k));
-    for (const { b, room } of camps) {
-      const c = center(b, 3);
-      const here: string[] = [];
-      for (let used = 0; army.length && used + TROOPS[army[0]].space <= room; used += TROOPS[here.at(-1)!].space) here.push(army.shift()!);
-      const loops = Math.ceil(here.length / 18); // up to 18 walkers per loop
-      here.forEach((kind, i) => {
-        const m = troop(kind, troopLevel(save, kind));
-        m.scale.setScalar(0.8);
-        // evenly spaced on concentric loops around the fire; each loop turns as one, so walkers never collide
-        m.userData = { cx: c.x, cz: c.z, a: (2 * Math.PI * Math.floor(i / loops)) / Math.ceil(here.length / loops), r: 1.1 - (i % loops) * 0.3, fly: TROOPS[kind].flying };
-        garrison.add(m);
-      });
-    }
+    fillCamps(garrison, camps.map(({ b, room }) => ({ ...center(b, 3), room })), save.troops, k => troopLevel(save, k));
   }
 
   /** (Re)builds the model for the level the building currently works at. */
@@ -183,7 +170,7 @@ export function villageMode(): Mode {
   async function openBase(uid: string, visit: boolean) {
     const r = await fetch(`/api/players/${encodeURIComponent(uid)}/base`);
     if (!r.ok) throw new Error(String(r.status));
-    const { name, online, destroyed, gold, chicken, emerald, layout, raidShieldUntil }: { name: string; online: boolean; destroyed: boolean; gold: number; chicken: number; emerald: number; layout: Placement[]; raidShieldUntil: number } = await r.json();
+    const { name, online, destroyed, gold, chicken, emerald, layout, raidShieldUntil, army }: { name: string; online: boolean; destroyed: boolean; gold: number; chicken: number; emerald: number; layout: Placement[]; raidShieldUntil: number; army: { troops: Record<string, number>; levels: Record<string, number> } } = await r.json();
     const now = gameNow();
     if (!visit && online) { // connected on their village: they cannot be attacked
       hint = `${esc(name)} est connecté : il ne peut pas être attaqué.`;
@@ -197,12 +184,12 @@ export function villageMode(): Mode {
       hint = `${esc(name)} a été attaqué récemment : attaquable de nouveau à ${new Date(raidShieldUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
       return;
     }
-    if (visit) return setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid }, () => setMode(villageMode), true));
+    if (visit) return setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid, army }, () => setMode(villageMode), true));
     // the server keeps this layout, loot and battle seed, and plays the battle from them when it ends
     const p = await fetch(`/api/players/${encodeURIComponent(uid)}/prepare`, { method: 'POST' });
     if (!p.ok) { hint = 'Attaque impossible : aucune troupe, ou base protégée.'; return; }
     const fight: { layout: Placement[]; loot: Partial<Record<Res, number>>; seed: number } = await p.json();
-    setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: fight.layout, loot: fight.loot, uid, seed: fight.seed }, () => setMode(villageMode)));
+    setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: fight.layout, loot: fight.loot, uid, seed: fight.seed, army }, () => setMode(villageMode)));
   }
 
   /** Shows the searched base itself, read-only, with attack and search-again under it. */
@@ -557,13 +544,7 @@ export function villageMode(): Mode {
         if (lever && !busy) lever.rotation.z = Math.sin(t * 2 + b.id) * 0.25;
       }
       syncGarrison(now);
-      for (const [i, m] of garrison.children.entries()) {
-        const { cx, cz, a, r } = m.userData, ang = a + t * 0.4;
-        const fly = m.userData.fly; // flyers circle above the camp
-        m.position.set(cx + Math.cos(ang) * r, fly ? 1.3 + Math.sin(t * 3 + i) * 0.1 : Math.abs(Math.sin(t * 10 + i * 1.7)) * 0.06, cz + Math.sin(ang) * r);
-        if (fly) flap(m, t + i);
-        m.rotation.y = Math.atan2(-Math.cos(ang), -Math.sin(ang)); // face the walking direction
-      }
+      walkGarrison(garrison, t);
       ring.rotation.y += dt;
       refresh();
     },

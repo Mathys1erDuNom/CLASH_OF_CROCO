@@ -4,20 +4,15 @@ import { BATTLE_DT as DT, BATTLE_DURATION as DURATION, Battle, edgeDist, seeded 
 import { Bar, animate, floatText, toWorld, world, type Mode } from '../three/engine.ts';
 import { BUILDING_TOP, ball, bombCroco, box, cyl } from '../three/models.ts';
 import { building, troop } from '../three/assets.ts';
+import { flap, fillCamps, walkGarrison } from '../three/garrison.ts';
 import { swamp } from '../three/scenery.ts';
-import { troopLevel } from '../economy.ts';
+import { stats, troopLevel } from '../economy.ts';
 import { setMusic } from '../audio.ts';
 import { reloadSave, save, serverAction } from '../store.ts';
 import { spriteUrl } from '../sprites.ts';
 import { esc, refresh, secs, setPanel } from '../ui.ts';
 
 const FLY_HEIGHT = 2; // flying troops cruise this high
-
-/** Flaps the wings of a flying model (no-op for others). */
-export function flap(model: THREE.Object3D, t: number) {
-  const l = model.getObjectByName('wingL'), r = model.getObjectByName('wingR');
-  if (l && r) { l.rotation.x = -Math.sin(t * 10) * 0.6; r.rotation.x = Math.sin(t * 10) * 0.6; }
-}
 
 /** A puff of smoke that leaves `from` as a thin line and widens as it reaches `to`. */
 function smoke(from: THREE.Vector3, to: THREE.Vector3, color: number) {
@@ -91,7 +86,7 @@ function projectile(kind: 'coconut' | 'thorn' | 'dart' | 'bomb' | 'drop' | 'harp
 }
 
 /** A base to attack or visit: a goblin camp (has loot) or another player's base (no loot, no stars). seed: the server's battle seed for a player's base, given when the attack was prepared. */
-export interface Target { id: string; name: string; goblin: boolean; buildings: Placement[]; loot?: Partial<Record<Res, number>>; uid?: string; seed?: number }
+export interface Target { id: string; name: string; goblin: boolean; buildings: Placement[]; loot?: Partial<Record<Res, number>>; uid?: string; seed?: number; army?: { troops: Record<string, number>; levels: Record<string, number> } } // army: a player's troops and their levels, drawn in their camps
 
 /** Sends the battle's drops to the server, which plays it from the prepared fight and applies what it took to the victim's save. */
 function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at: number }[], steps: number): Promise<boolean> {
@@ -138,6 +133,15 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     world.add(model, bar.group, tag, red);
     red.visible = !visit;
     structs.set(s.id, { model, bar });
+  }
+  // the defender's troops walking in their camps (cosmetic: they do not fight)
+  const garrison = new THREE.Group();
+  world.add(garrison);
+  const army = base.army;
+  if (army) {
+    const n = BUILDINGS.camp.size;
+    const camps = base.buildings.filter(b => b.type === 'camp').map(b => ({ ...toWorld(b.x + n / 2, b.y + n / 2), room: stats('camp', b.level ?? 1).housing ?? 0 }));
+    fillCamps(garrison, camps, army.troops, k => army.levels[k] ?? 1);
   }
   const units = new Map<number, { model: THREE.Group; bar: Bar; last: THREE.Vector3 }>();
   /** Adds the 3D model of a troop that has just appeared on the battlefield (deployed, or summoned). */
@@ -227,6 +231,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
 
     update(dt) {
       t += dt;
+      walkGarrison(garrison, t);
       if (!result && !visit) {
         acc += dt;
         while (acc >= DT) { battle.step(DT); acc -= DT; steps++; }

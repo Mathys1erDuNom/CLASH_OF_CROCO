@@ -179,7 +179,7 @@ app.post('/api/save/action', { config: { rateLimit: ACTION_LIMIT } }, async (req
   return withLock([saveKey(s.uid)], () => runAction(saveKey(s.uid), req.body, reply));
 });
 
-// Other players, for PvP. Only the names and the building layout are public: no troops or stars.
+// Other players, for PvP. Only the names, the building layout and the troops in their camps are public: no stars.
 // The base endpoint also gives the gold and chicken, which an attacker can steal.
 app.get('/api/players', async (req, reply) => {
   const s = await sessionOf(req);
@@ -198,7 +198,8 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
   if (!user || !Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
   reply.header('cache-control', 'no-store');
   const seen = (n?: number) => Math.floor((n ?? 0) * RAID_MAX_SHARE); // the attacker sees only the share that can be stolen
-  return { name: user.name, online: isOnline(uid), destroyed: (save.ruins?.length ?? 0) > 0, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(migrate(save as Save), Date.now()) };
+  const full = migrate(save as Save);
+  return { name: user.name, online: isOnline(uid), destroyed: (save.ruins?.length ?? 0) > 0, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(full, Date.now()), army: { troops: full.troops, levels: full.troopLevel } };
 });
 
 // The attacker opens another player's base: the server keeps its layout, loot and battle seed, and plays the battle from them at the end.
