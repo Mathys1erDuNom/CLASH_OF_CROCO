@@ -466,8 +466,8 @@ export function villageMode(): Mode {
       .filter(b => BUILDINGS[b.type].levels[b.level]) // déjà au niveau maximum : rien à améliorer
       .map(b => ({ b, next: BUILDINGS[b.type].levels[b.level], block: upgradeBlock(save, b, now) }))
       .filter(r => !r.block?.startsWith('Hutte du Chef')) // hut-gated: not listed
-      // possibles d'abord, puis bloqués pour une autre raison, puis manque de ressources tout en bas; chaque groupe du plus cher au moins cher
-      .sort((x, y) => tier(x.block) - tier(y.block) || total(y.next.cost) - total(x.next.cost));
+      // possibles d'abord, puis bloqués pour une autre raison, puis manque de ressources tout en bas; les deux premiers groupes du plus cher au moins cher, le dernier du moins cher au plus cher (sinon la Hutte, la plus chère, passe en tête de ce groupe)
+      .sort((x, y) => tier(x.block) - tier(y.block) || (tier(x.block) === 2 ? 1 : -1) * (total(x.next.cost) - total(y.next.cost)));
     const items = rows.map(({ b, next, block }) => `<div class="train-row upg"><span><img src="${spriteUrl('b_' + b.type)}" alt=""> ${BUILDINGS[b.type].name} niv ${b.level} → ${b.level + 1}<small class="hint">${fmtCost(next.cost)} · ${secs(next.sec * 1000)}${block ? ` · ⚠ ${block}` : ''}</small></span><button data-act="upgradeOne" data-arg="${b.id}" ${block ? 'disabled' : ''}>Améliorer</button></div>`).join('');
     return `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Améliorer</h2><div class="scroll-wrap"><div class="scroll" data-scroll="upgrade">${items || '<p class="hint">Aucun bâtiment n’est améliorable pour l’instant.</p>'}</div><i class="sbar"><b></b></i></div></div>`;
   }
