@@ -44,7 +44,7 @@
     .train-row > button:first-child { flex: 1; }
     /* Améliorer list: every row the same small size, whatever the building sprite's natural size */
     .upg { align-items: center; gap: 8px; min-height: 56px; }
-    .upg > span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; font-size: 14px; }
+    .upg > span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; font-size: 12px; }
     .upg img { width: 40px; height: 40px; object-fit: contain; flex: none; }
     .upg button { width: auto; flex: none; min-height: 0; margin: 0; padding: 6px 12px; font-size: 13px; }
     .prog { height: 10px; background: rgba(0, 0, 0, .35); border: 2px solid #1d6fa3; border-radius: 6px; overflow: hidden; margin: 2px 0 8px; }
@@ -161,6 +161,7 @@
       #panel:has(.deploy) h1, #panel h1.result { display: block; font-size: 16px; margin: 0; }
       .status { margin: 4px 0 8px; font-weight: 700; }
       button.retreat { text-align: center; }
+      .upg > span { font-size: 14px; } /* mobile keeps the bigger text */
     }
   </style>
 </head>
