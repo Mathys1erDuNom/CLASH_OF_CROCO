@@ -43,10 +43,10 @@
     .train-row { display: flex; gap: 6px; align-items: stretch; }
     .train-row > button:first-child { flex: 1; }
     /* Améliorer list: every row the same small size, whatever the building sprite's natural size */
-    .upg { align-items: center; min-height: 40px; }
-    .upg > span { flex: 1; min-width: 0; font-size: 14px; }
-    .upg img { width: 28px; height: 28px; object-fit: contain; flex: none; vertical-align: middle; }
-    .upg button { min-height: 0; padding: 4px 10px; font-size: 13px; margin: 0; }
+    .upg { align-items: center; gap: 8px; min-height: 56px; }
+    .upg > span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; font-size: 14px; }
+    .upg img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+    .upg button { width: auto; flex: none; min-height: 0; margin: 0; padding: 6px 12px; font-size: 13px; }
     .prog { height: 10px; background: rgba(0, 0, 0, .35); border: 2px solid #1d6fa3; border-radius: 6px; overflow: hidden; margin: 2px 0 8px; }
     .prog b { display: block; height: 100%; background: linear-gradient(#8fd0f5, #1d6fa3); } /* unlock progress bar */
     button.info { width: 34px; flex: none; display: flex; align-items: center; justify-content: center; padding: 0; font: italic 700 18px Georgia, serif; border-radius: 50%; align-self: center; height: 34px; }
