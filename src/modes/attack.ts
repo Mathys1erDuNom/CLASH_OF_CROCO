@@ -173,8 +173,8 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     if (base.uid) { saved = await reportRaid(base.uid, drops, steps); await reloadSave(); }
     else saved = !!(await serverAction({ action: 'battleEnd', deploys: drops, steps, goblinId: base.goblin ? base.id : undefined }).catch(() => null));
     const got = Object.fromEntries(RESOURCES.map(r => [r, Math.max(0, save[r] - before[r])])) as Record<Res, number>;
-    // shortcut: a goblin camp abandoned before any troop was deployed is refused by the server (nothing to record), so no warning; the server keeps its 4 h rest, upgrade if that should not cost anything
-    result = { stars, taken, got, saved: saved || (base.goblin && !drops.length) };
+    // shortcut: an attack abandoned before any troop was deployed is refused by the server (nothing to record), so no warning; the server keeps the base's cooldown or goblin rest, upgrade if that should not cost anything
+    result = { stars, taken, got, saved: saved || !drops.length };
   }
 
   function shake() {
