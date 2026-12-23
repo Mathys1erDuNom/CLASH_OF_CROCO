@@ -465,7 +465,7 @@ export function villageMode(): Mode {
       .map(b => ({ b, next: BUILDINGS[b.type].levels[b.level], block: upgradeBlock(save, b, now) }))
       .filter(r => !r.block?.startsWith('Hutte du Chef')) // hut-gated: not listed
       .sort((x, y) => Number(!!x.block) - Number(!!y.block)); // les améliorations possibles d'abord
-    const items = rows.map(({ b, next, block }) => `<div class="train-row"><span><img src="${spriteUrl('b_' + b.type)}" alt=""> ${BUILDINGS[b.type].name} niv ${b.level} → ${b.level + 1}<small class="hint">${fmtCost(next.cost)} · ${secs(next.sec * 1000)}${block ? ` · ⚠ ${block}` : ''}</small></span><button data-act="upgradeOne" data-arg="${b.id}" ${block ? 'disabled' : ''}>Améliorer</button></div>`).join('');
+    const items = rows.map(({ b, next, block }) => `<div class="train-row upg"><span><img src="${spriteUrl('b_' + b.type)}" alt=""> ${BUILDINGS[b.type].name} niv ${b.level} → ${b.level + 1}<small class="hint">${fmtCost(next.cost)} · ${secs(next.sec * 1000)}${block ? ` · ⚠ ${block}` : ''}</small></span><button data-act="upgradeOne" data-arg="${b.id}" ${block ? 'disabled' : ''}>Améliorer</button></div>`).join('');
     return `<div class="menu-box${dropping() ? ' drop' : ''}"><h2>Améliorer</h2><div class="scroll-wrap"><div class="scroll" data-scroll="upgrade">${items || '<p class="hint">Aucun bâtiment n’est améliorable pour l’instant.</p>'}</div><i class="sbar"><b></b></i></div></div>`;
   }
 
