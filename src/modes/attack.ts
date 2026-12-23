@@ -99,6 +99,13 @@ function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at
   return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deploys: drops, steps }) }).then(r => r.ok).catch(() => false);
 }
 
+/** Each kind of building with its level, identical ones counted: "Canon Nv2 ×3 · Mur Nv1". */
+function buildingLevels(structs: { type: string; level: number }[]): string {
+  const count = new Map<string, number>();
+  for (const s of structs) { const k = `${s.type}|${s.level}`; count.set(k, (count.get(k) ?? 0) + 1); }
+  return [...count].map(([k, n]) => { const [type, lvl] = k.split('|'); return `${BUILDINGS[type].name} Nv${lvl}${n > 1 ? ` ×${n}` : ''}`; }).join(' · ');
+}
+
 /** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
 export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; done: boolean; attack: () => void; next: () => void }): Mode {
   setMusic('combat');
@@ -167,6 +174,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
     if (visit) return `<h1>👁 ${esc(base.name)}</h1>
       <p class="status">Butin disponible : ${RESOURCES.filter(r => (base.loot?.[r] ?? 0) > 0).map(r => `<img class="i" src="${spriteUrl('i_' + r)}" alt="${LABEL[r]}"> ${base.loot![r]}`).join(' · ')}</p>
+      <p class="status">Bâtiments : ${buildingLevels(battle.structs)}</p>
       ${scout ? `<button data-act="scoutAttack" ${scout.canAttack ? '' : 'disabled'}>⚔️ Attaquer</button>${scout.done ? '<p class="hint">Vous avez cherché toutes les bases disponibles.</p>' : `<button data-act="scoutNext" ${scout.canNext ? '' : 'disabled'}>🔎 Chercher une autre base</button>`}` : ''}
       <button data-act="retreat" class="retreat">Retour au village</button>`;
     if (result) {
@@ -184,6 +192,7 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     return `<h1>⚔ ${esc(base.name)}</h1>
       <p class="status">⏱ ${secs((DURATION - battle.time) * 1000)} · 💥 ${battle.destruction()} % · ${stars(battle.stars())} · 🛡 ${def}</p>
       <p class="status">Butin à prendre : ${RESOURCES.filter(r => battle.total(r) > 0).map(r => `<img class="i" src="${spriteUrl('i_' + r)}" alt="${LABEL[r]}"> ${battle.left(r)}/${battle.total(r)}`).join(' · ')}</p>
+      <p class="status">Bâtiments : ${buildingLevels(battle.structs)}</p>
       <h2>Déployer</h2><div class="scroll-wrap"><div class="deploy" data-scroll="deploy">${troops}</div><i class="sbar h"><b></b></i></div>
       <p class="hint">Choisis une troupe puis touche la carte, hors des zones rouges.</p>
       <button data-act="retreat" class="retreat">🏳 Battre en retraite</button>`;
