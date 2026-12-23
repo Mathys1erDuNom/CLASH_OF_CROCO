@@ -6,7 +6,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession, type Session } from './auth.ts';
-import { finishRaid, migrate, newSave, RAID_MAX_SHARE, raidLayout, startRaid, type Save } from '../src/economy.ts';
+import { finishRaid, migrate, newSave, startRaid, type Save } from '../src/economy.ts';
 import { isValidSave, keepServerFields } from './saveSchema.ts';
 import { applyAction, parseAction } from './actions.ts';
 import { withLock } from './lock.ts';
@@ -179,8 +179,7 @@ app.post('/api/save/action', { config: { rateLimit: ACTION_LIMIT } }, async (req
   return withLock([saveKey(s.uid)], () => runAction(saveKey(s.uid), req.body, reply));
 });
 
-// Other players, for PvP. Only the names and the building layout are public: no troops or stars.
-// The base endpoint also gives the gold and chicken, which an attacker can steal.
+// Other players, for PvP. Only the names are public: no layout, stock, troops or stars.
 app.get('/api/players', async (req, reply) => {
   const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
@@ -197,8 +196,7 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
   const save = await store.get(saveKey(uid)) as { gold?: number; chicken?: number; emerald?: number; raidShieldUntil?: number; ruins?: unknown[]; buildings?: { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }[] } | null;
   if (!user || !Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
   reply.header('cache-control', 'no-store');
-  const seen = (n?: number) => Math.floor((n ?? 0) * RAID_MAX_SHARE); // the attacker sees only the share that can be stolen
-  return { name: user.name, online: isOnline(uid), destroyed: (save.ruins?.length ?? 0) > 0, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(migrate(save as Save), Date.now()) };
+  return { name: user.name, online: isOnline(uid), destroyed: (save.ruins?.length ?? 0) > 0, raidShieldUntil: save.raidShieldUntil ?? 0 }; // no layout or stock: the attacker sees the base only once the attack starts (/prepare)
 });
 
 // The attacker opens another player's base: the server keeps its layout, loot and battle seed, and plays the battle from them at the end.

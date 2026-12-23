@@ -179,25 +179,24 @@ export function villageMode(): Mode {
     } catch { players = []; playersErr = 'Connecte-toi avec Discord pour voir les autres joueurs.'; }
   }
 
-  /** Opens another player's base: visit = read-only, otherwise a real attack. */
-  async function openBase(uid: string, visit: boolean) {
+  /** Opens another player's base for an attack. */
+  async function openBase(uid: string) {
     const r = await fetch(`/api/players/${encodeURIComponent(uid)}/base`);
     if (!r.ok) throw new Error(String(r.status));
-    const { name, online, destroyed, gold, chicken, emerald, layout, raidShieldUntil }: { name: string; online: boolean; destroyed: boolean; gold: number; chicken: number; emerald: number; layout: Placement[]; raidShieldUntil: number } = await r.json();
+    const { name, online, destroyed, raidShieldUntil }: { name: string; online: boolean; destroyed: boolean; raidShieldUntil: number } = await r.json();
     const now = gameNow();
-    if (!visit && online) { // connected on their village: they cannot be attacked
+    if (online) { // connected on their village: they cannot be attacked
       hint = `${esc(name)} est connecté : il ne peut pas être attaqué.`;
       return;
     }
-    if (!visit && destroyed) { // a building is in ruins: the base can be seen, not attacked
+    if (destroyed) { // a building is in ruins: the base can be seen, not attacked
       hint = `${esc(name)} : base déjà détruite, elle ne peut plus être attaquée.`;
       return;
     }
-    if (!visit && raidShieldUntil > now) { // attacked recently: the server would refuse the raid anyway
+    if (raidShieldUntil > now) { // attacked recently: the server would refuse the raid anyway
       hint = `${esc(name)} a été attaqué récemment : attaquable de nouveau à ${new Date(raidShieldUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`;
       return;
     }
-    if (visit) return setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: layout, loot: { gold, chicken, emerald }, uid }, () => setMode(villageMode), true));
     // the server keeps this layout, loot and battle seed, and plays the battle from them when it ends
     const p = await fetch(`/api/players/${encodeURIComponent(uid)}/prepare`, { method: 'POST' });
     if (!p.ok) { hint = 'Attaque impossible : aucune troupe, ou base protégée.'; return; }
@@ -230,7 +229,7 @@ export function villageMode(): Mode {
 
   const playersHtml = (ready: boolean) => players === null ? '<p class="hint">Chargement…</p>'
     : !players.length ? `<p class="hint">${playersErr || 'Aucun autre joueur pour l’instant.'}</p>`
-    : `<div class="scroll-wrap"><div class="scroll" data-scroll="players">${players.map(p => `<div class="player"><img src="${esc(p.avatar)}" alt=""><b>${esc(p.name)}</b>${p.online ? '<small class="hint">🟢 connecté · non attaquable</small>' : ''}${p.destroyed ? '<small class="hint">💥 base déjà détruite · non attaquable</small>' : ''}<button data-act="visitPlayer" data-arg="${esc(p.id)}">👁 Voir la base</button><button data-act="attackPlayer" data-arg="${esc(p.id)}" ${ready && !p.online && !p.destroyed ? '' : 'disabled'}>⚔ Attaquer</button></div>`).join('')}</div><i class="sbar"><b></b></i></div>`;
+    : `<div class="scroll-wrap"><div class="scroll" data-scroll="players">${players.map(p => `<div class="player"><img src="${esc(p.avatar)}" alt=""><b>${esc(p.name)}</b>${p.online ? '<small class="hint">🟢 connecté · non attaquable</small>' : ''}${p.destroyed ? '<small class="hint">💥 base déjà détruite · non attaquable</small>' : ''}<button data-act="attackPlayer" data-arg="${esc(p.id)}" ${ready && !p.online && !p.destroyed ? '' : 'disabled'}>⚔ Attaquer</button></div>`).join('')}</div><i class="sbar"><b></b></i></div>`;
 
   /** Sends a village action to the server. Returns what it collected, or null when refused (the hint says so). */
   async function sendAction(a: VillageAction, refused = 'Action refusée.') {
@@ -348,8 +347,8 @@ export function villageMode(): Mode {
     } else if (act === 'tab') {
       attackTab = attackTab === arg ? null : (arg as 'goblin' | 'player' | 'search');
       if (attackTab === 'player') loadPlayers();
-    } else if (act === 'attackPlayer' || act === 'visitPlayer') {
-      openBase(arg, act === 'visitPlayer').catch(() => { hint = 'Impossible d’ouvrir cette base.'; });
+    } else if (act === 'attackPlayer') {
+      openBase(arg).catch(() => { hint = 'Impossible d’ouvrir cette base.'; });
     }
   }
 
