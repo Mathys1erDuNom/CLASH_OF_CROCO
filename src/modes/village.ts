@@ -23,7 +23,7 @@ const CATEGORIES: [string, string, (d: typeof BUILDINGS[string]) => boolean][] =
   ['worker', '👷 Ouvrier', d => !!d.workshop],
 ];
 
-interface View { model: THREE.Group; shown: number; scaffold: THREE.Group; bar: Bar }
+interface View { model: THREE.Group; shown: number; scaffold: THREE.Group; bar: Bar; base: number } // base: the type's own size at its level
 
 const RES_LABEL: Record<string, string> = { gold: 'or', chicken: 'poulets', emerald: 'émeraudes' };
 const RES_COLOR: Record<string, string> = { gold: '#ffd84a', chicken: '#e0b080', emerald: '#3ddc84' };
@@ -122,19 +122,21 @@ export function villageMode(): Mode {
 
   /** (Re)builds the model for the level the building currently works at. */
   function showLevel(b: Building, v: View | undefined, pop: boolean) {
+    v ??= views.get(b.id); // one model per building: reuse its view if it already has one
     const n = BUILDINGS[b.type].size, lvl = Math.max(1, workingLevel(b, gameNow()));
     if (v) world.remove(v.model);
     const model = building(b.type, false, lvl);
     model.position.copy(center(b, n));
     world.add(model);
-    if (pop) { const s = model.scale.x; animate(0.4, k => model.scale.setScalar(s * (0.3 + 0.7 * Math.sin((k * Math.PI) / 2) + 0.15 * Math.sin(k * Math.PI)))); }
-    if (v) { v.model = model; v.shown = lvl; return v; }
+    const base = model.scale.x; // the type's own size at this level (set in models.ts)
+    if (pop) animate(0.4, k => model.scale.setScalar(base * (0.3 + 0.7 * Math.sin((k * Math.PI) / 2) + 0.15 * Math.sin(k * Math.PI))));
+    if (v) { v.model = model; v.shown = lvl; v.base = base; return v; }
     const bar = new Bar(n * 0.6, 0x4aa3ff);
     bar.group.position.copy(center(b, n)).setY(BUILDING_TOP[b.type]);
     const scaffold = scaffolding(n);
     scaffold.position.copy(center(b, n));
     world.add(bar.group, scaffold);
-    const nv = { model, shown: lvl, scaffold, bar };
+    const nv = { model, shown: lvl, scaffold, bar, base };
     views.set(b.id, nv);
     return nv;
   }
@@ -508,8 +510,9 @@ export function villageMode(): Mode {
         let v = views.get(b.id) ?? showLevel(b, undefined, false); // a rebuilt building has no model yet
         const d = BUILDINGS[b.type], busy = now < b.readyAt, lvl = Math.max(1, workingLevel(b, now));
         if (lvl !== v.shown) { v = showLevel(b, v, true); floatText(center(b, d.size).setY(BUILDING_TOP[b.type]), `Niveau ${b.level} !`, '#ffe066'); }
-        const base = [1, 1.06, 1.12][v.shown - 1];
-        const k = busy ? 1 - (b.readyAt - now) / (d.levels[b.level - 1].sec * 1000) : 1;
+        const base = v.base;
+        const total = d.levels[b.level - 1].sec * 1000;
+        const k = busy && total > 0 ? Math.min(1, Math.max(0, 1 - (b.readyAt - now) / total)) : 1; // clamped: clock drift or a 0 s build must not flip or hide the building
         v.scaffold.visible = busy;
         if (busy && b.level === 1) v.model.scale.set(base, base * (0.25 + 0.75 * k), base); // first construction rises from the ground
         else if (v.model.scale.y < base * 0.999) v.model.scale.setScalar(base);
@@ -583,7 +586,7 @@ export function villageMode(): Mode {
       select(b ?? null);
       if (!b) return;
       const d = BUILDINGS[b.type], top = center(b, d.size).setY(BUILDING_TOP[b.type]);
-      const vw = views.get(b.id)!, m = vw.model, s = [1, 1.06, 1.12][vw.shown - 1]; // the level's base size, not the bounce mid-way (clicks would compound it)
+      const vw = views.get(b.id)!, m = vw.model, s = vw.base; // the type's base size, not the bounce mid-way (clicks would compound it)
       if (now >= b.readyAt) animate(0.25, k => m.scale.setScalar(s * (1 + 0.1 * Math.sin(k * Math.PI))));
       const res = d.res;
       if (res) sendAction({ action: 'collect', id: b.id }).then(r => {
