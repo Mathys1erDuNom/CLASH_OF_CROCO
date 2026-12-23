@@ -18,7 +18,7 @@ interface Store {
   put(id: string, data: unknown): Promise<void>;
   getUser(id: string): Promise<User | null>;
   upsertUser(u: User): Promise<void>;
-  listPlayers(): Promise<User[]>; // Discord accounts that have a save
+  listPlayers(): Promise<(User & { destroyed: boolean })[]>; // Discord accounts that have a save; destroyed: a building is in ruins
   getSessionVersion(id: string): Promise<number | null>; // null = no such user
   revokeSessions(id: string): Promise<void>; // logout: every token made so far stops working
 }
@@ -37,10 +37,11 @@ async function fileStore(dir: string): Promise<Store> {
     async getUser(id) { const u = await userRecord(id); return u && { id: u.id, name: u.name, avatar: u.avatar }; },
     async upsertUser(u) { await files.put(`user-${u.id}`, { ...u, sessionVersion: (await userRecord(u.id))?.sessionVersion ?? 0 }); },
     async listPlayers() {
-      const out: User[] = [];
+      const out: (User & { destroyed: boolean })[] = [];
       for (const f of await readdir(dir)) {
         const m = /^user-(.+)\.json$/.exec(f);
-        if (m && await files.get(`d-${m[1]}`)) out.push((await files.getUser(m[1]))!);
+        const save = m && await files.get(`d-${m[1]}`) as { ruins?: unknown[] } | null;
+        if (m && save) out.push({ ...(await files.getUser(m[1]))!, destroyed: (save.ruins?.length ?? 0) > 0 });
       }
       return out;
     },
@@ -193,11 +194,11 @@ app.get<{ Params: { uid: string } }>('/api/players/:uid/base', async (req, reply
   const { uid } = req.params;
   if (!ID.test(uid) || uid === s.uid) return reply.code(400).send({ error: 'bad id' });
   const user = await store.getUser(uid);
-  const save = await store.get(saveKey(uid)) as { gold?: number; chicken?: number; emerald?: number; raidShieldUntil?: number; buildings?: { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }[] } | null;
+  const save = await store.get(saveKey(uid)) as { gold?: number; chicken?: number; emerald?: number; raidShieldUntil?: number; ruins?: unknown[]; buildings?: { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }[] } | null;
   if (!user || !Array.isArray(save?.buildings)) return reply.code(404).send({ error: 'not found' });
   reply.header('cache-control', 'no-store');
   const seen = (n?: number) => Math.floor((n ?? 0) * RAID_MAX_SHARE); // the attacker sees only the share that can be stolen
-  return { name: user.name, online: isOnline(uid), raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(migrate(save as Save), Date.now()) };
+  return { name: user.name, online: isOnline(uid), destroyed: (save.ruins?.length ?? 0) > 0, raidShieldUntil: save.raidShieldUntil ?? 0, gold: seen(save.gold), chicken: seen(save.chicken), emerald: seen(save.emerald), layout: raidLayout(migrate(save as Save), Date.now()) };
 });
 
 // The attacker opens another player's base: the server keeps its layout, loot and battle seed, and plays the battle from them at the end.
@@ -215,7 +216,9 @@ app.post<{ Params: { uid: string } }>('/api/players/:uid/prepare', { config: { r
     if (isOnline(uid, now)) return reply.code(409).send({ error: 'connected' });
     const live = attacks.get(uid);
     if (live && live.until > now && live.byUid !== s.uid) return reply.code(409).send({ error: 'already attacked' });
-    const fight = startRaid(m, uid, migrate(victim), now);
+    const target = migrate(victim);
+    if (target.ruins.length) return reply.code(409).send({ error: 'destroyed' }); // a destroyed base cannot be attacked, only seen
+    const fight = startRaid(m, uid, target, now);
     if (!fight) return reply.code(409).send({ error: 'no troop, or protected' });
     await store.put(saveKey(s.uid), m);
     // the attack starts after ATTACK_DELAY_MS, troops or not, and locks the victim until the battle is reported (or the window ends)

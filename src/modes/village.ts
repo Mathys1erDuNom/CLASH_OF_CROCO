@@ -66,7 +66,7 @@ export function villageMode(): Mode {
   let menu: 'build' | 'attack' | null = null; // which big menu is open in the panel
   let showArmy = false; // mobile: army sheet opened from the 🪖 pill
   let attackTab: 'goblin' | 'player' | 'search' | null = null; // target list open in the attack menu
-  let players: { id: string; name: string; avatar: string; online: boolean }[] | null = null; // null while loading
+  let players: { id: string; name: string; avatar: string; online: boolean; destroyed: boolean }[] | null = null; // null while loading
   let playersErr = '';
   let buildCat: string | null = null; // open category of the build menu
   let openedAt = 0; // when a menu last unfolded: plays the slide-down animation once
@@ -183,10 +183,14 @@ export function villageMode(): Mode {
   async function openBase(uid: string, visit: boolean) {
     const r = await fetch(`/api/players/${encodeURIComponent(uid)}/base`);
     if (!r.ok) throw new Error(String(r.status));
-    const { name, online, gold, chicken, emerald, layout, raidShieldUntil }: { name: string; online: boolean; gold: number; chicken: number; emerald: number; layout: Placement[]; raidShieldUntil: number } = await r.json();
+    const { name, online, destroyed, gold, chicken, emerald, layout, raidShieldUntil }: { name: string; online: boolean; destroyed: boolean; gold: number; chicken: number; emerald: number; layout: Placement[]; raidShieldUntil: number } = await r.json();
     const now = gameNow();
     if (!visit && online) { // connected on their village: they cannot be attacked
       hint = `${esc(name)} est connecté : il ne peut pas être attaqué.`;
+      return;
+    }
+    if (!visit && destroyed) { // a building is in ruins: the base can be seen, not attacked
+      hint = `${esc(name)} : base déjà détruite, elle ne peut plus être attaquée.`;
       return;
     }
     if (!visit && raidShieldUntil > now) { // attacked recently: the server would refuse the raid anyway
@@ -226,7 +230,7 @@ export function villageMode(): Mode {
 
   const playersHtml = (ready: boolean) => players === null ? '<p class="hint">Chargement…</p>'
     : !players.length ? `<p class="hint">${playersErr || 'Aucun autre joueur pour l’instant.'}</p>`
-    : `<div class="scroll-wrap"><div class="scroll" data-scroll="players">${players.map(p => `<div class="player"><img src="${esc(p.avatar)}" alt=""><b>${esc(p.name)}</b>${p.online ? '<small class="hint">🟢 connecté · non attaquable</small>' : ''}<button data-act="visitPlayer" data-arg="${esc(p.id)}">👁 Voir la base</button><button data-act="attackPlayer" data-arg="${esc(p.id)}" ${ready && !p.online ? '' : 'disabled'}>⚔ Attaquer</button></div>`).join('')}</div><i class="sbar"><b></b></i></div>`;
+    : `<div class="scroll-wrap"><div class="scroll" data-scroll="players">${players.map(p => `<div class="player"><img src="${esc(p.avatar)}" alt=""><b>${esc(p.name)}</b>${p.online ? '<small class="hint">🟢 connecté · non attaquable</small>' : ''}${p.destroyed ? '<small class="hint">💥 base déjà détruite · non attaquable</small>' : ''}<button data-act="visitPlayer" data-arg="${esc(p.id)}">👁 Voir la base</button><button data-act="attackPlayer" data-arg="${esc(p.id)}" ${ready && !p.online && !p.destroyed ? '' : 'disabled'}>⚔ Attaquer</button></div>`).join('')}</div><i class="sbar"><b></b></i></div>`;
 
   /** Sends a village action to the server. Returns what it collected, or null when refused (the hint says so). */
   async function sendAction(a: VillageAction, refused = 'Action refusée.') {

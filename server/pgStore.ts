@@ -152,7 +152,8 @@ export async function postgresStore(url: string) {
       );
     },
     async listPlayers() {
-      return (await pool.query(`SELECT u.id, u.name, u.avatar FROM users u
+      return (await pool.query(`SELECT u.id, u.name, u.avatar,
+        EXISTS (SELECT 1 FROM ruins r WHERE r.save_id = 'd-' || u.id) AS destroyed FROM users u
         WHERE EXISTS (SELECT 1 FROM saves s WHERE s.id = 'd-' || u.id) ORDER BY u.name`)).rows;
     },
     async getSessionVersion(id: string) {

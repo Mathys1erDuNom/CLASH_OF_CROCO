@@ -223,3 +223,12 @@ test('a raid is refused, and the victim keeps everything, when the drops were no
   assert.equal(attacker.raid, null); // the attack is over either way
   assert.equal(JSON.stringify(victim), before);
 });
+
+test('a base with a building in ruins cannot be attacked, its save is left alone', () => {
+  const victim = newSave(T);
+  victim.ruins = [{ type: 'hq', x: 0, y: 0, level: 1 }];
+  const attacker = newSave(T);
+  attacker.troops = { croco: 1 };
+  assert.equal(startRaid(attacker, 'v', victim, T), null);
+  assert.ok(!attacker.raid);
+});

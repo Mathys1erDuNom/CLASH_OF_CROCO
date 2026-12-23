@@ -407,9 +407,9 @@ export function raidLayout(s: Save, now: number): Placement[] {
 /** The stock an attacker sees of a village and can take from it: at most RAID_MAX_SHARE of each resource. */
 export const raidLoot = (s: Save) => Object.fromEntries(RESOURCES.map(r => [r, Math.floor(s[r] * RAID_MAX_SHARE)])) as Record<Res, number>;
 
-/** Starts an attack on another player's village. Needs a troop and a village not under protection. Returns what the attack will show, or null. */
+/** Starts an attack on another player's village. Needs a troop and a village not under protection, with no building destroyed. Returns what the attack will show, or null. */
 export function startRaid(attacker: Save, uid: string, victim: Save, now: number): RaidFight | null {
-  if (!Object.values(attacker.troops).some(n => n > 0) || (victim.raidShieldUntil ?? 0) > now) return null;
+  if (!Object.values(attacker.troops).some(n => n > 0) || (victim.raidShieldUntil ?? 0) > now || (victim.ruins ?? []).length > 0) return null;
   attacker.raid = { uid, layout: raidLayout(victim, now), loot: raidLoot(victim), seed: randomSeed() };
   attacker.fielded = [];
   return attacker.raid;
