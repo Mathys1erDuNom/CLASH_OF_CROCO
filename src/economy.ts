@@ -175,14 +175,14 @@ export function upgradeBlock(s: Save, b: Building, now: number): string | null {
   const next = BUILDINGS[b.type].levels[b.level];
   if (now < b.readyAt) return 'Travaux en cours';
   if (!next) return 'Niveau maximum';
-  if (workersFree(s, now) < 1) return 'Aucun ouvrier libre';
   const hut = hqLevel(s, now), cap = BUILDINGS[b.type].maxLevelByHut?.[hut - 1] ?? hut; // how high this building may go at this hut level
   if (b.type !== 'hq' && b.level >= cap) { // name the lowest hut level whose cap is above this level (not the building's next level)
     const caps = BUILDINGS[b.type].maxLevelByHut;
     const need = caps ? caps.findIndex(c => c > b.level) + 1 : b.level + 1;
     return need > 0 ? `Hutte du Chef niveau ${need} requise` : 'Pas encore disponible';
   }
-  if (!canAfford(s, next.cost)) return 'Pas assez de ressources';
+  if (!canAfford(s, next.cost)) return 'Pas assez de ressources'; // before workers: a missing resource is the reason to show, and the list sorts on it
+  if (workersFree(s, now) < 1) return 'Aucun ouvrier libre';
   return null;
 }
 
