@@ -351,7 +351,7 @@ export function villageMode(): Mode {
   };
 
   /** Training buttons, shown only in the panel of a working barracks. */
-  const hit = (k: string, level: number) => Math.round(TROOPS[k].levels[level - 1].dps * TROOPS[k].hitEvery);
+  const hit = (k: string, level: number) => { const l = TROOPS[k].levels[level - 1]; return l.heal ?? Math.round(l.dps * TROOPS[k].hitEvery); }; // a healer's value per heart is its heal, not damage
 
   /** Every stat and special trait of a troop at a level, built from TROOPS. */
   function troopStats(k: string, level: number): string {
@@ -363,7 +363,8 @@ export function villageMode(): Mode {
       d.flying && 'volant : seules les tours à sarbacanes le touchent',
       d.range >= 2 && 'attaque à distance',
     ].filter(Boolean);
-    return `PV ${st.hp} · dégâts ${hit(k, level)} par attaque · 1 attaque toutes les ${d.hitEvery} s (${st.dps}/s)<br>portée ${d.flying ? 'au-dessus de la cible' : d.range} · vitesse ${d.speed} · ${d.space} place${d.space > 1 ? 's' : ''}<br>${traits.join(' · ')}`;
+    const value = st.heal ? `soins ${hit(k, level)} par cœur · 1 cœur toutes les ${d.hitEvery} s` : st.dps > 0 ? `dégâts ${hit(k, level)} par attaque · 1 attaque toutes les ${d.hitEvery} s (${st.dps}/s)` : '';
+    return `PV ${st.hp}${value ? ' · ' + value : ''}<br>portée ${d.flying ? 'au-dessus de la cible' : d.range} · vitesse ${d.speed} · ${d.space} place${d.space > 1 ? 's' : ''}<br>${traits.join(' · ')}`;
   }
 
   /** The camp's panel: every troop in the army, the places used out of the total, and a button to remove one of each. */
@@ -408,7 +409,8 @@ export function villageMode(): Mode {
     const d = TROOPS[k], a = d.levels[level - 1], b = d.levels[level];
     const up = (icon: string, label: string, from: number, to: number, unit = '') =>
       `<span class="up">${icon} ${label} ${from}${unit} → <b>${to}${unit}</b> <em>+${to - from}</em></span>`;
-    return up('❤️', 'PV', a.hp, b.hp) + up('⚔️', 'Dégâts par attaque', hit(k, level), hit(k, level + 1));
+    const dmg = hit(k, level + 1) > 0 ? up('⚔️', 'Dégâts par attaque', hit(k, level), hit(k, level + 1)) : '';
+    return up('❤️', 'PV', a.hp, b.hp) + (b.heal ? up('💚', 'Soins par cœur', hit(k, level), hit(k, level + 1)) : dmg);
   }
 
   /** Troop upgrade buttons, shown only in the panel of a working laboratory. */
