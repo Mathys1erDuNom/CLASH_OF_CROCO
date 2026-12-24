@@ -19,16 +19,16 @@ export default defineConfig({
     // Build only: dev server stays readable. Heavy options (controlFlowFlattening,
     // deadCodeInjection) are off because they slow the render loop.
     obfuscator({
-      // Matches module source paths (.ts in src/, .js in node_modules/three).
+      // Our code only: three.js in the render loop is what made the game lag.
       include: [/\.[jt]s$/],
-      // Override the plugin's default exclusion of node_modules, so three.js is obfuscated too.
-      exclude: [],
+      exclude: [/node_modules/],
       apply: 'build',
       options: {
         compact: true,
         renameGlobals: false,
         stringArray: true,
-        stringArrayEncoding: ['base64'],
+        // No base64: decoding every string access at runtime is slow in the render loop.
+        stringArrayEncoding: [],
         stringArrayThreshold: 1,
         // Module paths in dynamic import() must stay plain, or Rollup cannot bundle them.
         reservedStrings: ['^\\./', '^\\.\\./', '\\.(ts|js)$'],
