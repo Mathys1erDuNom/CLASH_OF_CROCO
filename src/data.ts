@@ -252,7 +252,7 @@ export const BUILDINGS: Record<string, BuildingDef> = {
       { cost: { gold: 650 }, sec: 300, hp: 500, dps: 50, range: 6 },
       { cost: { gold: 1500 }, sec: 3600, hp: 700, dps: 70, range: 6 },
       { cost: { gold: 4000 }, sec: 7200, hp: 900, dps: 90, range: 6 },
-      { cost: { gold: 7000 }, sec: 14400, hp: 1100, dps: 11, range: 6 },
+      { cost: { gold: 7000 }, sec: 14400, hp: 1100, dps: 110, range: 6 },
     ],
   },
 
