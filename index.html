@@ -100,11 +100,9 @@
     .player button { width: auto; margin: 0; flex: 1 0 auto; }
     /* computer only (the mobile sheet below keeps its own layout): the attack/build list fills the rest of the side panel */
     @media (min-width: 701px) and (not ((pointer: coarse) and (max-height: 520px))) {
-      #panel:has(.menu-box .scroll) { display: flex; flex-direction: column; }
+      /* shortcut: the box never shrinks below its content (it used to overflow onto the army section below); the panel scrolls instead, the list keeps its 46vh max */
+      #panel:has(.menu-box .scroll) { display: flex; flex-direction: column; overflow-y: auto; }
       #panel:has(.menu-box .scroll) > h1, #panel:has(.menu-box .scroll) > .res, #panel:has(.menu-box .scroll) > .menus { flex-shrink: 0; }
-      .menu-box:has(.scroll) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-      .menu-box .scroll-wrap { flex: 1; min-height: 120px; }
-      .menu-box .scroll { max-height: none; height: 100%; }
     }
     .sbar { position: absolute; top: 4px; bottom: 4px; right: 0; width: 8px; border-radius: 6px; background: #2b1d14; pointer-events: none; }
     .sbar.h { top: auto; left: 4px; right: 4px; bottom: 0; width: auto; height: 8px; }
