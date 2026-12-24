@@ -7,8 +7,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { avatarUrl, cookie, discordUser, newState, parseCookies, signSession, verifySession, type Session } from './auth.ts';
 import { finishRaid, migrate, newSave, RAID_MAX_SHARE, raidLayout, startRaid, type Save } from '../src/economy.ts';
-import { isValidSave, keepServerFields } from './saveSchema.ts';
-import { applyAction, parseAction } from './actions.ts';
+import { isValidSave, keepServerFields, withoutSecrets } from './saveSchema.ts';
+import { applyAction, battleTooFast, parseAction } from './actions.ts';
 import { withLock } from './lock.ts';
 import { isOnline, touch } from './presence.ts';
 
@@ -65,7 +65,7 @@ const BATTLE_LIMIT = { max: 30, timeWindow: '1 minute' }; // opening and ending 
 
 const ID = /^[A-Za-z0-9-]{8,64}$/; // ids are client-generated UUIDs; this also blocks path traversal in fileStore
 // Attacks in progress, by victim id. shortcut: in memory, so a restart ends them early and several server instances would not share them; the raid report or the timeout ends them too.
-const attacks = new Map<string, { by: string; byUid: string; from: number; until: number }>();
+const attacks = new Map<string, { by: string; byUid: string; from: number; until: number; prepared: number }>(); // prepared: when the attacker opened the base (the battle cannot end sooner than its steps)
 const ATTACK_DELAY_MS = 15_000; // after the base is opened, the attack starts this long later, troops or not
 const ATTACK_MS = 120_000; // a battle lasts 90 s; the margin covers a slow connection
 const underAttack = (uid: string) => { const a = attacks.get(uid); const now = Date.now(); return !!a && a.from <= now && now < a.until; };
@@ -142,8 +142,8 @@ app.get('/api/me', async (req, reply) => {
 app.get('/api/save', async (req, reply) => {
   const s = await sessionOf(req);
   if (!s) return reply.code(401).send({ error: 'not logged in' });
-  const data = await store.get(saveKey(s.uid));
-  return data ? data : reply.code(404).send({ error: 'not found' });
+  const data = await store.get(saveKey(s.uid)) as Save | null;
+  return data ? withoutSecrets(data) : reply.code(404).send({ error: 'not found' });
 });
 
 /** Runs a village action on the stored save and returns the new save. Refused actions change nothing. */
@@ -157,7 +157,7 @@ async function runAction(key: string, body: unknown, reply: FastifyReply) {
   const { ok, got } = applyAction(save, a, Date.now());
   if (!ok) return reply.code(409).send({ error: 'refused' });
   await store.put(key, save);
-  return { save, got };
+  return { save: withoutSecrets(save), got };
 }
 
 // A new village for this account or browser (the first login or a first visit). Refused when a save already exists.
@@ -223,8 +223,8 @@ app.post<{ Params: { uid: string } }>('/api/players/:uid/prepare', { config: { r
     if (!fight) return reply.code(409).send({ error: 'no troop, or protected' });
     await store.put(saveKey(s.uid), m);
     // the attack starts after ATTACK_DELAY_MS, troops or not, and locks the victim until the battle is reported (or the window ends)
-    if (!live || live.until <= now) { const from = now + ATTACK_DELAY_MS; attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', byUid: s.uid, from, until: from + ATTACK_MS }); }
-    return { layout: fight.layout, loot: fight.loot, seed: fight.seed };
+    if (!live || live.until <= now) { const from = now + ATTACK_DELAY_MS; attacks.set(uid, { by: (await store.getUser(s.uid))?.name ?? 'Un joueur', byUid: s.uid, from, until: from + ATTACK_MS, prepared: now }); }
+    return { layout: fight.layout, loot: fight.loot }; // the seed stays on the server: the client cannot play out the outcome
   });
 });
 
@@ -239,6 +239,7 @@ app.post<{ Params: { uid: string }; Body: { deploys?: unknown; steps?: unknown }
   if (!a || a.byUid !== s.uid || a.until < Date.now()) return reply.code(403).send({ error: 'no attack in progress' });
   const b = parseAction({ action: 'battleEnd', deploys: req.body?.deploys, steps: req.body?.steps });
   if (!b || b.action !== 'battleEnd') return reply.code(400).send({ error: 'bad body' });
+  if (battleTooFast(a.prepared, b.steps, Date.now())) return reply.code(425).send({ error: 'too early' }); // not played in real time: the attack stays open until its window ends
   attacks.delete(uid); // one report per attack
   // locks both saves: the raid writes the attacker's and the victim's village
   return withLock([saveKey(s.uid), saveKey(uid)], async () => {
@@ -246,10 +247,10 @@ app.post<{ Params: { uid: string }; Body: { deploys?: unknown; steps?: unknown }
     const mine = await store.get(saveKey(s.uid)) as Save | null;
     if (!victim || !mine) return reply.code(404).send({ error: 'not found' });
     const m = migrate(mine), v = migrate(victim);
-    const raided = m.raid?.uid === uid && finishRaid(m, v, b.deploys, b.steps, a.by, Date.now());
+    const taken = m.raid?.uid === uid ? finishRaid(m, v, b.deploys, b.steps, a.by, Date.now()) : null;
     await store.put(saveKey(s.uid), m);
-    if (raided) await store.put(saveKey(uid), v); // the victim's village changes only when the battle took something
-    return { ok: raided };
+    if (taken) await store.put(saveKey(uid), v); // the victim's village changes only when the battle took something
+    return { ok: !!taken, taken }; // the server's figures: the attacker's end screen shows these
   });
 });
 
@@ -288,8 +289,8 @@ app.post<{ Params: { id: string } }>('/api/save/:id/new', async (req, reply) => 
 app.get<{ Params: { id: string } }>('/api/save/:id', async (req, reply) => {
   if (!guestAllowed) return reply.code(403).send({ error: discord ? 'login required' : 'guest mode off' });
   if (!ID.test(req.params.id)) return reply.code(400).send({ error: 'bad id' });
-  const data = await store.get(req.params.id);
-  return data ? data : reply.code(404).send({ error: 'not found' });
+  const data = await store.get(req.params.id) as Save | null;
+  return data ? withoutSecrets(data) : reply.code(404).send({ error: 'not found' });
 });
 
 app.post<{ Params: { id: string } }>('/api/save/:id/action', { config: { rateLimit: ACTION_LIMIT } }, async (req, reply) => {

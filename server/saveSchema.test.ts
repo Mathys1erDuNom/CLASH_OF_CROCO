@@ -1,9 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidSave, keepServerFields } from './saveSchema.ts';
+import { isValidSave, keepServerFields, withoutSecrets } from './saveSchema.ts';
 import { newSave } from '../src/economy.ts';
 
 const fresh = () => JSON.parse(JSON.stringify(newSave(1_000_000))) as Record<string, any>;
+
+test('the battle seed of a raid never leaves the server', () => {
+  const s = { ...fresh(), raid: { uid: 'v', layout: [], loot: {}, seed: 12345 } };
+  const out = withoutSecrets(s);
+  assert.equal('seed' in out.raid, false);
+  assert.equal(out.raid.uid, 'v'); // the rest of the raid stays
+  assert.equal(s.raid.seed, 12345); // the stored save is not touched
+  assert.ok(!withoutSecrets(fresh()).raid); // no raid: nothing to remove
+});
 
 test('a new save passes, a corrupted one is refused', () => {
   assert.equal(isValidSave(fresh()), true);

@@ -9,6 +9,13 @@ const MAX_TIME = 1e15; // ms timestamps
 // Fields added after older saves were written are missing there; the client fills them in, so absent is fine, wrong is not.
 const opt = (x: unknown, ok: (v: unknown) => boolean) => x === undefined || ok(x);
 
+/** The save as sent to the client: the battle seed of a player attack stays on the server, so the client cannot simulate the outcome. */
+export function withoutSecrets<T extends { raid?: unknown }>(save: T): T {
+  if (!obj(save.raid)) return save;
+  const { seed: _seed, ...raid } = save.raid;
+  return { ...save, raid };
+}
+
 /** Fields the server sets during attacks, searches and battles: a client cannot write them, so the stored values are kept (none on a new save). */
 export function keepServerFields(body: unknown, stored: unknown): unknown {
   const s = obj(stored) ? stored : {};

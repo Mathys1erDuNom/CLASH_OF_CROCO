@@ -1,11 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyAction, parseAction } from './actions.ts';
+import { applyAction, battleTooFast, parseAction } from './actions.ts';
 import { canPlace, finishRaid, newSave, startRaid, type Save } from '../src/economy.ts';
 import { replayBattle } from '../src/combat.ts';
 import { GOBLIN_BASES, GRID, RESOURCES, TROOPS } from '../src/data.ts';
 
 const T = 1_000_000;
+
+test('a battle report cannot come before its steps ran in real time', () => {
+  const full = 2702 * (1 / 30) * 1000; // a whole 90 s battle, in ms
+  assert.equal(battleTooFast(T, 2702, T + full), false);
+  assert.equal(battleTooFast(T, 2702, T + full - 500), false); // slack for network and timers
+  assert.equal(battleTooFast(T, 2702, T + 10_000), true); // a 90 s battle reported after 10 s
+  assert.equal(battleTooFast(T, 0, T), false); // an empty battle is always fine
+});
 const rich = (): Save => { const s = newSave(T); s.gold = 1e6; s.chicken = 1e6; return s; };
 const ofType = (s: Save, type: string) => s.buildings.find(b => b.type === type)!;
 const freeSpot = (s: Save, type: string) => {
@@ -198,7 +206,7 @@ test('a raid is replayed by the server: the victim loses what the battle took, a
   assert.equal(applyAction(attacker, { action: 'deploy', kind: 'croco' }, T).ok, true);
   assert.deepEqual(attacker.fielded, [{ kind: 'croco', level: 1 }]);
   const before = attacker.gold;
-  assert.equal(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'Attaquant', T + 1000), true);
+  assert.ok(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'Attaquant', T + 1000));
   assert.equal(attacker.raid, null);
   assert.deepEqual(attacker.fielded, []);
   const lost = 250 - victim.gold;
@@ -219,7 +227,7 @@ test('a raid is refused, and the victim keeps everything, when the drops were no
   assert.equal(startRaid(attacker, 'v', protectedVictim, T), null);
 
   startRaid(attacker, 'v', victim, T);
-  assert.equal(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'x', T), false); // no troop was sent
+  assert.equal(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'x', T), null); // no troop was sent
   assert.equal(attacker.raid, null); // the attack is over either way
   assert.equal(JSON.stringify(victim), before);
 });

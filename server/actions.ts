@@ -4,6 +4,8 @@ import { BATTLE_DT, BATTLE_DURATION } from '../src/combat.ts';
 import { finishBattle, troopLevel, addTroopsToQueue, cancelTroop, centreBase, collect, dismissTroop, moveBuilding, placeBuilding, rebuild, searchBase, startGoblinAttack, startScoutedAttack, tick, unlockTroop, upgrade, upgradeTroop, type Save, type VillageAction } from '../src/economy.ts';
 
 const int = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
+/** A battle report sent before its steps could have run in real time was not played by a client (1 s of slack for network and timers). */
+export const battleTooFast = (startedAt: number, steps: number, now: number) => now - startedAt < steps * BATTLE_DT * 1000 - 1000;
 const troopKind = (k: unknown) => typeof k === 'string' && Object.hasOwn(TROOPS, k);
 // Summon-only troops are never trained, unlocked or researched by the player (the client does not offer them either).
 const playerTroop = (k: string) => !TROOPS[k].summonOnly;

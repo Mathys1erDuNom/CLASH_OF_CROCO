@@ -188,8 +188,8 @@ export function villageMode(): Mode {
     // the server keeps this layout, loot and battle seed, and plays the battle from them when it ends
     const p = await fetch(`/api/players/${encodeURIComponent(uid)}/prepare`, { method: 'POST' });
     if (!p.ok) { hint = 'Attaque impossible : aucune troupe, ou base protégée.'; return; }
-    const fight: { layout: Placement[]; loot: Partial<Record<Res, number>>; seed: number } = await p.json();
-    setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: fight.layout, loot: fight.loot, uid, seed: fight.seed, army }, () => setMode(villageMode)));
+    const fight: { layout: Placement[]; loot: Partial<Record<Res, number>> } = await p.json();
+    setMode(() => attackMode({ id: `p-${uid}`, name, goblin: false, buildings: fight.layout, loot: fight.loot, uid, army }, () => setMode(villageMode)));
   }
 
   /** Shows the searched base itself, read-only, with attack and search-again under it. */

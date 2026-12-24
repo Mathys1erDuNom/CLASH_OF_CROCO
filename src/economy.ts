@@ -416,17 +416,18 @@ export function startRaid(attacker: Save, uid: string, victim: Save, now: number
 }
 
 /** The raid is over: the server replays the battle from the fight kept at its start and the drops the attacker sent. The victim loses what the battle took, and the attacker gets it. False when the drops do not match the troops sent, or nothing was dropped. */
-export function finishRaid(attacker: Save, victim: Save, drops: { kind: string; x: number; y: number; at: number }[], steps: number, by: string, now: number): boolean {
+/** Returns what the attacker took (the server's figures, shown to the player), or null when nothing was taken. */
+export function finishRaid(attacker: Save, victim: Save, drops: { kind: string; x: number; y: number; at: number }[], steps: number, by: string, now: number): Record<Res, number> | null {
   const fight = attacker.raid;
   const played = fight ? matchDrops(attacker, drops) : null;
   attacker.raid = null; // the attack is over either way
   attacker.fielded = [];
-  if (!fight || !played?.length || (victim.raidShieldUntil ?? 0) > now) return false;
+  if (!fight || !played?.length || (victim.raidShieldUntil ?? 0) > now) return null;
   const battle = replayBattle(fight.layout, fight.loot, fight.seed, played, steps);
-  const lost = applyRaid(victim, battle.destroyedRefs(), Object.fromEntries(RESOURCES.map(r => [r, battle.stockTaken(r)])) as Record<Res, number>, by);
-  for (const r of RESOURCES) gain(attacker, r, lost[r], now);
+  const taken = applyRaid(victim, battle.destroyedRefs(), Object.fromEntries(RESOURCES.map(r => [r, battle.stockTaken(r)])) as Record<Res, number>, by);
+  for (const r of RESOURCES) gain(attacker, r, taken[r], now);
   victim.raidShieldUntil = now + RAID_SHIELD_MS;
-  return true;
+  return taken;
 }
 
 /** Rebuilds ruins for free where there is room. Returns how many came back; the others stay ruins. */

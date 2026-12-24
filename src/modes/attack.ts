@@ -85,13 +85,13 @@ function projectile(kind: 'coconut' | 'thorn' | 'dart' | 'bomb' | 'drop' | 'harp
   });
 }
 
-/** A base to attack or visit: a goblin camp (has loot) or another player's base (no loot, no stars). seed: the server's battle seed for a player's base, given when the attack was prepared. */
-export interface Target { id: string; name: string; goblin: boolean; buildings: Placement[]; loot?: Partial<Record<Res, number>>; uid?: string; seed?: number; army?: { troops: Record<string, number>; levels: Record<string, number> } } // army: a player's troops and their levels, drawn in their camps
+/** A base to attack or visit: a goblin camp (has loot) or another player's base (no loot, no stars). */
+export interface Target { id: string; name: string; goblin: boolean; buildings: Placement[]; loot?: Partial<Record<Res, number>>; uid?: string; army?: { troops: Record<string, number>; levels: Record<string, number> } } // army: a player's troops and their levels, drawn in their camps
 
-/** Sends the battle's drops to the server, which plays it from the prepared fight and applies what it took to the victim's save. */
-function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at: number }[], steps: number): Promise<boolean> {
+/** Sends the battle's drops to the server, which plays it from the prepared fight and applies what it took to the victim's save. taken: the server's figures. */
+function reportRaid(uid: string, drops: { kind: string; x: number; y: number; at: number }[], steps: number): Promise<{ ok: boolean; taken?: Record<Res, number> | null }> {
   // if this fails the victim keeps their base; the attacker's own result is unchanged
-  return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deploys: drops, steps }) }).then(r => r.ok).catch(() => false);
+  return fetch(`/api/players/${encodeURIComponent(uid)}/raid`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deploys: drops, steps }) }).then(r => r.ok ? r.json() : { ok: false }).catch(() => ({ ok: false }));
 }
 
 /** A level tag floating over a building ("Nv2"), drawn once on a canvas; always visible, through walls too. */
@@ -109,7 +109,7 @@ function levelTag(text: string): THREE.Sprite {
 /** visit: read-only view of the base, no troops, no damage. scout: for a searched base, the buttons to attack it or search another. */
 export function attackMode(base: Target, exit: () => void, visit = false, scout?: { canAttack: boolean; canNext: boolean; done: boolean; attack: () => void; next: () => void }): Mode {
   setMusic('combat');
-  const battle = new Battle(base.buildings, base.loot, seeded(base.seed ?? save.battleSeed ?? 0)); // the server plays the same battle from the same seed
+  const battle = new Battle(base.buildings, base.loot, seeded(save.battleSeed ?? 0)); // a player's base is played by the server from its own secret seed: this view may differ a little (bombers' flights)
   const drops: { kind: string; x: number; y: number; at: number }[] = []; // what was dropped, and before which step: the server replays it
   let steps = 0;
   let selected = Object.keys(TROOPS).find(k => (save.troops[k] ?? 0) > 0) ?? '';
@@ -170,11 +170,12 @@ export function attackMode(base: Target, exit: () => void, visit = false, scout?
     const taken = Object.fromEntries(RESOURCES.map(r => [r, battle.taken(r)])) as Record<Res, number>;
     const before = Object.fromEntries(RESOURCES.map(r => [r, save[r]])) as Record<Res, number>;
     let saved: boolean;
-    if (base.uid) { saved = await reportRaid(base.uid, drops, steps); await reloadSave(); }
+    let serverTaken: Record<Res, number> | undefined;
+    if (base.uid) { const r = await reportRaid(base.uid, drops, steps); saved = r.ok; serverTaken = r.taken ?? undefined; await reloadSave(); }
     else saved = !!(await serverAction({ action: 'battleEnd', deploys: drops, steps, goblinId: base.goblin ? base.id : undefined }).catch(() => null));
     const got = Object.fromEntries(RESOURCES.map(r => [r, Math.max(0, save[r] - before[r])])) as Record<Res, number>;
     // shortcut: an attack abandoned before any troop was deployed is refused by the server (nothing to record), so no warning; the server keeps the base's cooldown or goblin rest, upgrade if that should not cost anything
-    result = { stars, taken, got, saved: saved || !drops.length };
+    result = { stars, taken: serverTaken ?? taken, got, saved: saved || !drops.length };
   }
 
   function shake() {
