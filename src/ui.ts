@@ -61,4 +61,10 @@ function updateBars() {
 }
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-export const secs = (ms: number) => `${Math.max(0, Math.ceil(ms / 1000))}s`;
+// Durée en h / min / s ; les unités nulles de tête sont omises (ex. "45s", "3min 05s", "1h 02min 09s").
+export const secs = (ms: number) => {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return h ? `${h}h ${p(m)}min ${p(s)}s` : m ? `${m}min ${p(s)}s` : `${s}s`;
+};
