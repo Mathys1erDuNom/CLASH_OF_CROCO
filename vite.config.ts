@@ -7,14 +7,17 @@ export default defineConfig({
     // Build only: dev server stays readable. Heavy options (controlFlowFlattening,
     // deadCodeInjection) are off because they slow the render loop.
     obfuscator({
-      include: [/\.js$/],
+      // Matches module source paths (.ts in src/, .js in node_modules/three).
+      include: [/\.[jt]s$/],
       apply: 'build',
       options: {
         compact: true,
         renameGlobals: false,
         stringArray: true,
         stringArrayEncoding: ['base64'],
-        stringArrayThreshold: 0.75,
+        stringArrayThreshold: 1,
+        // Module paths in dynamic import() must stay plain, or Rollup cannot bundle them.
+        reservedStrings: ['^\\./', '^\\.\\./', '\\.(ts|js)$'],
         rotateStringArray: true,
         simplify: true,
         identifierNamesGenerator: 'hexadecimal',
