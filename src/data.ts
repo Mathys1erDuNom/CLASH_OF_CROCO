@@ -607,8 +607,6 @@ export const TROOPS: Record<string, TroopDef> = {
   },
 };
 
-/** Each barracks level above 1 trains troops this much faster (level 2: x1.5, level 3: x2). */
-export const TRAIN_SPEEDUP_PER_LEVEL = 0.5;
 
 /** Troop levels by current level: mult scales hp and dps; up pays for the next level (lab level: see labRequired in TROOPS). */
 

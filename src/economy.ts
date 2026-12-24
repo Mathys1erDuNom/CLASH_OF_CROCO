@@ -1,6 +1,6 @@
 // Village state and timer logic. Timers are wall-clock timestamps so production continues while offline.
 import { replayBattle } from './combat.ts';
-import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, TRAIN_SPEEDUP_PER_LEVEL, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Placement, type Trainer, type Level, type Res } from './data.ts';
+import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, RESOURCES, TROOPS, centred, troopMaxLevel, type Cost, type Placement, type Trainer, type Level, type Res } from './data.ts';
 
 /** `level` is the level being built/reached; while now < readyAt the building works at level - 1 (0 = not built yet). */
 export interface Building { id: number; type: string; x: number; y: number; level: number; readyAt: number; collectedAt: number }
@@ -208,10 +208,9 @@ export const armyCap = (s: Save, now: number) => s.buildings.reduce((n, b) => n 
 /** Flying troops are trained in the aerial barracks, the others in the classic barracks. */
 export const trainerOf = (kind: string): Trainer => TROOPS[kind].barracks ?? (TROOPS[kind].flying ? 'air' : 'ground');
 
-/** Training time in ms, shortened by the best working barracks level of the right kind. */
+/** Training time in ms: the same whatever the barracks level. */
 export function trainMs(s: Save, kind: string, now: number) {
-  const best = Math.max(1, ...s.buildings.filter(b => BUILDINGS[b.type].trains === trainerOf(kind)).map(b => workingLevel(b, now)));
-  return (TROOPS[kind].trainSec * 1000) / (1 + TRAIN_SPEEDUP_PER_LEVEL * (best - 1));
+  return TROOPS[kind].trainSec * 1000;
 }
 export const troopLevel = (s: Save, kind: string) => s.troopLevel[kind] ?? 1;
 /** Price to train one troop at its current level (a level's own cost, else the troop's base cost). */

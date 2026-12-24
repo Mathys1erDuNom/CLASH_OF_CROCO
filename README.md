@@ -115,8 +115,7 @@ sur n'importe quel appareil. Sans ces variables (en local), le jeu reste en mode
   pour la caserne). Un bâtiment ne peut pas dépasser le niveau de la Hutte du Chef. Pendant les
   travaux, le bâtiment ne produit pas. Tout se règle dans `levels` de `src/data.ts`.
 - Forme des troupes avec les poulets : clique sur une caserne terminée, les boutons de formation sont dans son panneau. Les troupes logent dans les **Camps des troupes** :
-  20, 35 puis 50 places par camp selon son niveau, et on les voit marcher en rond autour du feu de camp. Chaque niveau de
-  caserne accélère la formation (x1,5 puis x2).
+  20, 35 puis 50 places par camp selon son niveau, et on les voit marcher en rond autour du feu de camp. Le temps de formation ne dépend pas du niveau de la caserne.
 - **Lanceur de croco explosif** : tire de loin (portée 4,5) des crocos explosifs qui font des dégâts de zone
   autour du bâtiment visé. Il se débloque avec une caserne niveau 2 (`barracksRequired`, mis à 1 temporairement pour les tests) et peut monter au
   niveau 2 avec un labo niveau 3 (`labRequired: { 2: 3 }`, `maxLevel: 2`). Tout se règle dans `TROOPS`.

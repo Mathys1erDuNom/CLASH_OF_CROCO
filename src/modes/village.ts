@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, RESOURCES, TRAIN_SPEEDUP_PER_LEVEL, TROOPS, fmtCost, troopMaxLevel, type Cost, type Placement, type Res, type Trainer } from '../data.ts';
+import { BUILDINGS, GOBLIN_BASES, SEARCH_BASES, GRID, RESOURCES, TROOPS, fmtCost, troopMaxLevel, type Cost, type Placement, type Res, type Trainer } from '../data.ts';
 import {
   armyCap, armySize, campHousing, canAfford, canPlace, countOf, hasBarracks, pending,
   stats, tick, trainCost, trainMs, baseReady, hqLevel, roundLeft, SEARCH_COST, troopLevel, upgradeBlock, barracksLevel, labNeeded, unlocked, workingLevel, type Building, type VillageAction,
@@ -44,7 +44,7 @@ function levelInfo(type: string, level: number) {
   const d = BUILDINGS[type], lv = stats(type, level);
   if (d.res) return `${lv.perMin} ${resName(d.res)}/min · stock ${lv.cap}`;
   if (d.defense) return `${lv.dps} dégâts/s · portée ${lv.range}${d.airOnly ? ' · volants uniquement' : d.hitsAir ? ' · sol et air' : ' · sol uniquement'}`;
-  if (d.trains) return level === 1 ? 'forme les troupes' : `formation x${1 + TRAIN_SPEEDUP_PER_LEVEL * (level - 1)} plus rapide`;
+  if (d.trains) return 'forme les troupes';
   if (lv.housing) return `${lv.housing} places d'armée`;
   if (type === 'hq') {
     const news = level > 1 ? Object.values(BUILDINGS).filter(b => b.hutRequired === level).map(b => b.name) : [];

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Battle, edgeDist } from './combat.ts';
 import { BUILDINGS, GOBLIN_BASES, GRID, SEARCH_BASES, TROOPS } from './data.ts';
-import { canPlace, placeBuilding, addTroopsToQueue, armyCap, applyRaid, countOf, hqLevel, collect, migrate, rebuild, storeCap, moveBuilding, newSave, tick, trainMs, troopLevel, upgrade, upgradeBlock, upgradeTroop } from './economy.ts';
+import { canPlace, placeBuilding, addTroopsToQueue, armyCap, applyRaid, countOf, hqLevel, collect, migrate, rebuild, storeCap, moveBuilding, newSave, tick, troopLevel, upgrade, upgradeBlock, upgradeTroop } from './economy.ts';
 
 test('troop research needs the lab level set in labRequired, takes time, then gives more hp', () => {
   const s = newSave(0);
@@ -129,7 +129,7 @@ test('crocos go for the nearest building, baby crocos for resources, sarbacanes 
   assert.ok(['hq', 'cannon', 'mortar'].includes(typeOf(baby.targetId)!)); // no resources left: hits the rest
 });
 
-test('camps give army places by level, old saves get a camp, barracks level speeds training', () => {
+test('camps give army places by level, old saves get a camp', () => {
   const s = newSave(0);
   const camp = s.buildings.find(b => b.type === 'camp')!;
   s.gold = s.chicken = 10_000;
@@ -139,10 +139,6 @@ test('camps give army places by level, old saves get a camp, barracks level spee
   assert.equal(armyCap(s, 60_000 + 50_000), 35);
   const old = migrate({ ...newSave(0), buildings: newSave(0).buildings.filter(b => b.type !== 'camp') });
   assert.equal(old.buildings.filter(b => b.type === 'camp').length, 1);
-  const barracks = s.buildings.find(b => b.type === 'barracks')!;
-  assert.equal(trainMs(s, 'crocoSarbacane', 0), 8000);
-  barracks.level = 3;
-  assert.equal(trainMs(s, 'crocoSarbacane', 0), 4000);
 });
 
 test('buildings move only to free spots, and may overlap their own old footprint', () => {
