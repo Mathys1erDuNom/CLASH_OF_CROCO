@@ -206,13 +206,15 @@ test('a raid is replayed by the server: the victim loses what the battle took, a
   assert.equal(applyAction(attacker, { action: 'deploy', kind: 'croco' }, T).ok, true);
   assert.deepEqual(attacker.fielded, [{ kind: 'croco', level: 1 }]);
   const before = attacker.gold;
-  assert.ok(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'Attaquant', T + 1000));
+  assert.ok(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'Attaquant', 'uid-a', T + 1000));
   assert.equal(attacker.raid, null);
   assert.deepEqual(attacker.fielded, []);
   const lost = 250 - victim.gold;
   assert.ok(lost <= 125); // never more than half
   assert.equal(attacker.gold - before, lost); // what the victim lost is what the attacker got
   assert.ok((victim.raidShieldUntil ?? 0) > T + 1000);
+  const rec = victim.history.at(-1)!; // the victim keeps the attack in its history
+  assert.deepEqual({ by: rec.by, byUid: rec.byUid, troops: rec.troops, gold: rec.gold, at: rec.at }, { by: 'Attaquant', byUid: 'uid-a', troops: { croco: 1 }, gold: lost, at: T + 1000 });
 });
 
 test('a raid is refused, and the victim keeps everything, when the drops were not sent or the village is protected', () => {
@@ -227,7 +229,7 @@ test('a raid is refused, and the victim keeps everything, when the drops were no
   assert.equal(startRaid(attacker, 'v', protectedVictim, T), null);
 
   startRaid(attacker, 'v', victim, T);
-  assert.equal(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'x', T), null); // no troop was sent
+  assert.equal(finishRaid(attacker, victim, [{ kind: 'croco', x: 0, y: 0, at: 0 }], 300, 'x', 'x', T), null); // no troop was sent
   assert.equal(attacker.raid, null); // the attack is over either way
   assert.equal(JSON.stringify(victim), before);
 });

@@ -7,7 +7,7 @@ import { migrate, type Save } from '../src/economy.ts';
 
 const STATE_KEYS = ['v', 'nextId', 'queue', 'unlocking', 'unlockingAir', 'unlockingNecro', 'research', 'stars', 'baseCooldown',
   'raidShieldUntil', 'goblinAttack', 'scouted', 'attack', 'searched', 'fielded', 'battleSeed', 'raid'] as const;
-const CHILD_TABLES = ['buildings', 'troops', 'troop_levels', 'unlocked_troops', 'ruins', 'raids'];
+const CHILD_TABLES = ['buildings', 'troops', 'troop_levels', 'unlocked_troops', 'ruins', 'raids', 'attacks'];
 
 export interface Parts {
   resources: { gold: number; chicken: number; emerald: number };
@@ -17,6 +17,7 @@ export interface Parts {
   unlockedTroops: string[];
   ruins: Save['ruins'];
   raids: Save['raids'];
+  history: Save['history'];
   state: Partial<Save>;
 }
 
@@ -25,12 +26,12 @@ export function splitSave(s: Save): Parts {
   const state: Partial<Save> = {};
   for (const k of STATE_KEYS) if (s[k] !== undefined) (state as Record<string, unknown>)[k] = s[k];
   return { resources: { gold: s.gold, chicken: s.chicken, emerald: s.emerald }, buildings: s.buildings, troops: s.troops,
-    troopLevel: s.troopLevel, unlockedTroops: s.unlockedTroops, ruins: s.ruins, raids: s.raids, state };
+    troopLevel: s.troopLevel, unlockedTroops: s.unlockedTroops, ruins: s.ruins, raids: s.raids, history: s.history ?? [], state };
 }
 
 export function joinSave(p: Parts): Save {
   return { ...p.state, ...p.resources, buildings: p.buildings, troops: p.troops, troopLevel: p.troopLevel,
-    unlockedTroops: p.unlockedTroops, ruins: p.ruins, raids: p.raids } as Save;
+    unlockedTroops: p.unlockedTroops, ruins: p.ruins, raids: p.raids, history: p.history } as Save;
 }
 
 const SCHEMA = `
@@ -53,6 +54,9 @@ CREATE TABLE IF NOT EXISTS ruins (save_id TEXT NOT NULL REFERENCES saves(id) ON 
 CREATE TABLE IF NOT EXISTS raids (save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE, pos INTEGER NOT NULL,
   by_name TEXT NOT NULL, buildings INTEGER NOT NULL, gold INTEGER NOT NULL, chicken INTEGER NOT NULL, emerald INTEGER NOT NULL,
   PRIMARY KEY (save_id, pos));
+CREATE TABLE IF NOT EXISTS attacks (save_id TEXT NOT NULL REFERENCES saves(id) ON DELETE CASCADE, pos INTEGER NOT NULL,
+  attacked_at BIGINT NOT NULL, attacker_uid TEXT NOT NULL, attacker_name TEXT NOT NULL, stars INTEGER NOT NULL, pct INTEGER NOT NULL,
+  troops JSONB NOT NULL, gold INTEGER NOT NULL, chicken INTEGER NOT NULL, emerald INTEGER NOT NULL, PRIMARY KEY (save_id, pos));
 CREATE TABLE IF NOT EXISTS save_state (save_id TEXT PRIMARY KEY REFERENCES saves(id) ON DELETE CASCADE, state JSONB NOT NULL);
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar TEXT NOT NULL,
@@ -98,6 +102,9 @@ async function writeParts(c: pg.PoolClient, id: string, p: Parts) {
   const ra = p.raids;
   await c.query('INSERT INTO raids SELECT $1, * FROM unnest($2::int[], $3::text[], $4::int[], $5::int[], $6::int[], $7::int[])',
     [id, ra.map((_, i) => i), ra.map(x => x.by), ra.map(x => x.buildings), ra.map(x => x.gold), ra.map(x => x.chicken), ra.map(x => x.emerald)]);
+  for (const [i, h] of (p.history ?? []).entries()) // one row per attack: the history only grows, a few rows per raid
+    await c.query('INSERT INTO attacks VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
+      [id, i, h.at, h.byUid, h.by, h.stars, h.pct, JSON.stringify(h.troops), h.gold, h.chicken, h.emerald]);
 }
 
 async function readParts(c: pg.PoolClient, id: string): Promise<Parts | null> {
@@ -116,6 +123,8 @@ async function readParts(c: pg.PoolClient, id: string): Promise<Parts | null> {
     unlockedTroops: (await rows('SELECT kind FROM unlocked_troops WHERE save_id = $1 ORDER BY pos')).map(r => r.kind),
     ruins: await rows('SELECT type, x, y, level FROM ruins WHERE save_id = $1 ORDER BY pos'),
     raids: await rows('SELECT by_name AS by, buildings, gold, chicken, emerald FROM raids WHERE save_id = $1 ORDER BY pos'),
+    history: await rows(`SELECT attacked_at::float8 AS "at", attacker_uid AS "byUid", attacker_name AS "by", stars, pct, troops,
+      gold, chicken, emerald FROM attacks WHERE save_id = $1 ORDER BY pos`),
     state: st.state,
   };
 }

@@ -66,6 +66,7 @@ export function villageMode(): Mode {
   let selected: number | null = null;
   let menu: 'build' | 'attack' | 'upgrade' | null = null; // which big menu is open in the panel ('upgrade' = liste des améliorations possibles)
   let showArmy = false; // mobile: army sheet opened from the 🪖 pill
+  let showHistory = false; // the attacks this village suffered, opened from the 📜 button
   let attackTab: 'goblin' | 'player' | 'search' | null = null; // target list open in the attack menu
   let players: { id: string; name: string; avatar: string; online: boolean; destroyed: boolean }[] | null = null; // null while loading
   let playersErr = '';
@@ -277,6 +278,9 @@ export function villageMode(): Mode {
       select(null);
     } else if (act === 'cat') {
       buildCat = buildCat === arg ? null : arg;
+      openedAt = gameNow();
+    } else if (act === 'history') {
+      showHistory = !showHistory;
       openedAt = gameNow();
     } else if (act === 'army') {
       showArmy = !showArmy;
@@ -501,6 +505,8 @@ export function villageMode(): Mode {
       <div class="res"><div class="res-row"><span><img src="${spriteUrl('i_gold')}" alt="Or"> ${save.gold}/${storeCap(save, 'gold', gameNow())}</span><span><img src="${spriteUrl('i_chicken')}" alt="Poulets"> ${save.chicken}/${storeCap(save, 'chicken', gameNow())}</span></div><div class="res-row"><span><img src="${spriteUrl('i_emerald')}" alt="Émeraudes"> ${save.emerald}/${storeCap(save, 'emerald', gameNow())}</span></div><div class="res-row"><span title="Ouvriers libres">👷 ${workersFree(save, gameNow())}/${workersTotal(save, gameNow())}</span><button class="armypill" data-act="army" title="Armée" aria-label="Voir l’armée">🪖 ${armySize(save)}/${cap}</button></div></div>
       ${selectionHtml(now)}
       ${save.raids.length ? `<div class="sel-box"><h2>🚩 Vous avez été attaqué</h2>${save.raids.slice(-3).reverse().map(r => `<p>${esc(r.by)} : ${r.buildings} bâtiment${r.buildings > 1 ? 's' : ''} détruit${r.buildings > 1 ? 's' : ''} · −${r.gold} or · −${r.chicken} poulets${r.emerald ? ` · −${r.emerald} émeraudes` : ''}</p>`).join('')}<button data-act="clearRaids">OK</button></div>` : ''}
+      <button data-act="history" class="compact">📜 Historique des attaques (${save.history.length})</button>
+      ${showHistory ? `<div class="menu-box"><h2>Attaques subies</h2>${save.history.length ? [...save.history].reverse().map(h => `<div class="train-row"><span><b>${esc(h.by)}</b> · ${new Date(h.at).toLocaleString('fr-FR')}<small class="hint">${Object.entries(h.troops).map(([k, n]) => `${esc(TROOPS[k]?.name ?? k)} × ${n}`).join(', ')} · ${h.pct} % détruit · ${'★'.repeat(h.stars)}${'☆'.repeat(3 - h.stars)}<br>−${h.gold} or · −${h.chicken} poulets${h.emerald ? ` · −${h.emerald} émeraudes` : ''}</small></span></div>`).join('') : '<p class="hint">Aucune attaque subie pour l’instant.</p>'}<button data-act="history" class="compact">Fermer</button></div>` : ''}
       ${save.ruins.length ? `<button data-act="rebuild" class="unlock">🔨 Reconstruire (${save.ruins.length} bâtiment${save.ruins.length > 1 ? 's' : ''} détruit${save.ruins.length > 1 ? 's' : ''})</button>` : ''}
       <div class="menus">
         <button data-act="menu" data-arg="build" class="menu-btn ${menu === 'build' ? 'sel' : ''}">🔨 Construire<i class="arr"> ${menu === 'build' ? '▴' : '▾'}</i></button>

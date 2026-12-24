@@ -19,6 +19,7 @@ export interface Save {
   stars: Record<string, number>; // best stars per goblin base
   ruins: Ruin[]; // buildings destroyed in a raid, waiting to be rebuilt for free
   raids: Raid[]; // attacks this village suffered, shown to the owner until dismissed
+  history: AttackRecord[]; // every attack this village suffered, oldest first: kept after the raids are dismissed
   baseCooldown?: Record<string, number>; // goblin base id -> time it can be attacked again
   raidShieldUntil?: number; // after a player's attack, this village cannot be attacked by players until this time
   goblinAttack?: string | null; // goblin base under attack: its battle end is the only one counted
@@ -32,6 +33,8 @@ export interface Save {
 /** A player's base as an attack sees it: the layout, the loot it shows, and the seed of its battle. */
 export interface RaidFight { uid: string; layout: Placement[]; loot: Partial<Record<Res, number>>; seed: number }
 export interface Raid { by: string; buildings: number; gold: number; chicken: number; emerald: number }
+/** One attack a village suffered: who (id and name), when, the stars and share destroyed, the troops sent (count by kind) and what was taken. */
+export interface AttackRecord { at: number; byUid: string; by: string; stars: number; pct: number; troops: Record<string, number>; gold: number; chicken: number; emerald: number }
 export interface Ruin { type: string; x: number; y: number; level: number }
 /** A village action the player asks for. The server runs it (server/actions.ts); the client only sends it. */
 export type VillageAction =
@@ -55,7 +58,7 @@ export type VillageAction =
   | { action: 'battleEnd'; deploys: { kind: string; x: number; y: number; at: number }[]; steps: number; goblinId?: string }; // the battle's drops and length: the server plays it and gives the result
 
 export function newSave(now: number): Save {
-  const s: Save = { v: 1, gold: 250, chicken: 250, emerald: 0, buildings: [], troops: { croco: 2 }, queue: [], unlockedTroops: [], unlocking: null, unlockingAir: null, unlockingNecro: null, troopLevel: {}, research: null, nextId: 1, stars: {}, ruins: [], raids: [] };
+  const s: Save = { v: 1, gold: 250, chicken: 250, emerald: 0, buildings: [], troops: { croco: 2 }, queue: [], unlockedTroops: [], unlocking: null, unlockingAir: null, unlockingNecro: null, troopLevel: {}, research: null, nextId: 1, stars: {}, ruins: [], raids: [], history: [] };
   const start = [['hq', 8, 8], ['goldMine', 4, 9], ['chickenFarm', 14, 9], ['barracks', 9, 13], ['camp', 4, 13], ['goldStore', 4, 4], ['chickenStore', 14, 4], ['workshop', 9, 4]] as const;
   for (const { type, x, y } of centred(start.map(([type, x, y]) => ({ type, x, y }))))
     s.buildings.push({ id: s.nextId++, type, x, y, level: 1, readyAt: now, collectedAt: now });
@@ -89,6 +92,7 @@ export function migrate(s: Save): Save {
   s.emerald ??= 0; // saves from before emeralds
   s.ruins ??= [];
   s.raids ??= [];
+  s.history ??= [];
   for (const type of ['camp', 'goldStore', 'chickenStore', 'workshop']) { // saves from before camps and storages: give a free one
     if (countOf(s, type) || s.ruins.some(r => r.type === type)) continue; // a destroyed one is a ruin to rebuild, not a missing one
     const spot = [...Array(GRID * GRID).keys()].map(i => [i % GRID, Math.floor(i / GRID)]).find(([x, y]) => canPlace(s, type, x, y));
@@ -417,7 +421,7 @@ export function startRaid(attacker: Save, uid: string, victim: Save, now: number
 
 /** The raid is over: the server replays the battle from the fight kept at its start and the drops the attacker sent. The victim loses what the battle took, and the attacker gets it. False when the drops do not match the troops sent, or nothing was dropped. */
 /** Returns what the attacker took (the server's figures, shown to the player), or null when nothing was taken. */
-export function finishRaid(attacker: Save, victim: Save, drops: { kind: string; x: number; y: number; at: number }[], steps: number, by: string, now: number): Record<Res, number> | null {
+export function finishRaid(attacker: Save, victim: Save, drops: { kind: string; x: number; y: number; at: number }[], steps: number, by: string, byUid: string, now: number): Record<Res, number> | null {
   const fight = attacker.raid;
   const played = fight ? matchDrops(attacker, drops) : null;
   attacker.raid = null; // the attack is over either way
@@ -426,6 +430,9 @@ export function finishRaid(attacker: Save, victim: Save, drops: { kind: string; 
   const battle = replayBattle(fight.layout, fight.loot, fight.seed, played, steps);
   const taken = applyRaid(victim, battle.destroyedRefs(), Object.fromEntries(RESOURCES.map(r => [r, battle.stockTaken(r)])) as Record<Res, number>, by);
   for (const r of RESOURCES) gain(attacker, r, taken[r], now);
+  const troops: Record<string, number> = {};
+  for (const d of played) troops[d.kind] = (troops[d.kind] ?? 0) + 1;
+  victim.history = [...(victim.history ?? []), { at: now, byUid, by, stars: battle.stars(), pct: battle.destruction(), troops, ...taken }];
   victim.raidShieldUntil = now + RAID_SHIELD_MS;
   return taken;
 }

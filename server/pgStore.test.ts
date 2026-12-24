@@ -16,8 +16,17 @@ test('a village with troops, ruins, raids and battle state comes back unchanged'
     troops: { croco: 3, crocoSarbacane: 0 }, troopLevel: { croco: 2 }, unlockedTroops: ['croco', 'crocoSarbacane'],
     ruins: [{ type: 'camp', x: 3, y: 4, level: 2 }], raids: [{ by: 'Ana', buildings: 2, gold: 100, chicken: 0, emerald: 1 }],
     stars: { gob1: 3 }, baseCooldown: { gob1: 1_900_000_000_000 }, raidShieldUntil: 1_900_000_000_000, goblinAttack: null,
-    queue: [{ kind: 'croco', doneAt: 1_900_000_000_000 }], nextId: 9 };
+    queue: [{ kind: 'croco', doneAt: 1_900_000_000_000 }], nextId: 9, history: [] };
   assert.deepEqual(viaTables(s), s);
+});
+
+test('the attacks come back with their attacker, troops and loot, in order', () => {
+  const s = newSave(1_000_000);
+  s.history = [
+    { at: 1_000_000, byUid: 'u1', by: 'Ana', stars: 2, pct: 60, troops: { croco: 3, crocoSarbacane: 1 }, gold: 100, chicken: 5, emerald: 1 },
+    { at: 1_000_500, byUid: 'u2', by: 'Bo', stars: 0, pct: 0, troops: { croco: 1 }, gold: 0, chicken: 0, emerald: 0 },
+  ];
+  assert.deepEqual(viaTables(s).history, s.history);
 });
 
 test('the rows keep the order of the buildings, the ruins, the raids and the unlocks', () => {

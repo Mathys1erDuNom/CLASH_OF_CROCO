@@ -20,7 +20,7 @@ export function withoutSecrets<T extends { raid?: unknown }>(save: T): T {
 export function keepServerFields(body: unknown, stored: unknown): unknown {
   const s = obj(stored) ? stored : {};
   return { ...(body as object), raidShieldUntil: s.raidShieldUntil, baseCooldown: s.baseCooldown, goblinAttack: s.goblinAttack,
-    attack: s.attack, scouted: s.scouted, searched: s.searched, fielded: s.fielded, battleSeed: s.battleSeed, stars: s.stars, raid: s.raid };
+    attack: s.attack, scouted: s.scouted, searched: s.searched, fielded: s.fielded, battleSeed: s.battleSeed, stars: s.stars, raid: s.raid, history: s.history };
 }
 
 /** shortcut: checks the fields that break other players or give resources; the queue and research entries are not checked one by one, the body size limit bounds them. */
@@ -28,7 +28,7 @@ export function isValidSave(b: unknown): boolean {
   if (!obj(b) || b.v !== 1) return false;
   if (!['gold', 'chicken'].every(r => int(b[r], 0, MAX_RES))) return false;
   if (!opt(b.emerald, v => int(v, 0, MAX_RES))) return false;
-  if (!['queue', 'ruins', 'raids', 'unlockedTroops'].every(k => opt(b[k], Array.isArray))) return false;
+  if (!['queue', 'ruins', 'raids', 'history', 'unlockedTroops'].every(k => opt(b[k], Array.isArray))) return false;
   if (!obj(b.troops) || !Object.entries(b.troops).every(([k, v]) => Object.hasOwn(TROOPS, k) && int(v, 0, 1e4))) return false;
   if (!Array.isArray(b.buildings) || b.buildings.length > 500) return false;
   const ids = new Set<number>();
