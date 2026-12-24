@@ -133,6 +133,8 @@
       .menus > :nth-child(2) { order: 2; } .menus > :nth-child(3) { order: 1; } .menus > :nth-child(4) { order: 3; } /* keeps the old order: Construire, Attaquer, Améliorer, Récolter */
       .menus button.menu-btn { min-height: 66px; font-size: 15px; border-radius: 16px; box-shadow: 0 4px 0 #2b1d14; }
       .sel-box, .menu-box { margin: 0; border: 0; background: none; padding: 0; }
+      /* building info open: the history button and its list would land inside that sheet; deselect to see them */
+      #panel:has(.sel-box) > button[data-act="history"], #panel:has(.sel-box) > .menu-box:has(> button[data-act="history"]) { display: none; }
       button { min-height: 48px; }
       button.info { width: 44px; height: 44px; min-height: 44px; }
       #settings { top: calc(8px + env(safe-area-inset-top)); left: 8px; } /* same top as the resource pills */
