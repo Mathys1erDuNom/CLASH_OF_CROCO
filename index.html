@@ -98,6 +98,12 @@
     .player img { width: 32px; height: 32px; border-radius: 50%; }
     .player b { flex: 1; }
     .player button { width: auto; margin: 0; flex: 1 0 auto; }
+    /* computer: the attack/build list fills the rest of the side panel (no fixed height that spills below it, no nested scroll) */
+    #panel:has(.menu-box .scroll) { display: flex; flex-direction: column; }
+    #panel:has(.menu-box .scroll) > h1, #panel:has(.menu-box .scroll) > .res, #panel:has(.menu-box .scroll) > .menus { flex-shrink: 0; }
+    .menu-box:has(.scroll) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .menu-box .scroll-wrap { flex: 1; min-height: 120px; }
+    .menu-box .scroll { max-height: none; height: 100%; }
     .sbar { position: absolute; top: 4px; bottom: 4px; right: 0; width: 8px; border-radius: 6px; background: #2b1d14; pointer-events: none; }
     .sbar.h { top: auto; left: 4px; right: 4px; bottom: 0; width: auto; height: 8px; }
     .sbar[hidden] { display: none; }
