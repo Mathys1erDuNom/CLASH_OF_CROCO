@@ -43,6 +43,16 @@
     .res .armypill { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
     .train-row { display: flex; gap: 6px; align-items: stretch; }
     .train-row > button:first-child { flex: 1; }
+    /* Historique des attaques: one card per attack, each line its own piece of info */
+    .hist { display: flex; flex-direction: column; gap: 5px; padding: 8px 0; border-bottom: 1px solid #4a3320; }
+    .hist:last-child { border-bottom: 0; }
+    .hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .hist-head small { color: #b8c890; font-size: 11px; }
+    .hist-troops, .hist-stats, .hist-loot { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
+    .hist-troops span { background: rgba(0,0,0,.3); border-radius: 6px; padding: 1px 6px; color: #e8e0c8; }
+    .hist-stats { font-weight: bold; color: #ffe066; }
+    .hist-stars { letter-spacing: 1px; }
+    .hist-loot { color: #ff9a8a; }
     /* Améliorer list: every row the same small size, whatever the building sprite's natural size */
     .upg { align-items: center; gap: 8px; min-height: 56px; }
     .upg > span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; font-size: 12px; }
