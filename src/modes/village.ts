@@ -379,7 +379,7 @@ export function villageMode(): Mode {
 
   function trainHtml(now: number, trainer: Trainer): string {
     const canTrain = hasBarracks(save, now, trainer);
-    return '<h2>Former des troupes</h2>' + unlockingHtml(now) + '<div class="scroll-wrap"><div class="scroll" data-scroll="train">' + Object.entries(TROOPS).filter(([k, d]) => trainerOf(k) === trainer && !d.summonOnly).map(([k, d]) => {
+    return '<h2>Former des troupes</h2>' + unlockingHtml(now, trainer) + '<div class="scroll-wrap"><div class="scroll" data-scroll="train">' + Object.entries(TROOPS).filter(([k, d]) => trainerOf(k) === trainer && !d.summonOnly).map(([k, d]) => {
       const req = d.barracksRequired ?? 1, locked = barracksLevel(save, now, trainer) < req;
       const target = d.prefers === 'defense' ? 'les défenses' : d.prefers === 'resource' ? 'les ressources' : 'tout';
       const tc = trainCost(save, k);
@@ -393,9 +393,9 @@ export function villageMode(): Mode {
       + queueHtml(now, trainer) + (armySize(save) >= armyCap(save, now) ? '<p class="hint">Camps pleins : construis ou améliore un camp.</p>' : '');
   }
 
-  const unlockingHtml = (now: number) => ['unlocking', 'unlockingAir', 'unlockingNecro'].map(slot => {
+  const unlockingHtml = (now: number, trainer: Trainer) => ['unlocking', 'unlockingAir', 'unlockingNecro'].map(slot => {
     const u = save[slot as 'unlocking'];
-    if (!u) return '';
+    if (!u || trainerOf(u.kind) !== trainer) return ''; // only this barracks' own unlock
     const pct = Math.round(100 * Math.min(1, Math.max(0, 1 - (u.doneAt - now) / (TROOPS[u.kind].unlock!.sec * 1000)))); // whole percent: the panel re-renders only when the HTML changes
     return `<p>Déblocage : ${TROOPS[u.kind].name}, encore ${secs(u.doneAt - now)}</p><div class="prog"><b style="width:${pct}%"></b></div>`;
   }).join('');
